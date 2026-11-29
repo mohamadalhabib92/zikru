@@ -170,6 +170,85 @@ export function canAcceptFinish(p: { didJustFinish: boolean; playingIntent: bool
   return p.didJustFinish && p.playingIntent && p.loadedToken === p.token && p.sawProgress;
 }
 
+/**
+ * Garde historique trop stricte pour un verset court (طه, sourate 20:1, ~1,5 s) :
+ * iOS envoie souvent `isLoaded` à la position 0 (pas encore « en lecture »), puis
+ * `didJustFinish` sans qu’un tic de progression ait mis `sawProgress` à vrai.
+ * `nextLoadedToken` refuse aussi d’adopter le jeton sur cet événement de fin.
+ * La fin réelle est alors jetée : le lecteur natif s’arrête, le verset suivant ne part pas,
+ * et Lecture rejoue le même verset. `observePlayback` accepte cette fin sans prendre
+ * la fin périmée collée au `replace()` du verset suivant.
+ */
+export const HANDOFF_GUARD_MS = 400;
+
+export type PlaybackWatch = {
+  token: number;
+  /** Un statut de ce chargement est arrivé avant la fin (fichier prêt ou lecture commencée). */
+  live: boolean;
+  /** La tête de lecture a quitté 0 : une fin restée à 0 n’est pas la fin du verset. */
+  progressed: boolean;
+  /** Cette fin a déjà été livrée. */
+  used: boolean;
+};
+
+export function beginLoadWatch(prev: PlaybackWatch | null): PlaybackWatch {
+  return { token: (prev?.token ?? 0) + 1, live: false, progressed: false, used: false };
+}
+
+/** Fin de piste (même marge que la pause native, qui ne doit pas la confondre avec un appel). */
+export function reachedTrackEnd(currentTime: number, duration: number): boolean {
+  return duration > 0.3 && currentTime + 0.4 >= duration;
+}
+
+export type PlaybackSample = {
+  didJustFinish: boolean;
+  isLoaded: boolean;
+  playingIntent: boolean;
+  nativePlaying: boolean;
+  currentTime: number;
+  duration: number;
+  waitingGap: boolean;
+  /** Temps écoulé depuis play() de ce chargement. */
+  loadAgeMs: number;
+  isBuffering?: boolean;
+};
+
+/**
+ * Décide si cet échantillon termine le verset en cours.
+ * - pause, trou méditatif, mise en mémoire : on n’avance pas ;
+ * - fin dans les 400 ms après un nouveau chargement, sans vie propre : c’est l’ancien fichier ;
+ * - fin à la position 0 sans progression : pas une fin ;
+ * - `didJustFinish` en fin de piste, même sans tic préalable, ou la piste arrêtée en fin après un vrai départ : on avance une fois.
+ */
+export function observePlayback(w: PlaybackWatch, s: PlaybackSample): { kind: 'ignore' | 'finish'; watch: PlaybackWatch } {
+  if (!s.playingIntent || s.waitingGap) return { kind: 'ignore', watch: w };
+  const end = reachedTrackEnd(s.currentTime, s.duration);
+  let watch = w;
+  // « prêt » à la position 0 ne compte pas : c’est souvent encore l’instant du replace().
+  if (!s.didJustFinish && s.isLoaded && !end && !s.isBuffering && (s.nativePlaying || s.currentTime > 0.05)) {
+    watch = { ...watch, live: true, progressed: true };
+  }
+  if (watch.used) return { kind: 'ignore', watch };
+  // iOS remet parfois la tête à 0 en même temps que didJustFinish, après une vraie lecture.
+  const resetAfterPlay = s.didJustFinish && watch.progressed && !s.nativePlaying && s.currentTime <= 0.05;
+  const finishLike = (s.didJustFinish && (end || resetAfterPlay)) || (!s.nativePlaying && end && watch.live && !s.isBuffering);
+  if (!finishLike) return { kind: 'ignore', watch };
+  if (!watch.live && s.loadAgeMs < HANDOFF_GUARD_MS) return { kind: 'ignore', watch };
+  return { kind: 'finish', watch: { ...watch, used: true } };
+}
+
+/**
+ * Reprise manuelle alors que le verset courant est déjà fini :
+ * on enchaîne (ou on s’arrête au dernier), on ne le rejoue pas.
+ * Au milieu d’un verset, on reprend là où l’utilisateur a mis en pause.
+ */
+export function resumeAt(p: { queue: Step[]; pos: number; loop: boolean; atEnd: boolean }): { kind: 'replay' } | { kind: 'advance'; next: number; same: boolean } | { kind: 'end' } {
+  if (!p.atEnd) return { kind: 'replay' };
+  const plan = planVerseEnd({ queue: p.queue, pos: p.pos, loop: p.loop, mode: 'normal', normalDelayMs: 0 });
+  if (plan.type === 'end') return { kind: 'end' };
+  return { kind: 'advance', next: plan.next, same: plan.same };
+}
+
 export type ReadingMode = 'normal' | 'meditative';
 /** Silence après chaque verset en lecture méditative, puis enchaînement automatique. */
 export const MEDITATIVE_GAP_MS = 5000;
