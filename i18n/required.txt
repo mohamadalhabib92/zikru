@@ -6,6 +6,7 @@ src/app/(tabs)/prayers.tsx
 src/app/(tabs)/read.tsx
 src/app/(tabs)/tasbih.tsx
 src/app/_layout.tsx
+src/app/about.tsx
 src/app/abjad.tsx
 src/app/audit.tsx
 src/app/auth.tsx
