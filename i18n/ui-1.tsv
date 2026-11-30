@@ -29,7 +29,7 @@ Météo indisponible hors ligne	Weather unavailable offline	الطقس غير م
 Régler mon lieu	Set my location	تحديد موقعي
 Pour des horaires et une qibla exacts.	For accurate prayer times and qibla.	لمواقيت صلاة واتجاه قبلة دقيقين.
 Boussole et distance à la Ka‘ba	Compass and distance to the Ka‘ba	البوصلة والمسافة إلى الكعبة
-Bague / compteur connecté	Ring / connected counter	خاتم / عدّاد متصل
+Compteurs Bluetooth compatibles	Compatible Bluetooth counters	عدّادات بلوتوث متوافقة
 Mashriqi & Maghribi	Mashriqi & Maghribi	المشرقي والمغربي
 Tariqa Tijaniyya	Tijani Tariqa	الطريقة التجانية
 Wird, wazifa, haylala	Wird, wazifa, haylala	الورد، الوظيفة، الهيللة
@@ -123,7 +123,7 @@ Choisi manuellement.	Set manually.	مُختار يدويًا.
 Suit l’école choisie ci-dessus.	Follows the school chosen above.	يتبع المذهب المختار أعلاه.
 Set manually.	Set manually.	مُختار يدويًا.
 Follows the school above.	Follows the school above.	يتبع المذهب المختار أعلاه.
-Tasbih électronique, anneau de dhikr, télécommande	Electronic tasbih, dhikr ring, remote	مسبحة إلكترونية، خاتم ذكر، جهاز تحكم
+Tasbih électronique, compteur de dhikr Bluetooth, télécommande	Electronic tasbih, Bluetooth dhikr counter, remote	مسبحة إلكترونية، عدّاد ذكر بالبلوتوث، جهاز تحكم
 Synchronisation (Supabase)	Sync (Supabase)	المزامنة (Supabase)
 Configuré	Configured	مُهيّأ
 Validation savante	Scholarly review	المراجعة العلمية
@@ -153,7 +153,7 @@ Web Bluetooth	Web Bluetooth	بلوتوث الويب
 État adaptateur	Adapter state	حالة المحوّل
 (sans nom)	(no name)	(بلا اسم)
 Erreur affichée	Displayed error	الخطأ المعروض
-Pour comprendre une connexion qui échoue : lancez un scan, connectez l’appareil depuis l’écran Compteur Bluetooth, puis copiez le journal et joignez-le à votre demande d’aide. Aucune donnée n’est envoyée automatiquement.	To understand a failing connection: start a scan, connect the device from the Bluetooth counter screen, then copy the log and attach it to your help request. No data is sent automatically.	لفهم سبب فشل الاتصال: ابدأ البحث، ثم صِل الجهاز من شاشة عدّاد البلوتوث، ثم انسخ السجل وأرفقه بطلب المساعدة. لا تُرسل أي بيانات تلقائيًا.
+Pour comprendre une connexion qui échoue : lancez un scan, connectez l’appareil depuis l’écran Compteurs Bluetooth compatibles, puis copiez le journal et joignez-le à votre demande d’aide. Aucune donnée n’est envoyée automatiquement.	To understand a failing connection: start a scan, connect the device from the Compatible Bluetooth counters screen, then copy the log and attach it to your help request. No data is sent automatically.	لفهم سبب فشل الاتصال: ابدأ البحث، ثم صِل الجهاز من شاشة عدّادات بلوتوث المتوافقة، ثم انسخ السجل وأرفقه بطلب المساعدة. لا تُرسل أي بيانات تلقائيًا.
 État	Status	الحالة
 Actualiser	Refresh	تحديث
 Copier le journal	Copy the log	نسخ السجل
@@ -166,7 +166,7 @@ Scanner (sans filtre)	Scan (no filter)	بحث (دون تصفية)
 Scanner (services connus)	Scan (known services)	بحث (الخدمات المعروفة)
 Arrêter	Stop	إيقاف
 Afficher tous les appareils	Show all devices	عرض جميع الأجهزة
-Dépannage uniquement, non mémorisé. Par défaut, Zikru ignore tout ce qui n’est ni un compteur de dhikr (tasbih, bague ZKR-R1…) ni des écouteurs, et ne s’y connecte jamais automatiquement.	Troubleshooting only, not remembered. By default, Zikru ignores anything that is neither a dhikr counter (tasbih, ZKR-R1 ring…) nor earphones, and never connects to it automatically.	للتشخيص فقط، ولا يُحفظ. افتراضيًا يتجاهل ذِكرو كل ما ليس عدّاد ذكر (مسبحة، خاتم ZKR-R1…) ولا سماعات، ولا يتصل به تلقائيًا أبدًا.
+Dépannage uniquement, non mémorisé. Par défaut, Zikru ignore tout ce qui n’est ni un compteur de dhikr (tasbih, iQibla, BW…) ni des écouteurs, et ne s’y connecte jamais automatiquement.	Troubleshooting only, not remembered. By default, Zikru ignores anything that is neither a dhikr counter (tasbih, iQibla, BW…) nor earphones, and never connects to it automatically.	للتشخيص فقط، ولا يُحفظ. افتراضيًا يتجاهل ذِكرو كل ما ليس عدّاد ذكر (مسبحة، iQibla، ‏BW…) ولا سماعات، ولا يتصل به تلقائيًا أبدًا.
 Aucun appareil vu pour l’instant.	No device seen yet.	لم يُرصد أي جهاز بعد.
 appareil(s) non reconnu(s) masqué(s) (ni compteur, ni écouteurs).	unrecognised device(s) hidden (neither counter nor earphones).	جهاز (أجهزة) غير معروفة مخفيّة (ليست عدّادًا ولا سماعات).
 écouteurs	earphones	سماعات
@@ -183,7 +183,7 @@ Recherche automatique du compteur (il se reconnecte dès qu’il est allumé et 
 Aucun appareil connecté.	No device connected.	لا يوجد جهاز متصل.
 Problème de connexion.	Connection problem.	مشكلة في الاتصال.
 Diagnostic	Diagnostics	التشخيص
-Tasbih électronique, anneau de dhikr ou télécommande : chaque appui ajoute +1 au compteur de session (	Electronic tasbih, dhikr ring or remote: each press adds +1 to the session counter (	مسبحة إلكترونية أو خاتم ذكر أو جهاز تحكم: كل ضغطة تضيف ‎+1 إلى عدّاد الجلسة (
+Tasbih électronique, compteur de dhikr Bluetooth ou télécommande : chaque appui ajoute +1 au compteur de session (	Electronic tasbih, Bluetooth dhikr counter or remote: each press adds +1 to the session counter (	مسبحة إلكترونية أو عدّاد ذكر بالبلوتوث أو جهاز تحكم: كل ضغطة تضيف ‎+1 إلى عدّاد الجلسة (
 Appuis faits pendant que l’appareil était déconnecté, ajoutés une seule fois à la session et à l’historique.	Presses made while the device was disconnected, added once to the session and history.	ضغطات تمت أثناء انقطاع الجهاز، أُضيفت مرة واحدة إلى الجلسة والسجل.
 Appareil sans nom	Unnamed device	جهاز بلا اسم
 C’est le mien	It’s mine	إنه جهازي
@@ -220,7 +220,7 @@ Rechercher	Search	بحث
 Reconnecter	Reconnect	إعادة الاتصال
 Arrêter la recherche	Stop searching	إيقاف البحث
 Appareils à proximité	Nearby devices	الأجهزة القريبة
-Seuls les compteurs de dhikr (tasbih, zikr, iQibla, BW…, bague ZKR-R1) et les écouteurs sont listés ; les autres appareils Bluetooth sont ignorés. Appuyez une fois sur le bouton du compteur pour le réveiller.	Only dhikr counters (tasbih, zikr, iQibla, BW…, ZKR-R1 ring) and earphones are listed; other Bluetooth devices are ignored. Press the counter’s button once to wake it up.	تُعرض عدّادات الذكر فقط (مسبحة، ذكر، iQibla، ‏BW…، خاتم ZKR-R1) والسماعات؛ وتُتجاهل أجهزة البلوتوث الأخرى. اضغط زر العدّاد مرة واحدة لإيقاظه.
+Seuls les compteurs de dhikr (tasbih, zikr, iQibla, BW…) et les écouteurs sont listés ; les autres appareils Bluetooth sont ignorés. Appuyez une fois sur le bouton du compteur pour le réveiller.	Only dhikr counters (tasbih, zikr, iQibla, BW…) and earphones are listed; other Bluetooth devices are ignored. Press the counter’s button once to wake it up.	تُعرض عدّادات الذكر فقط (مسبحة، ذكر، iQibla، ‏BW…) والسماعات؛ وتُتجاهل أجهزة البلوتوث الأخرى. اضغط زر العدّاد مرة واحدة لإيقاظه.
 Écouteurs	Earphones	السماعات
 Sans nom	Unnamed	بلا اسم
 Hors liste (mode diagnostic) ·	Not listed (diagnostic mode) ·	خارج القائمة (وضع التشخيص) ·
@@ -247,8 +247,8 @@ Nombre d’appuis	Number of presses	عدد الضغطات
 Démarrer l’apprentissage	Start learning	بدء التعلّم
 Connectez d’abord l’appareil.	Connect the device first.	صِل الجهاز أولًا.
 Apprentissage non concluant	Learning inconclusive	لم ينجح التعلّم
-Télécommande / anneau clavier (HID)	Remote / keyboard ring (HID)	جهاز تحكم / خاتم لوحة مفاتيح (HID)
-Associez d’abord l’anneau-télécommande ou le clavier dans Réglages › Bluetooth. Puis touchez la zone ci-dessous : tant qu’elle est active, chaque touche Entrée / Espace / flèche reçue ajoute +1.	First pair the remote ring or keyboard in Settings › Bluetooth. Then tap the area below: while it is active, each Enter / Space / arrow key received adds +1.	اقرن أولًا خاتم التحكم أو لوحة المفاتيح من الإعدادات › البلوتوث. ثم المس المنطقة أدناه: ما دامت نشطة، يضيف كل ضغط على Enter أو المسافة أو الأسهم ‎+1.
+Télécommande / compteur clavier (HID)	Remote / keyboard counter (HID)	جهاز تحكم / عدّاد لوحة مفاتيح (HID)
+Associez d’abord la télécommande ou le clavier dans Réglages › Bluetooth. Puis touchez la zone ci-dessous : tant qu’elle est active, chaque touche Entrée / Espace / flèche reçue ajoute +1.	First pair the remote or keyboard in Settings › Bluetooth. Then tap the area below: while it is active, each Enter / Space / arrow key received adds +1.	اقرن أولًا جهاز التحكم أو لوحة المفاتيح من الإعدادات › البلوتوث. ثم المس المنطقة أدناه: ما دامت نشطة، يضيف كل ضغط على Enter أو المسافة أو الأسهم ‎+1.
 Compter les touches du clavier / de la télécommande	Count keyboard / remote keys	عدّ ضغطات لوحة المفاتيح / جهاز التحكم
 Zone de capture : touchez ici, puis utilisez la télécommande	Capture area: tap here, then use the remote	منطقة الالتقاط: المس هنا ثم استخدم جهاز التحكم
 Touches :	Keys:	الضغطات:
@@ -257,7 +257,7 @@ Appuyez sur la télécommande…	Press the remote…	اضغط على جهاز ا
 Apprendre une touche	Learn a key	تعلّم مفتاح
 Touches par défaut	Default keys	المفاتيح الافتراضية
 iOS ne transmet pas les touches de volume aux apps : réglez la télécommande en mode Entrée/flèches si possible.	iOS does not pass volume keys to apps: set the remote to Enter/arrow mode if possible.	لا يمرّر iOS مفاتيح الصوت إلى التطبيقات: اضبط جهاز التحكم على وضع Enter/الأسهم إن أمكن.
-Beaucoup d’anneaux-télécommandes et de cliqueurs se connectent comme un clavier (via les réglages Bluetooth du système, pas ici). Le Bluetooth web ne peut pas les lire directement : Zikru écoute donc leurs touches quand l’app est au premier plan.	Many remote rings and clickers connect as a keyboard (through the system’s Bluetooth settings, not here). Web Bluetooth cannot read them directly, so Zikru listens to their keys while the app is in the foreground.	كثير من خواتم التحكم والنقّارات تتصل كلوحة مفاتيح (عبر إعدادات البلوتوث في النظام، لا من هنا). لا يستطيع بلوتوث الويب قراءتها مباشرة، لذا يستمع ذِكرو إلى مفاتيحها ما دام التطبيق في الواجهة.
+Beaucoup de télécommandes et de cliqueurs se connectent comme un clavier (via les réglages Bluetooth du système, pas ici). Le Bluetooth web ne peut pas les lire directement : Zikru écoute donc leurs touches quand l’app est au premier plan.	Many remotes and clickers connect as a keyboard (through the system’s Bluetooth settings, not here). Web Bluetooth cannot read them directly, so Zikru listens to their keys while the app is in the foreground.	كثير من أجهزة التحكم والنقّارات تتصل كلوحة مفاتيح (عبر إعدادات البلوتوث في النظام، لا من هنا). لا يستطيع بلوتوث الويب قراءتها مباشرة، لذا يستمع ذِكرو إلى مفاتيحها ما دام التطبيق في الواجهة.
 Les touches de volume ne sont pas transmises aux pages web par tous les navigateurs mobiles.	Not all mobile browsers pass volume keys to web pages.	لا تمرّر جميع متصفحات الهاتف مفاتيح الصوت إلى صفحات الويب.
 Retour à chaque appui	Feedback on each press	تنبيه عند كل ضغطة
 Vibration	Vibration	اهتزاز

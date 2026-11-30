@@ -292,4 +292,74 @@ test('zakat al-fitr : un seul rappel, le jour choisi à 10:00, rappel secondaire
   assert.equal(P.isPriority(z[0]), false);
 });
 
+test('Ramadan 1448 : lundi 8 février 2027, 30 jours, ±1 jour tout de suite', () => {
+  const start = H.hijriToDate({ year: 1448, month: 9, day: 1 }, 0, 'tabular');
+  assert.equal(k(start), '2027-02-08');
+  assert.equal(start.getDay(), 1, 'lundi');
+  const st = R.ramadanStatus(D(2027, 2, 8), 0, P0, 'tabular');
+  assert.equal(st.length, 30);
+  assert.equal(st.day, 1);
+  assert.equal(st.end, '2027-03-09');
+  const days = R.ramadanDays(st);
+  assert.equal(days.length, 30);
+  days.forEach((day, i) => {
+    assert.equal(day, R.addDays('2027-02-08', i));
+    assert.deepEqual(H.toHijri(R.fromKey(day), 0, 'tabular'), { year: 1448, month: 9, day: i + 1 });
+  });
+  const plus = R.ramadanStatus(D(2027, 2, 8), 1, P0, 'tabular');
+  assert.equal(plus.start, '2027-02-07');
+  assert.equal(plus.day, 2);
+  assert.equal(plus.end, '2027-03-08');
+  assert.equal(H.hijriToDate({ year: 1448, month: 9, day: 1 }, 1, 'tabular').getDay(), 0, 'dimanche');
+  const minus = R.ramadanStatus(D(2027, 2, 8), -1, P0, 'tabular');
+  assert.equal(minus.start, '2027-02-09');
+  assert.equal(minus.phase, 'before');
+  assert.equal(minus.daysUntil, 1);
+  const fastPlus = (key) => key >= plus.start && key <= plus.end;
+  const ePlus = R.nextFastEvent(D(2027, 2, 7, 3, 0), rows(D(2027, 2, 7)), rows(D(2027, 2, 8)), 0, fastPlus);
+  assert.equal(ePlus.kind, 'suhur');
+  assert.equal(ePlus.day, '2027-02-07');
+  const eIftar = R.nextFastEvent(D(2027, 2, 7, 12, 0), rows(D(2027, 2, 7)), rows(D(2027, 2, 8)), 10, fastPlus);
+  assert.equal(eIftar.kind, 'iftar');
+  assert.equal(eIftar.day, '2027-02-07');
+  assert.equal(eIftar.at.getHours() * 60 + eIftar.at.getMinutes(), 17 * 60 + 30);
+  let confirmed = R.confirmStart(P0, 0, 1448, '2027-02-09', 'tabular');
+  assert.equal(confirmed.offset, -1);
+  const nudged = R.alignConfirmedToOffset(confirmed.prefs, -1, 0, 'tabular');
+  const back = R.ramadanStatus(D(2027, 2, 8), 0, nudged, 'tabular');
+  assert.equal(back.start, '2027-02-08');
+  assert.equal(back.day, 1);
+  confirmed = R.confirmStart(P0, 0, 1448, '2027-02-08', 'tabular');
+  assert.equal(confirmed.offset, 0);
+  const kept = R.alignConfirmedToOffset(confirmed.prefs, 0, 0, 'tabular');
+  assert.equal(kept.confirmed.start, '2027-02-08');
+  assert.equal(H.clampHijriOffset(1), 1);
+  assert.equal(H.clampHijriOffset(-1), -1);
+  assert.equal(H.clampHijriOffset(9), 2);
+  assert.equal(H.clampHijriOffset('1'), 0);
+});
+
+test('suhur / iftar sur 30 jours de ramadan 1448 : jamais plus de 64 notifications en attente', () => {
+  const st30 = R.ramadanStatus(D(2027, 2, 8, 0, 30), 0, P0, 'tabular');
+  const fast = { isFastDay: R.fastDayPredicate(st30, P0), suhur: true, suhurLead: 45, imsakMin: 10, iftar: true, quietOverride: true, zakatDay: '2027-03-01' };
+  const heavy30 = { ...heavy, gratitude: { on: true, at: '21:00' }, haylala: true };
+  for (const cap of [63, 64, 200]) {
+    const p = P.buildPlan(D(2027, 2, 8, 0, 30), compute, heavy30, L, cap, 30, undefined, fast);
+    assert.ok(p.length <= 64, `cap ${cap} → ${p.length}`);
+    assert.ok(p.length > 0);
+  }
+  const p = P.buildPlan(D(2027, 2, 8, 0, 30), compute, heavy30, L, 63, 30, undefined, fast);
+  const suhur = p.filter((e) => e.kind === 'suhur');
+  const iftarNamed = p.filter((e) => e.kind === 'iftar' || (e.kind === 'prayer' && String(e.title).startsWith('Iftar')));
+  assert.ok(suhur.length >= 1 && suhur.length <= 30);
+  assert.ok(iftarNamed.length >= 1);
+  assert.equal(suhur[0].day ?? suhur[0].id.slice(0, 10), '2027-02-08');
+  assert.equal(suhur[0].title, 'Suhur · fin à 05:20');
+  const shifted = R.ramadanStatus(D(2027, 2, 8, 0, 30), 1, P0, 'tabular');
+  const pShift = P.buildPlan(D(2027, 2, 7, 0, 30), compute, P.DEFAULT_NOTIF, L, 63, 30, undefined, { ...fast, isFastDay: R.fastDayPredicate(shifted, P0) });
+  assert.ok(pShift.length <= 64);
+  assert.ok(pShift.some((e) => e.kind === 'suhur' && e.id.startsWith('2027-02-07')));
+  assert.equal(p.filter((e) => e.kind === 'paused').length, 1);
+});
+
 console.log(`\nRamadan : ${ok} tests OK`);

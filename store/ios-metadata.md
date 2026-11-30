@@ -22,10 +22,10 @@
 | Chiffrement | Aucun chiffrement non exempté (ITSAppUsesNonExemptEncryption = false) |
 
 ## Texte promotionnel (≤ 170)
-Horaires de prière calculés hors ligne, boussole de qibla, tasbih avec compteur Bluetooth et calendrier hégirien.
+Ramadan, Coran, adhkar et tasbih. Horaires hors ligne, qibla, compteurs Bluetooth. Sans publicité. Premium : 15 CHF à vie.
 
 ## Mots-clés (≤ 100, séparés par des virgules)
-`prière,salat,qibla,tasbih,dhikr,adhan,islam,musulman,hijri,horaires,compteur,bluetooth` (86 car.)
+`ramadan,coran,adhkar,tasbih,prière,qibla,dhikr,adhan,hijri,sans pub` (70 car.)
 
 ## Description — FR
 Zikru, votre compagnon spirituel au quotidien.
@@ -33,13 +33,14 @@ Zikru, votre compagnon spirituel au quotidien.
 • Horaires de prière calculés sur l'appareil, même hors ligne.
 • Boussole de qibla et distance jusqu'à la Kaaba.
 • Tasbih : compteur persistant, objectifs, retour haptique.
-• Compteurs et bagues de dhikr Bluetooth : comptez chaque appui directement dans l'app.
-• Dhikr avec leurs sources.
-• Calendrier hégirien.
-• Interface en français, anglais, allemand et arabe.
+• Compteurs Bluetooth compatibles : chaque appui compte dans l'app.
+• Coran, adhkar et dhikr avec leurs sources. La mémorisation du Coran est gratuite. Les textes religieux restent marqués « à vérifier ».
+• Calendrier hégirien et mode Ramadan (suhur, iftar).
+• Interface en français, anglais, allemand, italien et arabe.
+• Zikru Premium : 15 CHF, achat unique à vie. Ce n'est pas un abonnement. Le téléchargement reste gratuit.
 
-## Description — EN
-Zikru is a daily spiritual companion: offline prayer times calculated on device, qibla compass, persistent tasbih counter with haptics, support for Bluetooth tasbih counters and dhikr rings, sourced dhikr and a Hijri calendar. French, English, German and Arabic interface.
+## Description — EN (en-GB)
+Zikru is a daily spiritual companion: offline prayer times calculated on device, qibla compass, persistent tasbih counter with haptics, and compatible Bluetooth counters. Sourced dhikr, a Hijri calendar and Ramadan (suhur, iftar). Quran memorisation is free. Religious texts stay marked “to be verified”. Zikru Premium is CHF 15, a one-time lifetime purchase, not a subscription. The download stays free. French, English, German, Italian and Arabic interface.
 
 ## Classification par âge
 Voir `store/app-privacy-checklist.md` §3. Recommandé : **13+**. Messaging and Chat = Yes, User-Generated Content = Yes. Le signalement, le blocage et le filtre d’insultes sont dans l’app (politique 1.0.30). Contrôles parentaux = Yes. Aucune violence, aucun contenu sexuel, pas de jeux d’argent, pas de web ouvert, pas de publicité. La messagerie entre membres empêche 4+ et 9+.
@@ -56,13 +57,13 @@ Données qui restent sur l'appareil (pour information) : compteurs de tasbih, ob
 
 Autorisations :
 - Localisation « pendant l'utilisation » : facultative, calcul local des horaires et de la qibla. Si la météo est activée, une position arrondie (≈ 10 km) est envoyée à Open-Meteo. Saisie manuelle d'une ville possible.
-- Bluetooth : facultatif, pour lire les appuis d'un compteur de tasbih ou d'une bague de dhikr.
+- Bluetooth : facultatif, pour lire les appuis d'un compteur de dhikr compatible.
 - Notifications : facultatives, planifiées sur l'appareil.
 
 ## Notes pour l'équipe de révision (App Review)
 L'app fonctionne sans compte et hors ligne (horaires, qibla, tasbih, Coran). Un compte e-mail (code à usage unique) n'est requis que pour la Communauté / Famille ; il peut être supprimé dans l'app (Réglages › Confidentialité › Supprimer mon compte). L'assistant Bilal (IA) demande un consentement explicite avant tout envoi et peut être désactivé dans Réglages › Confidentialité. La météo est facultative et demande aussi un consentement. Le Bluetooth sert uniquement à lire les appuis d'un compteur (une simulation est disponible dans l'écran Tasbih). Aucune publicité, aucun suivi.
 
-Achat intégré (non consommable, à vie) : `ch.mohamadba.zikru.premium.lifetime`. Le téléchargement reste gratuit. Premium débloque seulement la création d’un zikr personnel et la création d’un groupe. Rejoindre par invitation ou demande acceptée reste gratuit. Écran Premium : prix localisé StoreKit, Restaurer les achats, liens confidentialité et conditions. Compte sandbox : voir `docs/premium-iap.md`. Aucun paiement sur la version web.
+Achat intégré (non consommable, à vie, 15 CHF, pas un abonnement) : `ch.mohamadba.zikru.premium.lifetime`. Le téléchargement reste gratuit. La mémorisation du Coran reste gratuite. Premium débloque seulement la création d’un zikr personnel et la création d’un groupe. Rejoindre par invitation ou demande acceptée reste gratuit. Écran Premium : 15 CHF à vie, prix localisé StoreKit, Restaurer les achats, liens confidentialité et conditions. Compte sandbox : voir `docs/premium-iap.md`. Aucun paiement sur la version web.
 
 Contact révision : à compléter (prénom, nom, téléphone, e-mail de Mohamed). Compte de démonstration : à fournir si la Communauté est visible (YOUR_DEMO_EMAIL — code OTP).
 

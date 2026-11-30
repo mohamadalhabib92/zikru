@@ -1,13 +1,15 @@
 Réessayer le Bluetooth	Bluetooth erneut versuchen
-Bague clavier	Tastatur-Ring
-Cette bague est un clavier Bluetooth. Activez le mode clavier : les touches comptent ici et sur le compteur.	Dieser Ring ist eine Bluetooth-Tastatur. Aktivieren Sie den Tastaturmodus: die Tasten zählen hier und auf dem Zähler.
+Compteur clavier	Tastaturzähler
+Ce compteur est un clavier Bluetooth. Activez le mode clavier : les touches comptent ici et sur le compteur.	Dieser Zähler ist eine Bluetooth-Tastatur. Aktivieren Sie den Tastaturmodus: die Tasten zählen hier und auf dem Zähler.
 Activer le mode clavier	Tastaturmodus einschalten
-Les compteurs reconnus sont en haut. Une bague sans nom, au nom générique ou déjà reliée au téléphone est sous « Peut-être une bague ». Appuyez une fois sur son bouton pour la réveiller.	Erkannte Zähler stehen oben. Ein Ring ohne Namen, mit allgemeinem Namen oder schon mit dem Telefon verbunden steht unter „Vielleicht ein Ring“. Drücken Sie einmal seine Taste, um ihn zu wecken.
-Peut-être une bague	Vielleicht ein Ring
+Les compteurs reconnus sont en haut. Un compteur sans nom, au nom générique ou déjà relié au téléphone est sous « Peut-être un compteur ». Appuyez une fois sur son bouton pour le réveiller.	Erkannte Zähler stehen oben. Ein Zähler ohne Namen, mit allgemeinem Namen oder schon mit dem Telefon verbunden steht unter „Vielleicht ein Zähler“. Drücken Sie einmal seine Taste, um ihn zu wecken.
+Peut-être un compteur	Vielleicht ein Zähler
 Déjà reliée au téléphone	Schon mit dem Telefon verbunden
-Bague enregistrée	Gespeicherter Ring
-Appuyez sur la bague. Si le compteur bouge, c’est cet appareil.	Drücken Sie den Ring. Bewegt sich der Zähler, ist es dieses Gerät.
+Compteur enregistré	Gespeicherter Zähler
+Appuyez sur le compteur. S’il bouge, c’est cet appareil.	Drücken Sie den Zähler. Bewegt er sich, ist es dieses Gerät.
 Appareils vus	Gesehene Geräte
 Chaque appareil découvert, y compris ceux qui restent masqués. Rien n’est envoyé.	Jedes gefundene Gerät, auch die verborgenen. Nichts wird gesendet.
-Mode clavier actif : les touches de la bague comptent ici.	Tastaturmodus an: die Tasten des Rings zählen hier.
+Mode clavier actif : les touches du compteur comptent ici.	Tastaturmodus an: die Tasten des Zählers zählen hier.
 Bluetooth en cours de redémarrage	Bluetooth startet neu
+Compteurs Bluetooth compatibles	Kompatible Bluetooth-Zähler
+En direct, avec les téléphones et les compteurs Bluetooth de la famille.	Live, mit den Telefonen und den Bluetooth-Zählern der Familie.

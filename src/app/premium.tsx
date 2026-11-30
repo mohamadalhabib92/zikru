@@ -25,6 +25,7 @@ export default function PremiumScreen() {
   return (
     <Screen>
       <H1>{L('Zikru Premium')}</H1>
+      <Muted>{L('Zikru Premium : 15 CHF, achat unique à vie. Ce n’est pas un abonnement.')}</Muted>
       <Muted>{L('Achat unique à vie. Ce n’est pas un abonnement : un seul paiement, sans renouvellement.')}</Muted>
       <Spacer />
       {p.canCreate ? <Notice tone="success" title={L('Zikru Premium')} text={L('Premium est actif sur cet appareil.')} /> : null}
@@ -37,6 +38,7 @@ export default function PremiumScreen() {
       <Card>
         <Text style={{ fontWeight: '800' }}>{L('Ce qui reste gratuit')}</Text>
         <Muted>{L('Le téléchargement de Zikru reste gratuit.')}</Muted>
+        <Muted>{L('La mémorisation du Coran reste entièrement gratuite.')}</Muted>
         <Muted>{L('Rejoindre avec une invitation ou une demande acceptée reste gratuit, comme les horaires, la qibla, le Coran, l’adhan, le tasbih et les zikrs déjà inclus.')}</Muted>
       </Card>
       <Spacer />
@@ -51,7 +53,7 @@ export default function PremiumScreen() {
           }
         />
       ) : p.payments ? (
-        <Muted>{p.price ? p.price : L('Le prix s’affiche depuis l’App Store, dans votre devise. Il n’est pas écrit dans l’application.')}</Muted>
+        <Muted>{p.price ? p.price : L('15 CHF, achat unique à vie. L’App Store confirme ce prix dans votre devise. Pas d’abonnement.')}</Muted>
       ) : (
         <Notice tone="info" title={L('Zikru Premium')} text={L('Premium s’achète dans l’application iOS. Aucun paiement n’est proposé sur le web.')} />
       )}

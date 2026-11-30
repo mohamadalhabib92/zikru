@@ -38,7 +38,7 @@ Réglage distinct de l’école : ombre ×1 (majorité) ou ×2 (hanafite).	Separ
 Révision du jour : {n} versets	Today’s review: {n} verses	مراجعة اليوم: {n} آية
 SOURATE {n} · {k} · {v} VERSETS	SURAH {n} · {k} · {v} VERSES	السورة {n} · {k} · {v} آية
 Sabaq {a} · Sabqi {b} · Manzil {c}	Sabaq {a} · Sabqi {b} · Manzil {c}	السَّبَق {a} · السَّبْقي {b} · المنزل {c}
-Sans filtre : tous les appareils BLE (recommandé, la plupart des anneaux n’annoncent pas leur service). Avec filtre : seulement les services connus ({k}).	No filter: all BLE devices (recommended — most rings do not advertise their service). With filter: known services only ({k}).	دون تصفية: جميع أجهزة البلوتوث منخفض الطاقة (موصى به، فمعظم الخواتم لا تُعلن عن خدمتها). مع التصفية: الخدمات المعروفة فقط ({k}).
+Sans filtre : tous les appareils BLE (recommandé, la plupart des compteurs n’annoncent pas leur service). Avec filtre : seulement les services connus ({k}).	No filter: all BLE devices (recommended — most counters do not advertise their service). With filter: known services only ({k}).	دون تصفية: جميع أجهزة البلوتوث منخفض الطاقة (موصى به، فمعظم العدّادات لا تُعلن عن خدمتها). مع التصفية: الخدمات المعروفة فقط ({k}).
 Simuler un appui (+1)	Simulate a press (+1)	محاكاة ضغطة (+1)
 Surligner en {c}	Highlight in {c}	تظليل باللون {c}
 Synchronisé : +{n}	Synced: +{n}	تمت المزامنة: +{n}

@@ -19,7 +19,7 @@ import { uid } from '@/lib/storage';
 import { formatCount, formatSessionSpan } from '@/lib/locale-format';
 import { closeSession, groupSessions, resetCount, switchDhikr } from '@/lib/tasbih-core';
 
-/** Bague clavier : les touches comptent tant que l’écran du compteur est ouvert. */
+/** Compteur clavier : les touches comptent tant que l’écran du compteur est ouvert. */
 function RingKeys() {
   const s = useBleCounter();
   const [v, setV] = useState('');
@@ -27,7 +27,7 @@ function RingKeys() {
   if (!on) return null;
   return (
     <View>
-      <Muted>{L('Mode clavier actif : les touches de la bague comptent ici.')}</Muted>
+      <Muted>{L('Mode clavier actif : les touches du compteur comptent ici.')}</Muted>
       <TextInput
         autoFocus
         value={v}
@@ -90,7 +90,7 @@ export default function TasbihScreen() {
   const progress = tasbih.target > 0 ? (tasbih.count % tasbih.target === 0 && tasbih.count > 0 ? 1 : (tasbih.count % tasbih.target) / tasbih.target) : 0;
 
   const tap = () => {
-    // Le retour haptique et le cycle sont dans addClicks, le même chemin que la bague.
+    // Le retour haptique et le cycle sont dans addClicks, le même chemin que le compteur Bluetooth.
     increment();
     if (reduceMotion) return; // passe 6 : pas d'effet de pression si « Réduire les animations »
     Animated.sequence([

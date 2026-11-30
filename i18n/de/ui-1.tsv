@@ -31,7 +31,7 @@ Météo indisponible hors ligne	Wetter offline nicht verfügbar
 Régler mon lieu	Meinen Standort festlegen
 Pour des horaires et une qibla exacts.	Für genaue Gebetszeiten und Qibla.
 Boussole et distance à la Ka‘ba	Kompass und Entfernung zur Ka‘ba
-Bague / compteur connecté	Ring / verbundener Zähler
+Compteurs Bluetooth compatibles	Kompatible Bluetooth-Zähler
 Mashriqi & Maghribi	Maschriqi & Maghribi
 Tariqa Tijaniyya	Tidschani-Tariqa
 Wird, wazifa, haylala	Wird, Wazifa, Haylala
@@ -125,7 +125,7 @@ Choisi manuellement.	Manuell festgelegt.
 Suit l’école choisie ci-dessus.	Folgt der oben gewählten Rechtsschule.
 Set manually.	Manuell festgelegt.
 Follows the school above.	Folgt der obigen Rechtsschule.
-Tasbih électronique, anneau de dhikr, télécommande	Elektronischer Tasbih, Dhikr-Ring, Fernbedienung
+Tasbih électronique, compteur de dhikr Bluetooth, télécommande	Elektronischer Tasbih, Bluetooth-Dhikr-Zähler, Fernbedienung
 Synchronisation (Supabase)	Synchronisierung (Supabase)
 Configuré	Konfiguriert
 Validation savante	Gelehrte Prüfung
@@ -155,7 +155,7 @@ Web Bluetooth	Web Bluetooth
 État adaptateur	Adapterstatus
 (sans nom)	(kein Name)
 Erreur affichée	Angezeigter Fehler
-Pour comprendre une connexion qui échoue : lancez un scan, connectez l’appareil depuis l’écran Compteur Bluetooth, puis copiez le journal et joignez-le à votre demande d’aide. Aucune donnée n’est envoyée automatiquement.	Um eine fehlgeschlagene Verbindung zu verstehen: Starten Sie eine Suche, verbinden Sie das Gerät über den Bildschirm „Bluetooth-Zähler“, kopieren Sie dann das Protokoll und fügen Sie es Ihrer Hilfeanfrage bei. Es werden keine Daten automatisch gesendet.
+Pour comprendre une connexion qui échoue : lancez un scan, connectez l’appareil depuis l’écran Compteurs Bluetooth compatibles, puis copiez le journal et joignez-le à votre demande d’aide. Aucune donnée n’est envoyée automatiquement.	Um eine fehlgeschlagene Verbindung zu verstehen: Starten Sie eine Suche, verbinden Sie das Gerät über den Bildschirm „Kompatible Bluetooth-Zähler“, kopieren Sie dann das Protokoll und fügen Sie es Ihrer Hilfeanfrage bei. Es werden keine Daten automatisch gesendet.
 État	Status
 Actualiser	Aktualisieren
 Copier le journal	Protokoll kopieren
@@ -168,7 +168,7 @@ Scanner (sans filtre)	Suche (ohne Filter)
 Scanner (services connus)	Suche (bekannte Dienste)
 Arrêter	Stopp
 Afficher tous les appareils	Alle Geräte anzeigen
-Dépannage uniquement, non mémorisé. Par défaut, Zikru ignore tout ce qui n’est ni un compteur de dhikr (tasbih, bague ZKR-R1…) ni des écouteurs, et ne s’y connecte jamais automatiquement.	Nur zur Fehlersuche, wird nicht gespeichert. Standardmäßig ignoriert Zikru alles, was weder ein Dhikr-Zähler (Tasbih, Ring ZKR-R1…) noch ein Kopfhörer ist, und verbindet sich nie automatisch damit.
+Dépannage uniquement, non mémorisé. Par défaut, Zikru ignore tout ce qui n’est ni un compteur de dhikr (tasbih, iQibla, BW…) ni des écouteurs, et ne s’y connecte jamais automatiquement.	Nur zur Fehlersuche, wird nicht gespeichert. Standardmäßig ignoriert Zikru alles, was weder ein Dhikr-Zähler (Tasbih, iQibla, BW…) noch ein Kopfhörer ist, und verbindet sich nie automatisch damit.
 Aucun appareil vu pour l’instant.	Noch kein Gerät gefunden.
 appareil(s) non reconnu(s) masqué(s) (ni compteur, ni écouteurs).	nicht erkannte(s) Gerät(e) ausgeblendet (weder Zähler noch Kopfhörer).
 écouteurs	Kopfhörer
@@ -185,7 +185,7 @@ Recherche automatique du compteur (il se reconnecte dès qu’il est allumé et 
 Aucun appareil connecté.	Kein Gerät verbunden.
 Problème de connexion.	Verbindungsproblem.
 Diagnostic	Diagnose
-Tasbih électronique, anneau de dhikr ou télécommande : chaque appui ajoute +1 au compteur de session (	Elektronischer Tasbih, Dhikr-Ring oder Fernbedienung: Jeder Druck fügt dem Sitzungszähler +1 hinzu (
+Tasbih électronique, compteur de dhikr Bluetooth ou télécommande : chaque appui ajoute +1 au compteur de session (	Elektronischer Tasbih, Bluetooth-Dhikr-Zähler oder Fernbedienung: Jeder Druck fügt dem Sitzungszähler +1 hinzu (
 Appuis faits pendant que l’appareil était déconnecté, ajoutés une seule fois à la session et à l’historique.	Drücke, die erfolgten, während das Gerät getrennt war, einmalig zur Sitzung und zum Verlauf hinzugefügt.
 Appareil sans nom	Unbenanntes Gerät
 C’est le mien	Es ist meines
@@ -222,7 +222,7 @@ Rechercher	Suchen
 Reconnecter	Erneut verbinden
 Arrêter la recherche	Suche beenden
 Appareils à proximité	Geräte in der Nähe
-Seuls les compteurs de dhikr (tasbih, zikr, iQibla, BW…, bague ZKR-R1) et les écouteurs sont listés ; les autres appareils Bluetooth sont ignorés. Appuyez une fois sur le bouton du compteur pour le réveiller.	Nur Dhikr-Zähler (Tasbih, Zikr, iQibla, BW…, Ring ZKR-R1) und Kopfhörer werden angezeigt; andere Bluetooth-Geräte werden ignoriert. Drücken Sie einmal die Taste des Zählers, um ihn aufzuwecken.
+Seuls les compteurs de dhikr (tasbih, zikr, iQibla, BW…) et les écouteurs sont listés ; les autres appareils Bluetooth sont ignorés. Appuyez une fois sur le bouton du compteur pour le réveiller.	Nur Dhikr-Zähler (Tasbih, Zikr, iQibla, BW…) und Kopfhörer werden angezeigt; andere Bluetooth-Geräte werden ignoriert. Drücken Sie einmal die Taste des Zählers, um ihn aufzuwecken.
 Écouteurs	Kopfhörer
 Sans nom	Unbenannt
 Hors liste (mode diagnostic) ·	Nicht aufgeführt (Diagnosemodus) ·
@@ -249,8 +249,8 @@ Nombre d’appuis	Anzahl der Drücke
 Démarrer l’apprentissage	Lernen starten
 Connectez d’abord l’appareil.	Verbinden Sie zuerst das Gerät.
 Apprentissage non concluant	Lernen ohne Ergebnis
-Télécommande / anneau clavier (HID)	Fernbedienung / Tastaturring (HID)
-Associez d’abord l’anneau-télécommande ou le clavier dans Réglages › Bluetooth. Puis touchez la zone ci-dessous : tant qu’elle est active, chaque touche Entrée / Espace / flèche reçue ajoute +1.	Koppeln Sie zuerst den Fernbedienungsring oder die Tastatur unter Einstellungen › Bluetooth. Tippen Sie dann auf den Bereich unten: Solange er aktiv ist, fügt jede empfangene Eingabe-, Leer- oder Pfeiltaste +1 hinzu.
+Télécommande / compteur clavier (HID)	Fernbedienung / Tastaturzähler (HID)
+Associez d’abord la télécommande ou le clavier dans Réglages › Bluetooth. Puis touchez la zone ci-dessous : tant qu’elle est active, chaque touche Entrée / Espace / flèche reçue ajoute +1.	Koppeln Sie zuerst die Fernbedienung oder die Tastatur unter Einstellungen › Bluetooth. Tippen Sie dann auf den Bereich unten: Solange er aktiv ist, fügt jede empfangene Eingabe-, Leer- oder Pfeiltaste +1 hinzu.
 Compter les touches du clavier / de la télécommande	Tastatur- / Fernbedienungstasten zählen
 Zone de capture : touchez ici, puis utilisez la télécommande	Erfassungsbereich: hier tippen, dann die Fernbedienung benutzen
 Touches :	Tasten:
@@ -259,7 +259,7 @@ Appuyez sur la télécommande…	Drücken Sie die Fernbedienung…
 Apprendre une touche	Eine Taste anlernen
 Touches par défaut	Standardtasten
 iOS ne transmet pas les touches de volume aux apps : réglez la télécommande en mode Entrée/flèches si possible.	iOS gibt Lautstärketasten nicht an Apps weiter: Stellen Sie die Fernbedienung wenn möglich auf den Eingabe-/Pfeiltasten-Modus.
-Beaucoup d’anneaux-télécommandes et de cliqueurs se connectent comme un clavier (via les réglages Bluetooth du système, pas ici). Le Bluetooth web ne peut pas les lire directement : Zikru écoute donc leurs touches quand l’app est au premier plan.	Viele Fernbedienungsringe und Klicker verbinden sich als Tastatur (über die Bluetooth-Einstellungen des Systems, nicht hier). Web Bluetooth kann sie nicht direkt lesen, daher hört Zikru auf ihre Tasten, solange die App im Vordergrund ist.
+Beaucoup de télécommandes et de cliqueurs se connectent comme un clavier (via les réglages Bluetooth du système, pas ici). Le Bluetooth web ne peut pas les lire directement : Zikru écoute donc leurs touches quand l’app est au premier plan.	Viele Fernbedienungen und Klicker verbinden sich als Tastatur (über die Bluetooth-Einstellungen des Systems, nicht hier). Web Bluetooth kann sie nicht direkt lesen, daher hört Zikru auf ihre Tasten, solange die App im Vordergrund ist.
 Les touches de volume ne sont pas transmises aux pages web par tous les navigateurs mobiles.	Nicht alle mobilen Browser geben Lautstärketasten an Webseiten weiter.
 Retour à chaque appui	Rückmeldung bei jedem Druck
 Vibration	Vibration

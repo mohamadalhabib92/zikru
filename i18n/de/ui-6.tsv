@@ -77,7 +77,7 @@ confirmé	bestätigt
 Détection automatique	Automatische Erkennung
 Reconnaît le profil d’après le nom et les services de l’appareil, sinon passe en mode générique.	Erkennt das Profil anhand von Gerätename und Diensten; andernfalls Wechsel in den generischen Modus.
 Compteur absolu transmis à chaque appui ; batterie via le service standard 0x180F.	Absoluter Zähler bei jedem Druck gesendet; Akku über den Standarddienst 0x180F.
-Format des trames publié, mais pas les UUID de service : utilisez la détection automatique (natif) ou le mode apprentissage. Le manuel iQibla indique que l’anneau ne synchronise ses comptes avec l’app qu’après remise à zéro : le comptage en direct peut ne pas fonctionner selon le firmware.	Rahmenformat veröffentlicht, aber nicht die Dienst-UUIDs: Verwenden Sie die automatische Erkennung (nativ) oder den Lernmodus. Laut iQibla-Handbuch synchronisiert der Ring seine Zählungen erst nach einem Zurücksetzen mit der App: Die Live-Zählung funktioniert je nach Firmware möglicherweise nicht.
+Format des trames publié, mais pas les UUID de service : utilisez la détection automatique (natif) ou le mode apprentissage. Le manuel iQibla indique que le compteur ne synchronise ses comptes avec l’app qu’après remise à zéro : le comptage en direct peut ne pas fonctionner selon le firmware.	Rahmenformat veröffentlicht, aber nicht die Dienst-UUIDs: Verwenden Sie die automatische Erkennung (nativ) oder den Lernmodus. Laut iQibla-Handbuch synchronisiert der Zähler seine Zählungen erst nach einem Zurücksetzen mit der App: Die Live-Zählung funktioniert je nach Firmware möglicherweise nicht.
 Compteur BLE générique	Generischer BLE-Zähler
 S’abonne aux caractéristiques « notify » et compte les changements. Utilisez le mode apprentissage si plusieurs caractéristiques bougent.	Abonniert „notify“-Merkmale und zählt die Änderungen. Verwenden Sie den Lernmodus, wenn sich mehrere Merkmale ändern.
 télécommande / clavier (HID)	Fernbedienung / Tastatur (HID)
@@ -98,7 +98,7 @@ service audio Bluetooth LE	Bluetooth-LE-Audiodienst
 écouteurs Apple (AirPods / Beats)	Apple-Kopfhörer (AirPods / Beats)
 nom d’écouteurs	Kopfhörername
 Le Bluetooth web exige une page sécurisée (https).	Web Bluetooth erfordert eine sichere Seite (https).
-Safari et tous les navigateurs iOS/iPadOS ne prennent pas en charge le Bluetooth web. Utilisez l’app Zikru installée (build natif), ou un anneau-télécommande en mode clavier.	Safari und alle iOS-/iPadOS-Browser unterstützen Web Bluetooth nicht. Verwenden Sie die installierte Zikru-App (native Version) oder einen Fernbedienungsring im Tastaturmodus.
+Safari et tous les navigateurs iOS/iPadOS ne prennent pas en charge le Bluetooth web. Utilisez l’app Zikru installée (build natif), ou une télécommande en mode clavier.	Safari und alle iOS-/iPadOS-Browser unterstützen Web Bluetooth nicht. Verwenden Sie die installierte Zikru-App (native Version) oder eine Fernbedienung im Tastaturmodus.
 Ce navigateur ne prend pas en charge le Bluetooth web (Safari, Firefox). Utilisez Chrome ou Edge sur ordinateur ou Android, ou l’app native.	Dieser Browser unterstützt Web Bluetooth nicht (Safari, Firefox). Verwenden Sie Chrome oder Edge auf einem Computer oder Android, oder die native App.
 Appareil non autorisé dans ce navigateur : choisissez-le à nouveau.	Gerät in diesem Browser nicht autorisiert: Wählen Sie es erneut.
 Appareil hors de portée (délai dépassé)	Gerät außer Reichweite (Zeitüberschreitung)

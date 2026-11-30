@@ -206,12 +206,15 @@ export function applyPause(ev: PlannedNotif[], level: PauseLevel): PlannedNotif[
 
 /** Jours où les adhans passent en priorité : aujourd’hui + 7 jours pleins. */
 export const PRIORITY_DAYS = 8;
+/** Plafond iOS des notifications locales en attente. Le plan n’en programme jamais davantage. */
+export const IOS_PENDING_CAP = 64;
 
 /**
  * Plan glissant priorisé (voir en-tête) : jamais plus de `max` (63) + 1 rappel « en pause » ≤ 64.
  * Un jour de rappels secondaires n’est ajouté que s’il tient entièrement (jamais de journée coupée au milieu).
  */
-export function buildPlan(now: Date, compute: ComputeDay, prefs: NotifPrefs, L: PlanLabels, max = 63, maxDays = 30, pause?: PauseFn, fast?: FastPlan): PlannedNotif[] {
+export function buildPlan(now: Date, compute: ComputeDay, prefs: NotifPrefs, L: PlanLabels, max = IOS_PENDING_CAP - 1, maxDays = 30, pause?: PauseFn, fast?: FastPlan): PlannedNotif[] {
+  const budget = Math.max(0, Math.min(max, IOS_PENDING_CAP - 1));
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   const days: { day: Date; ev: PlannedNotif[] }[] = [];
   for (let i = 0; i < maxDays; i++) {
@@ -224,7 +227,7 @@ export function buildPlan(now: Date, compute: ComputeDay, prefs: NotifPrefs, L: 
   let covered = -1;
   for (let i = 0; i < Math.min(PRIORITY_DAYS, days.length); i++) {
     const p = days[i].ev.filter(isPriority);
-    if (out.length + p.length > max) break;
+    if (out.length + p.length > budget) break;
     out.push(...p);
     covered = i;
   }
@@ -232,7 +235,7 @@ export function buildPlan(now: Date, compute: ComputeDay, prefs: NotifPrefs, L: 
   let complete = true;
   for (let i = 0; i <= covered; i++) {
     const sec = days[i].ev.filter((e) => !isPriority(e));
-    if (out.length + sec.length > max) {
+    if (out.length + sec.length > budget) {
       complete = false;
       break;
     }
@@ -241,20 +244,20 @@ export function buildPlan(now: Date, compute: ComputeDay, prefs: NotifPrefs, L: 
   // 3. Jours complets supplémentaires tant qu’il reste de la place.
   if (complete && covered === Math.min(PRIORITY_DAYS, days.length) - 1) {
     for (let i = covered + 1; i < days.length; i++) {
-      if (out.length + days[i].ev.length > max) break;
+      if (out.length + days[i].ev.length > budget) break;
       out.push(...days[i].ev);
       covered = i;
     }
   }
   out.sort((x, y) => x.date.getTime() - y.date.getTime());
-  if (out.length && covered >= 0) {
+  if (out.length && covered >= 0 && out.length < IOS_PENDING_CAP) {
     const last = days[covered].day;
     const next = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1, 12);
     const f = compute(next).find((x) => x.key === 'fajr')?.time;
     const fajr = f && Number.isFinite(f.getTime()) ? f : new Date(next.getTime() - 4 * 3600000);
     out.push({ id: `${dayKey(next)}-paused`, date: fajr, title: L.pausedTitle, body: L.pausedBody, url: '/settings', kind: 'paused' });
   }
-  return out;
+  return out.slice(0, IOS_PENDING_CAP);
 }
 
 /** Empreinte du plan : évite de tout reprogrammer si rien n’a changé. */

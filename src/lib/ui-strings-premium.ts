@@ -7,6 +7,16 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
     "شراء واحد مدى الحياة. هذا ليس اشتراكًا: دفعة واحدة بلا تجديد.",
     "Ein einmaliger Kauf auf Lebenszeit. Kein Abonnement: eine Zahlung, keine Verlängerung.",
   ],
+  "Zikru Premium : 15 CHF, achat unique à vie. Ce n’est pas un abonnement.": [
+    "Zikru Premium: CHF 15, a one-time lifetime purchase. It is not a subscription.",
+    "ذكرو بريميوم: ١٥ فرنكًا سويسريًا، شراء واحد مدى الحياة. هذا ليس اشتراكًا.",
+    "Zikru Premium: 15 CHF, einmaliger Kauf auf Lebenszeit. Kein Abonnement.",
+  ],
+  "La mémorisation du Coran reste entièrement gratuite.": [
+    "Quran memorisation stays completely free.",
+    "يبقى حفظ القرآن مجانيًا بالكامل.",
+    "Das Auswendiglernen des Korans bleibt vollständig kostenlos.",
+  ],
   "Le téléchargement de Zikru reste gratuit.": [
     "Downloading Zikru stays free.",
     "يبقى تنزيل ذكرو مجانيًا.",
@@ -30,10 +40,10 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
   "Restaurer les achats": ["Restore purchases", "استعادة المشتريات", "Käufe wiederherstellen"],
   "Conditions d’utilisation": ["Terms of use", "شروط الاستخدام", "Nutzungsbedingungen"],
   "Acheter Premium": ["Buy Premium", "شراء بريميوم", "Premium kaufen"],
-  "Le prix s’affiche depuis l’App Store, dans votre devise. Il n’est pas écrit dans l’application.": [
-    "The price is shown by the App Store, in your currency. It is not written in the app.",
-    "يظهر السعر من آب ستور بعملتك. وهو غير مكتوب في التطبيق.",
-    "Der Preis kommt aus dem App Store, in Ihrer Währung. Er steht nicht in der App.",
+  "15 CHF, achat unique à vie. L’App Store confirme ce prix dans votre devise. Pas d’abonnement.": [
+    "CHF 15, a one-time lifetime purchase. The App Store confirms this price in your currency. No subscription.",
+    "١٥ فرنكًا سويسريًا، شراء واحد مدى الحياة. يؤكد آب ستور هذا السعر بعملتك. بلا اشتراك.",
+    "15 CHF, einmaliger Kauf auf Lebenszeit. Der App Store bestätigt diesen Preis in Ihrer Währung. Kein Abonnement.",
   ],
   "Premium s’achète dans l’application iOS. Aucun paiement n’est proposé sur le web.": [
     "Premium is bought in the iOS app. No payment is offered on the web.",

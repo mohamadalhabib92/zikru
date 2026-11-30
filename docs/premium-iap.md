@@ -53,7 +53,7 @@ Ajusté dans `20261110130000_admin_groupe.sql` (fichier local, non appliqué) : 
    - Type : **Non-Consumable** (non consommable, pas un abonnement).
    - Product ID : `ch.mohamadba.zikru.premium.lifetime` (exactement, sans trait d’union).
    - Reference name : `Zikru Premium lifetime`.
-   - Prix : palier **CHF 8.45** (le palier Apple le plus proche si 8.45 n’existe pas tel quel ; ne pas écrire ce montant dans l’app). Disponibilité : tous les pays.
+   - Prix : palier **CHF 15** (achat unique à vie, pas un abonnement ; le palier Apple le plus proche si 15 n’existe pas tel quel). Les textes publics de l’app et de la fiche disent 15 CHF à vie. Disponibilité : tous les pays.
    - Localisations au minimum français et anglais : nom « Zikru Premium », description « Achat unique à vie : créer ses zikrs et ses groupes. Le reste de Zikru reste gratuit. »
    - Capture d’examen : écran Premium (prix, ce qui est inclus, Restaurer, liens confidentialité et conditions).
 4. Confidentialité de l’app : ajouter **Purchases / Purchase History**, lié à l’utilisateur = Non, suivi = Non, finalité = Fonctionnalité de l’app. Politique : la page confidentialité (section Achats).

@@ -14,7 +14,7 @@ La version marketing reste **1.0.30**. Les numéros de build viennent d’EAS (r
 ## Mac
 
 - Pas un projet à part. C’est l’app iPad sur Mac Apple Silicon, même fiche `6773032754`, même achat Premium. Vérifier dans App Store Connect que « Disponible sur les Mac Apple Silicon » est coché.
-- Ouvrir l’app sur un Mac Apple Silicon : horaires, Coran, compteur. Le Bluetooth de la bague et la boussole dépendent du Mac : le noter, sans le promettre.
+- Ouvrir l’app sur un Mac Apple Silicon : horaires, Coran, compteur. Le Bluetooth du compteur et la boussole dépendent du Mac : le noter, sans le promettre.
 
 ## Apple Watch
 

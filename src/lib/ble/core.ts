@@ -162,7 +162,7 @@ export const PROFILES: DeviceProfile[] = [
     services: [],
     parse: parseIqibla,
     note:
-      'Format des trames publié, mais pas les UUID de service : utilisez la détection automatique (natif) ou le mode apprentissage. Le manuel iQibla indique que l’anneau ne synchronise ses comptes avec l’app qu’après remise à zéro : le comptage en direct peut ne pas fonctionner selon le firmware.',
+      'Format des trames publié, mais pas les UUID de service : utilisez la détection automatique (natif) ou le mode apprentissage. Le manuel iQibla indique que le compteur ne synchronise ses comptes avec l’app qu’après remise à zéro : le comptage en direct peut ne pas fonctionner selon le firmware.',
     sources: ['https://nikkoenggaliano.my.id/read.php?id=51', 'https://manuals.plus/iqibla/e01-zikr-ring-manual'],
   },
   {
@@ -953,7 +953,7 @@ export function classifyDevice(a: AdvLike): { kind: DeviceKind; reason: string }
   const name = (a.name ?? '').trim();
   const svc = (a.services ?? []).map((u) => normUuid(u));
   const has = (u: string) => svc.includes(normUuid(u));
-  if (svc.includes(ZKR_R1_SERVICE)) return { kind: 'counter', reason: 'bague ZKR-R1 (service Zikru)' };
+  if (svc.includes(ZKR_R1_SERVICE)) return { kind: 'counter', reason: 'compteur ZKR-R1 (service Zikru)' };
   if (has('ae30')) return { kind: 'counter', reason: 'service BSTWSH (0xAE30)' };
   if (name && COUNTER_NAME_RE.test(name) && !AUDIO_NAME_RE.test(name)) return { kind: 'counter', reason: 'nom de compteur de dhikr' };
   if (a.appearance != null && AUDIO_APPEARANCE_CATEGORIES.includes(a.appearance >> 6)) return { kind: 'audio', reason: `apparence audio 0x${a.appearance.toString(16).padStart(4, '0')}` };
@@ -961,13 +961,13 @@ export function classifyDevice(a: AdvLike): { kind: DeviceKind; reason: string }
   // AirPods / Beats : annonce Apple « proximity pairing » (type 0x07) dans les données fabricant
   if (a.manufacturerId === APPLE_COMPANY_ID && a.manufacturerData && a.manufacturerData[0] === 0x07) return { kind: 'audio', reason: 'écouteurs Apple (AirPods / Beats)' };
   if (name && AUDIO_NAME_RE.test(name)) return { kind: 'audio', reason: 'nom d’écouteurs' };
-  if (a.manufacturerId === APPLE_COMPANY_ID) return { kind: 'other', reason: 'écarté : annonce Apple (pas une bague)' };
+  if (a.manufacturerId === APPLE_COMPANY_ID) return { kind: 'other', reason: 'écarté : annonce Apple (pas un compteur)' };
   if (name && NON_RING_RE.test(name)) return { kind: 'other', reason: 'écarté : nom d’un autre appareil' };
-  if (has('1812') || (a.appearance != null && (a.appearance >> 6) === 0x0f)) return { kind: 'maybe', reason: 'peut-être une bague : HID (0x1812) ou clavier' };
-  if (has('ffe0') || has('fff0')) return { kind: 'maybe', reason: 'peut-être une bague : service fabricant FFE0/FFF0' };
-  if (name && (GENERIC_RING_RE.test(name) || /\bring\b/i.test(name) || MODEL_CODE_RE.test(name))) return { kind: 'maybe', reason: 'peut-être une bague : nom générique' };
+  if (has('1812') || (a.appearance != null && (a.appearance >> 6) === 0x0f)) return { kind: 'maybe', reason: 'peut-être un compteur : HID (0x1812) ou clavier' };
+  if (has('ffe0') || has('fff0')) return { kind: 'maybe', reason: 'peut-être un compteur : service fabricant FFE0/FFF0' };
+  if (name && (GENERIC_RING_RE.test(name) || /\bring\b/i.test(name) || MODEL_CODE_RE.test(name))) return { kind: 'maybe', reason: 'peut-être un compteur : nom générique' };
   if (a.appearance != null && (a.appearance >> 6) === 0x03) return { kind: 'other', reason: 'écarté : apparence montre' };
-  if (!name) return { kind: 'maybe', reason: has('180f') || a.manufacturerId != null ? 'peut-être une bague : sans nom, batterie ou données fabricant' : 'peut-être une bague : sans nom' };
+  if (!name) return { kind: 'maybe', reason: has('180f') || a.manufacturerId != null ? 'peut-être un compteur : sans nom, batterie ou données fabricant' : 'peut-être un compteur : sans nom' };
   return { kind: 'other', reason: 'écarté : aucune marque de compteur' };
 }
 /**

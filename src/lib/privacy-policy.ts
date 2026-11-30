@@ -34,7 +34,7 @@ const fr: Policy = {
         'Horaires de prière, qibla et calendrier hégirien : calculés sur l’appareil, sans connexion.',
         'Conversation avec Bilal : enregistrée sur l’appareil (40 derniers messages), effaçable à tout moment.',
         'Notifications : programmées localement par votre téléphone ; Zikru n’utilise aucun serveur de notifications push.',
-        'Bluetooth : Zikru se connecte seulement au tasbih / à l’anneau que vous choisissez, pour lire les pressions du compteur. L’identifiant de l’appareil est mémorisé sur le téléphone. Le Bluetooth n’est pas utilisé pour vous localiser.',
+        'Bluetooth : Zikru se connecte seulement au compteur de dhikr que vous choisissez, pour lire les pressions. L’identifiant de l’appareil est mémorisé sur le téléphone. Le Bluetooth n’est pas utilisé pour vous localiser.',
       ],
     },
     {
@@ -170,7 +170,7 @@ const en: Policy = {
         'Prayer times, qibla and Hijri calendar: computed on the device, offline.',
         'Conversation with Bilal: saved on the device (last 40 messages), erasable at any time.',
         'Notifications: scheduled locally by your phone; Zikru uses no push-notification server.',
-        'Bluetooth: Zikru only connects to the tasbih / ring you choose, to read counter presses. The device identifier is remembered on the phone. Bluetooth is not used to locate you.',
+        'Bluetooth: Zikru only connects to the dhikr counter you choose, to read presses. The device identifier is remembered on the phone. Bluetooth is not used to locate you.',
       ],
     },
     {
@@ -307,7 +307,7 @@ const ar: Policy = {
         'مواقيت الصلاة والقبلة والتقويم الهجري: تُحسَب على الجهاز دون اتصال.',
         'المحادثة مع بلال: تُحفظ على الجهاز (آخر 40 رسالة)، ويمكن مسحها في أي وقت.',
         'الإشعارات: يجدولها هاتفك محليًا؛ لا يستخدم ذكرو أي خادم للإشعارات.',
-        'البلوتوث: يتصل ذكرو فقط بالمسبحة أو الخاتم الذي تختاره لقراءة ضغطات العدّاد. ويُحفظ معرّف الجهاز على الهاتف. ولا يُستعمل البلوتوث لتحديد موقعك.',
+        'البلوتوث: يتصل ذكرو فقط بعدّاد الذكر الذي تختاره لقراءة الضغطات. ويُحفظ معرّف الجهاز على الهاتف. ولا يُستعمل البلوتوث لتحديد موقعك.',
       ],
     },
     {

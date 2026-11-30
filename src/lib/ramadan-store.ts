@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { hijriCalendar } from './hijri';
 import type { FastPlan } from './notify-plan';
-import { confirmStart, dayKey, DEFAULT_RAMADAN, fastDayPredicate, normalizeRamadan, ramadanStatus, type RamadanPrefs, type RamadanStatus } from './ramadan';
+import { alignConfirmedToOffset, confirmStart, dayKey, DEFAULT_RAMADAN, fastDayPredicate, normalizeRamadan, ramadanStatus, type RamadanPrefs, type RamadanStatus } from './ramadan';
 import { useSettings } from './settings';
 import { shared, useShared } from './shared-state';
 
@@ -30,9 +30,22 @@ export function useRamadan() {
   const cal = hijriCalendar();
   const st = useMemo(() => ramadanStatus(new Date(`${today}T12:00:00`), s.hijriOffset, prefs, cal), [today, s.hijriOffset, cal, prefs]);
   const fast = useMemo(() => fastPlanOf(prefs, st), [prefs, st]);
+  const prevOffset = useRef(s.hijriOffset);
+  const skipAlign = useRef(false);
+  useEffect(() => {
+    if (prevOffset.current === s.hijriOffset) return;
+    const from = prevOffset.current;
+    prevOffset.current = s.hijriOffset;
+    if (skipAlign.current) {
+      skipAlign.current = false;
+      return;
+    }
+    setPrefs((p) => alignConfirmedToOffset(p, from, s.hijriOffset, cal));
+  }, [s.hijriOffset, cal, setPrefs]);
   /** Confirme le 1er jour localement ; règle le décalage hégirien de toute l’app si possible (−2…+2). */
   const confirm = (start: string): boolean => {
     const r = confirmStart(prefs, s.hijriOffset, st.year, start, cal);
+    if (r.offset !== s.hijriOffset) skipAlign.current = true;
     setPrefs(r.prefs);
     if (r.offset !== s.hijriOffset) set({ hijriOffset: r.offset });
     return r.inRange;

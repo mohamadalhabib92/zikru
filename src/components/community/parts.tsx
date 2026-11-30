@@ -529,7 +529,7 @@ export function LivePanel({ scope, scopeId, canCompose = false }: { scope: api.S
   return (
     <Card>
       <H2>Zikr en direct</H2>
-      <Muted>Récitez ensemble à distance : chacun compte sur son téléphone ou sa bague, le total s’affiche en direct.</Muted>
+      <Muted>Récitez ensemble à distance : chacun compte sur son téléphone ou son compteur Bluetooth, le total s’affiche en direct.</Muted>
       <Spacer h={8} />
       {list.data?.map((s) => (
         <Button key={s.id} icon="radio-outline" title={L('Rejoindre : {x}', { x: s.title })} onPress={() => router.push(`/live/${s.id}`)} style={{ marginBottom: 8 }} />
