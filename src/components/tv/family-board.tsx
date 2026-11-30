@@ -150,7 +150,7 @@ export function FamilyBoard({ kids }: { kids?: boolean }) {
       {title ? <TvMuted>{title}</TvMuted> : null}
       {err ? <TvMuted>{err}</TvMuted> : null}
       <Text style={{ color: t.text, fontSize: 140, lineHeight: 168, fontWeight: '800', marginTop: 12, fontVariant: ['tabular-nums'] }}>{shown}</Text>
-      <TvMuted>{kids ? L('Seulement votre compte. Les autres ne s’affichent pas.') : live ? L('En direct, avec les téléphones et les anneaux de la famille.') : L('Aucun dhikr en direct. Le total des objectifs communs est à côté.')}</TvMuted>
+      <TvMuted>{kids ? L('Seulement votre compte. Les autres ne s’affichent pas.') : live ? L('En direct, avec les téléphones et les compteurs Bluetooth de la famille.') : L('Aucun dhikr en direct. Le total des objectifs communs est à côté.')}</TvMuted>
       {!kids && !live ? <Text style={{ color: t.accent, fontSize: 40, marginTop: 10 }}>{goals}</Text> : null}
       <TvRow>
         {live ? <TvButton preferred label={L('Compter un dhikr')} onPress={tap} /> : null}

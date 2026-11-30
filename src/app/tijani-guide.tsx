@@ -63,7 +63,7 @@ export default function TijaniGuide() {
       <View style={{ alignSelf: 'flex-start', backgroundColor: b.goldSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
         <Text style={{ color: b.goldDeep, fontWeight: '800', fontSize: 12 }}>{L('à vérifier')}</Text>
       </View>
-      <LMuted style={{ marginTop: 8 }}>{L('Texte indicatif, à faire relire. Le compteur, la bague et les groupes restent disponibles sans ce parcours.')}</LMuted>
+      <LMuted style={{ marginTop: 8 }}>{L('Texte indicatif, à faire relire. Le compteur Bluetooth et les groupes restent disponibles sans ce parcours.')}</LMuted>
       {blocked === 'not-friday' ? <LText>{L('La Hailala n’est affichée que le vendredi, à l’heure de cet appareil.')}</LText> : null}
       {blocked === 'outside' && hay.shown ? (
         <LText>
@@ -299,7 +299,7 @@ function Counter({
         <Text style={{ color: '#fff', fontSize: 52, fontWeight: '900' }}>{st.count}</Text>
         <Text style={{ color: 'rgba(255,255,255,0.9)', fontWeight: '800' }}>{cur.uncounted ? L('Sans nombre fixé') : `/ ${fmt(cur.reps)}`}</Text>
       </Pressable>
-      <LMuted style={{ textAlign: 'center', marginTop: 8 }}>{L('Touchez le cercle ou utilisez votre compteur Bluetooth. La bague compte dans la même séance.')}</LMuted>
+      <LMuted style={{ textAlign: 'center', marginTop: 8 }}>{L('Touchez le cercle ou utilisez votre compteur Bluetooth. Il compte dans la même séance.')}</LMuted>
       {cur.uncounted ? <Button title="Terminer cette étape" onPress={endStep} /> : null}
     </>
   );

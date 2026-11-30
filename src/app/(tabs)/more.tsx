@@ -14,7 +14,7 @@ export default function More() {
       title: tr.tools,
       items: [
         { icon: 'compass', title: tr.qibla_title, sub: 'Boussole et distance à la Ka‘ba', href: '/qibla', color: b.teal },
-        { icon: 'bluetooth', title: tr.ring, sub: 'Bague / compteur connecté', href: '/ring', color: b.blue },
+        { icon: 'bluetooth', title: tr.ring, sub: 'Compteurs Bluetooth compatibles', href: '/ring', color: b.blue },
         { icon: 'calculator', title: 'Istikhraj', sub: 'Abjad, mashriqi et maghribi', href: '/abjad', color: b.goldDeep },
       ],
     },

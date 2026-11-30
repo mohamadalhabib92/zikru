@@ -15,7 +15,7 @@ import { useLatest } from '@/ui/use-latest';
 import { L } from '@/lib/l10n';
 
 /**
- * Zikr en direct : chacun compte (écran, bague ou compteur Bluetooth) et le total
+ * Zikr en direct : chacun compte (écran ou compteur Bluetooth) et le total
  * de la session se met à jour en temps réel (Supabase Realtime).
  */
 export default function LiveScreen() {
@@ -136,7 +136,7 @@ export default function LiveScreen() {
         <Text style={{ color: t.text, fontSize: 48, fontWeight: '800' }}>{fmt(mine)}</Text>
         <Muted>Moi</Muted>
       </Pressable>
-      <Muted style={{ textAlign: 'center', marginTop: 8 }}>Votre bague ou compteur Bluetooth compte aussi ici.</Muted>
+      <Muted style={{ textAlign: 'center', marginTop: 8 }}>Votre compteur Bluetooth compte aussi ici.</Muted>
       <Spacer />
       {others.map((c) => (
         <Row key={c.user_id} style={{ justifyContent: 'space-between' }}>

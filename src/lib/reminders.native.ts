@@ -110,7 +110,7 @@ async function sync(enabled: boolean, build: () => ReturnType<typeof planFor>) {
     await saveJSON(HASH_KEY, '');
     return;
   }
-  const plan = build();
+  const plan = build().slice(0, 64);
   const hash = planHash(plan);
   const [prev, current] = await Promise.all([loadJSON<string>(HASH_KEY, ''), Notifications.getAllScheduledNotificationsAsync().catch(() => [])]);
   const stillThere = plan.filter((e) => e.date.getTime() > Date.now() + 60000).length;

@@ -31,7 +31,7 @@ Sans ces valeurs, tout le cœur de l'app fonctionne en local et l'écran **Confi
 - `src/lib/hijri.ts` — source unique de la date hégirienne (+ `scripts/test-hijri.mjs`)
 - `src/lib/prayer.ts` — horaires (`adhan`), qibla, distance à la Kaaba
 - `src/lib/content.ts` — contenus et workflow d'approbation
-- `src/lib/ring.ts` — interface anneau BLE + simulation
+- `src/lib/ring.ts` — interface des compteurs Bluetooth + simulation
 - `src/app/` — écrans (expo-router)
 - `docs/AUDIT.md` — audit Phase 0 et écarts connus
 

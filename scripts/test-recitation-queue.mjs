@@ -10,12 +10,13 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const base = join(root, 'node_modules', '.cache');
 mkdirSync(base, { recursive: true });
 const dir = mkdtempSync(join(base, 'zikru-recq-'));
-for (const rel of ['recitation-queue', 'recitation', 'quran-nav', 'quran-meta', 'surahs', 'quran-playback']) {
+for (const rel of ['recitation-queue', 'recitation', 'quran-nav', 'quran-meta', 'surahs', 'quran-playback', 'hifz-repeat']) {
   let src = readFileSync(join(root, 'src/lib', rel + '.ts'), 'utf8').replace(/from '(\.\.?\/[\w/-]+)'/g, "from '$1.mjs'");
   writeFileSync(join(dir, rel + '.mjs'), ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText);
 }
 const Q = await import(join(dir, 'recitation-queue.mjs'));
 const B = await import(join(dir, 'quran-playback.mjs'));
+const H = await import(join(dir, 'hifz-repeat.mjs'));
 const { buildQueue } = await import(join(dir, 'recitation.mjs'));
 
 let n = 0;
@@ -280,4 +281,134 @@ t('simulation : Al-Baqara entière avec fins en double et en retard', () => {
   assert.equal(loads, 286);
   assert.deepEqual(played, Array.from({ length: 286 }, (_, i) => i + 1));
 });
+const endSample = (age, extra = {}) => ({
+  didJustFinish: true,
+  isLoaded: true,
+  playingIntent: true,
+  nativePlaying: false,
+  currentTime: 1.7,
+  duration: 1.7,
+  waitingGap: false,
+  loadAgeMs: age,
+  isBuffering: false,
+  ...extra,
+});
+
+t('verset court : la garde historique refuse, l’observation accepte la vraie fin', () => {
+  assert.equal(Q.HANDOFF_GUARD_MS, 400);
+  assert.equal(Q.canAcceptFinish({ didJustFinish: true, playingIntent: true, loadedToken: -1, token: 1, sawProgress: false }), false);
+  assert.equal(Q.canAcceptFinish({ didJustFinish: true, playingIntent: true, loadedToken: 1, token: 1, sawProgress: false }), false, 'isLoaded à 0 puis didJustFinish, sans tic');
+  const w = Q.beginLoadWatch(null);
+  assert.equal(Q.observePlayback(w, endSample(30)).kind, 'ignore', 'fin collée au chargement');
+  assert.equal(Q.observePlayback(w, endSample(1700)).kind, 'finish', 'طه joué jusqu’au bout sans tic');
+  const parked = Q.observePlayback(w, { didJustFinish: false, isLoaded: true, playingIntent: true, nativePlaying: false, currentTime: 0, duration: 1.7, waitingGap: false, loadAgeMs: 40 });
+  assert.equal(parked.watch.live, false, 'prêt à 0 n’arme pas encore');
+  assert.equal(Q.observePlayback(parked.watch, endSample(50)).kind, 'ignore', 'fin trop tôt après le départ');
+  const moved = Q.observePlayback(w, { didJustFinish: false, isLoaded: true, playingIntent: true, nativePlaying: true, currentTime: 0.2, duration: 1.7, waitingGap: false, loadAgeMs: 200 });
+  assert.equal(moved.watch.progressed, true);
+  assert.equal(Q.observePlayback(moved.watch, endSample(350)).kind, 'finish');
+});
+
+t('fin périmée après le passage au verset suivant, puis une seule fin', () => {
+  let w = Q.beginLoadWatch(null);
+  const first = Q.observePlayback(w, endSample(1700));
+  assert.equal(first.kind, 'finish');
+  assert.equal(Q.observePlayback(first.watch, endSample(1800)).kind, 'ignore', 'déjà livrée');
+  w = Q.beginLoadWatch(first.watch);
+  assert.equal(Q.observePlayback(w, endSample(15)).kind, 'ignore');
+  const started = Q.observePlayback(w, { didJustFinish: false, isLoaded: true, playingIntent: true, nativePlaying: true, currentTime: 0.2, duration: 8, waitingGap: false, loadAgeMs: 200 });
+  assert.equal(started.watch.progressed, true);
+  const mid = Q.observePlayback(started.watch, { didJustFinish: true, isLoaded: true, playingIntent: true, nativePlaying: false, currentTime: 3, duration: 8, waitingGap: false, loadAgeMs: 3000 });
+  assert.equal(mid.kind, 'ignore', 'un drapeau au milieu du verset n’avance pas');
+  assert.equal(Q.observePlayback(started.watch, { didJustFinish: false, isLoaded: true, playingIntent: false, nativePlaying: false, currentTime: 3, duration: 8, waitingGap: false, loadAgeMs: 3000 }).kind, 'ignore', 'pause');
+  assert.equal(Q.observePlayback(started.watch, { ...endSample(8000, { currentTime: 8, duration: 8 }), waitingGap: true }).kind, 'ignore', 'silence méditatif');
+  assert.equal(Q.observePlayback(started.watch, endSample(8000, { currentTime: 8, duration: 8 })).kind, 'finish');
+});
+
+function playThrough(queue, loop, pattern) {
+  let session = B.requestQuranPlay(B.mountQuranOwner(B.createQuranSession(), 'listen', 'normal'), 'listen').session;
+  let pos = 0;
+  let w = Q.beginLoadWatch(null);
+  const heard = [];
+  for (let guard = 0; guard < queue.length + 3; guard++) {
+    heard.push(queue[pos].a);
+    const age = pattern === 'short' ? 1700 : 8000;
+    const sample = endSample(age, pattern === 'short' ? {} : { currentTime: 8, duration: 8 });
+    if (pattern === 'ticks') {
+      const tick = Q.observePlayback(w, { didJustFinish: false, isLoaded: true, playingIntent: true, nativePlaying: true, currentTime: 0.4, duration: 8, waitingGap: false, loadAgeMs: 400 });
+      assert.equal(tick.kind, 'ignore');
+      w = tick.watch;
+    }
+    const fin = Q.observePlayback(w, sample);
+    assert.equal(fin.kind, 'finish', `fin du verset ${queue[pos].a}`);
+    const plan = Q.planVerseEnd({ queue, pos, loop, mode: 'normal', normalDelayMs: 0 });
+    const done = B.onQuranVerseFinished(session, 'listen', plan);
+    session = done.session;
+    if (plan.type === 'end') {
+      assert.equal(done.decision.effect, 'end');
+      return { heard, session };
+    }
+    assert.equal(done.decision.effect, 'advance-now');
+    assert.equal(done.decision.next, pos + 1);
+    w = Q.beginLoadWatch(fin.watch);
+    assert.equal(Q.observePlayback(w, { ...sample, loadAgeMs: 20 }).kind, 'ignore', 'le replace ne saute pas le verset');
+    session = B.armQuranVerse(session, 'listen');
+    pos = done.decision.next;
+  }
+  throw new Error('la file ne s’est pas arrêtée');
+}
+
+t('Écouter : sourate 20, verset 1 court puis toute la sourate, arrêt au dernier', () => {
+  const q = buildQueue(Array.from({ length: 135 }, (_, i) => [20, i + 1]));
+  assert.equal(q.length, 135);
+  const short = playThrough(q.slice(0, 3), false, 'short');
+  assert.deepEqual(short.heard, [1, 2, 3]);
+  const full = playThrough(q, false, 'ticks');
+  assert.equal(full.heard[0], 1);
+  assert.equal(full.heard[1], 2);
+  assert.equal(full.heard.at(-1), 135);
+  assert.equal(full.heard.length, 135);
+  assert.equal(B.audibleOwner(full.session), null);
+});
+
+t('pause au milieu reprend le verset ; Lecture après la fin enchaîne', () => {
+  const q = buildQueue([[20, 1], [20, 2], [20, 3]]);
+  assert.deepEqual(Q.resumeAt({ queue: q, pos: 0, loop: false, atEnd: false }), { kind: 'replay' });
+  assert.deepEqual(Q.resumeAt({ queue: q, pos: 0, loop: false, atEnd: true }), { kind: 'advance', next: 1, same: false });
+  assert.deepEqual(Q.resumeAt({ queue: q, pos: 2, loop: false, atEnd: true }), { kind: 'end' });
+  let s = B.requestQuranPlay(B.mountQuranOwner(B.createQuranSession(), 'listen'), 'listen').session;
+  const paused = B.userPauseQuran(s, 'listen');
+  const back = B.resumeQuranPlay(paused, 'listen');
+  assert.equal(back.resumeNext, null, 'pause au milieu : pas de verset suivant en attente');
+  assert.equal(Q.resumeAt({ queue: q, pos: 0, loop: false, atEnd: true }).kind, 'advance');
+});
+
+t('répétition hifz : verset, plage, sourate, puis Écouter n’en hérite pas', () => {
+  const verse = H.materialize(H.openCursor({ scope: 'verse', each: 3, times: 1, pauseSec: 0, rate: 1 }, 20, 1, 135));
+  assert.equal(verse.loop, false);
+  assert.equal(verse.queue.length, 3);
+  const once = playThrough(verse.queue, verse.loop, 'ticks');
+  assert.deepEqual(once.heard, [1, 1, 1]);
+  const range = H.materialize(H.openCursor({ scope: 'range', each: 1, times: 2, pauseSec: 0, rate: 1 }, 20, 1, 2));
+  assert.deepEqual(playThrough(range.queue, range.loop, 'short').heard, [1, 2, 1, 2]);
+  const sura = H.materialize(H.openCursor({ scope: 'sura', each: 1, times: 1, pauseSec: 0, rate: 1 }, 112, 1, 1));
+  assert.deepEqual(playThrough(sura.queue, sura.loop, 'ticks').heard, [1, 2, 3, 4]);
+  const forever = H.materialize(H.openCursor({ scope: 'verse', each: 0, times: 1, pauseSec: 0, rate: 1 }, 20, 1, 1));
+  assert.equal(forever.loop, true);
+  assert.equal(Q.planVerseEnd({ queue: forever.queue, pos: 0, loop: true, mode: 'normal', normalDelayMs: 0 }).same, true);
+  let s = B.mountQuranOwner(B.createQuranSession(), 'hifz');
+  s = B.mountQuranOwner(s, 'listen');
+  s = B.requestQuranPlay(s, 'hifz').session;
+  const stopped = B.onQuranVerseFinished(s, 'hifz', { type: 'end' });
+  assert.equal(stopped.decision.effect, 'end');
+  s = B.requestQuranPlay(stopped.session, 'listen').session;
+  const next = B.onQuranVerseFinished(s, 'listen', Q.planVerseEnd({ queue: buildQueue([[20, 1], [20, 2]]), pos: 0, loop: false, mode: 'normal', normalDelayMs: 0 }));
+  assert.equal(next.decision.effect, 'advance-now');
+  assert.equal(next.decision.next, 1);
+  const armed = B.armQuranVerse(next.session, 'listen');
+  assert.equal(armed.owners.listen.finishConsumed, false, 'le verset suivant peut encore signaler sa fin');
+  assert.equal(armed.owners.hifz.intent, 'ended');
+  assert.notEqual(armed.activeId, 'hifz');
+});
+
 console.log(`test-recitation-queue : ${n} groupes OK`);

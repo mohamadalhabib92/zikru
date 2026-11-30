@@ -34,10 +34,10 @@ export const UI_STRINGS_WEB: Record<string, [en: string, ar: string, de: string]
     'ساعة Apple وتطبيق الصحة (HealthKit) واهتزاز الهاتف غير متاحة في المتصفح. يبقى عدّاد الساعة مجانيًا على آيفون. هنا يُحسب التسبيح بالنقر أو لوحة المفاتيح.',
     'Apple Watch, die Health-App (HealthKit) und die Vibration des Telefons gibt es im Browser nicht. Der Zähler der Uhr bleibt auf dem iPhone kostenlos. Hier zählt der Tasbih per Klick oder Tastatur.',
   ],
-  'La bague est facultative. Le Bluetooth web ne s’ouvre que si vous appuyez sur Rechercher, dans Chrome ou Edge. Safari ne le propose pas. Rien n’est scanné en arrière-plan.': [
-    'The ring is optional. Web Bluetooth opens only if you press Search, in Chrome or Edge. Safari does not offer it. Nothing is scanned in the background.',
-    'الخاتم اختياري. لا يُفتح بلوتوث الويب إلا إذا ضغطت بحث، في كروم أو إيدج. سفاري لا يتيحه. لا يوجد مسح في الخلفية.',
-    'Der Ring ist freiwillig. Web-Bluetooth öffnet sich nur, wenn Sie in Chrome oder Edge auf Suchen drücken. Safari bietet es nicht an. Im Hintergrund wird nichts gesucht.',
+  'Le compteur Bluetooth est facultatif. Le Bluetooth web ne s’ouvre que si vous appuyez sur Rechercher, dans Chrome ou Edge. Safari ne le propose pas. Rien n’est scanné en arrière-plan.': [
+    'The Bluetooth counter is optional. Web Bluetooth opens only if you press Search, in Chrome or Edge. Safari does not offer it. Nothing is scanned in the background.',
+    'عدّاد البلوتوث اختياري. لا يُفتح بلوتوث الويب إلا إذا ضغطت بحث، في كروم أو إيدج. سفاري لا يتيحه. لا يوجد مسح في الخلفية.',
+    'Der Bluetooth-Zähler ist freiwillig. Web-Bluetooth öffnet sich nur, wenn Sie in Chrome oder Edge auf Suchen drücken. Safari bietet es nicht an. Im Hintergrund wird nichts gesucht.',
   ],
   'Le texte arabe du Coran est inclus dans l’application et reste lisible hors ligne une fois la page installée.': [
     'The Arabic text of the Quran is included in the app and stays readable offline once the page is installed.',

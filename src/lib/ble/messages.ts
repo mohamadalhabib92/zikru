@@ -45,9 +45,9 @@ const M = {
     ar: 'البلوتوث يعيد التشغيل. انتظر لحظة ثم أعد المحاولة.',
   },
   hidOnly: {
-    fr: 'Cette bague est déjà reliée au téléphone comme clavier. Zikru ne reçoit pas ses notifications Bluetooth. Activez le mode clavier plus bas : les touches comptent ici et sur l’écran du compteur.',
-    en: 'This ring is already connected to the phone as a keyboard. Zikru cannot read its Bluetooth notifications. Turn on keyboard mode below: key presses count here and on the counter screen.',
-    ar: 'هذا الخاتم متصل بالهاتف كلوحة مفاتيح. لا تصل إشعاراته إلى ذكرُ. فعّل وضع لوحة المفاتيح: المفاتيح تُحسب هنا وعلى شاشة العدّاد.',
+    fr: 'Ce compteur est déjà relié au téléphone comme clavier. Zikru ne reçoit pas ses notifications Bluetooth. Activez le mode clavier plus bas : les touches comptent ici et sur l’écran du compteur.',
+    en: 'This counter is already connected to the phone as a keyboard. Zikru cannot read its Bluetooth notifications. Turn on keyboard mode below: key presses count here and on the counter screen.',
+    ar: 'هذا العدّاد متصل بالهاتف كلوحة مفاتيح. لا تصل إشعاراته إلى ذكرُ. فعّل وضع لوحة المفاتيح: المفاتيح تُحسب هنا وعلى شاشة العدّاد.',
   },
   locationOff: {
     fr: 'Android exige la localisation activée pour rechercher des appareils Bluetooth sur cette version.',
@@ -80,9 +80,9 @@ const M = {
     ar: 'أُلغي الاتصال.',
   },
   noNotify: {
-    fr: 'Aucune caractéristique de notification accessible. Sur le web, ajoutez l’UUID du service ; si c’est un anneau-télécommande, utilisez le mode clavier.',
-    en: 'No notifying characteristic available. On the web, add the service UUID; for a remote-style ring, use keyboard mode.',
-    ar: 'لا توجد خاصية إشعار متاحة. على الويب أضف معرّف الخدمة؛ وإن كان خاتمًا بنمط جهاز تحكم فاستخدم وضع لوحة المفاتيح.',
+    fr: 'Aucune caractéristique de notification accessible. Sur le web, ajoutez l’UUID du service ; si c’est une télécommande, utilisez le mode clavier.',
+    en: 'No notifying characteristic available. On the web, add the service UUID; for a remote, use keyboard mode.',
+    ar: 'لا توجد خاصية إشعار متاحة. على الويب أضف معرّف الخدمة؛ وإن كان جهاز تحكم فاستخدم وضع لوحة المفاتيح.',
   },
   subFailed: {
     fr: 'Abonnement aux notifications refusé par l’appareil ({n}). Les appuis peuvent ne pas être reçus.',

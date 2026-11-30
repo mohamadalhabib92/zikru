@@ -21,7 +21,7 @@ import { Platform } from 'react-native';
 import { enableBackgroundAudio } from '@/components/PlayerBar';
 import { playableUrl, prefetchPlayback } from './audio-dl';
 import { ayahFallbackUrl, gapMs, reciterById, type Gap, type Step } from './recitation';
-import { canAcceptFinish, createTokenGate, handoff, isStalled, nativePauseKind, nextLoadedToken, planVerseEnd, prefetchWindow, retryPlan, skipTarget, type ReadingMode } from './recitation-queue';
+import { beginLoadWatch, canAcceptFinish, createTokenGate, handoff, isStalled, nativePauseKind, nextLoadedToken, observePlayback, planVerseEnd, prefetchWindow, reachedTrackEnd, resumeAt, retryPlan, skipTarget, type PlaybackWatch, type ReadingMode } from './recitation-queue';
 import { onQuranPreempted, quranApplyMode, quranArmVerse, quranFirePending, quranIsCurrent, quranMount, quranOnVerseFinished, quranRequestPlay, quranResume, quranResumeNext, quranUnmount, quranUserPause, quranUserStop } from './quran-playback';
 import { SURAHS } from './surahs';
 
@@ -58,6 +58,10 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
   const lastProgress = useRef({ t: -1, at: 0 });
   const preloaded = useRef<string[]>([]);
   const sawProgress = useRef(false);
+  const watch = useRef<PlaybackWatch>(beginLoadWatch(null));
+  const loadedAt = useRef(0);
+  /** Le verset courant est déjà allé au bout : Lecture doit enchaîner, pas le rejouer. */
+  const atEnd = useRef(false);
   const interrupted = useRef(false);
   const buffering = useRef(false);
   const alive = useRef(true);
@@ -106,6 +110,12 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
   };
 
   const loadRef = useRef<(pos: number, queue?: Step[], useFallback?: boolean) => void>(() => {});
+  /** Nouveau chargement : la fin de l’ancien fichier, dans les 400 ms, ne compte pas. */
+  const armWatch = () => {
+    watch.current = beginLoadWatch(watch.current);
+    loadedAt.current = Date.now();
+    atEnd.current = false;
+  };
   /** Échec (chargement trop long ou lecture figée au démarrage) : plan de reprise, puis message visible. */
   const fail = (pos: number) => {
     if (interrupted.current || !S.current.playing) return;
@@ -141,6 +151,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       const fallback = useFallback ? ayahFallbackUrl(r, step.s, step.a) : null;
       const url = fallback ?? playableUrl(O.current.reciter, step.s, step.a);
       const token = gate.begin();
+      armWatch();
       loadedToken.current = -1;
       sawProgress.current = false;
       interrupted.current = false;
@@ -178,6 +189,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       primedUrl.current = null;
       quranArmVerse(ownerId);
       const t = gate.begin();
+      armWatch();
       loadedToken.current = t;
       sawProgress.current = false;
       lastProgress.current = { t: -1, at: Date.now() };
@@ -200,6 +212,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     if (same && live().isLoaded) {
       quranArmVerse(ownerId);
       const t = gate.begin();
+      armWatch();
       loadedToken.current = t;
       sawProgress.current = false;
       lastProgress.current = { t: -1, at: Date.now() };
@@ -268,7 +281,11 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       if (typeof s.currentTime === 'number' && s.currentTime !== lastProgress.current.t) lastProgress.current = { t: s.currentTime, at: Date.now() };
       buffering.current = !!s.isBuffering;
       if (s.playing) interrupted.current = false;
-      if (!s.didJustFinish && S.current.playing && (s.playing || (typeof s.currentTime === 'number' && s.currentTime > 0.05))) sawProgress.current = true;
+      const end = reachedTrackEnd(s.currentTime || 0, s.duration || 0);
+      // Un échantillon déjà en fin de piste n’est pas une progression du verset qui vient de partir.
+      if (!s.didJustFinish && S.current.playing && !end && (s.playing || (typeof s.currentTime === 'number' && s.currentTime > 0.05))) sawProgress.current = true;
+      if (end && S.current.playing && !s.playing) atEnd.current = true;
+      else if (!end && (s.playing || (typeof s.currentTime === 'number' && s.currentTime > 0.05))) atEnd.current = false;
       const kind = nativePauseKind({
         intentPlaying: S.current.playing,
         userPaused: false,
@@ -289,7 +306,21 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
         if (S.current.loading) update({ loading: false });
         primeNext(S.current.queue, S.current.pos);
       }
-      if (!canAcceptFinish({ didJustFinish: !!s.didJustFinish, playingIntent: S.current.playing, loadedToken: loadedToken.current, token, sawProgress: sawProgress.current })) return;
+      const observed = observePlayback(watch.current, {
+        didJustFinish: !!s.didJustFinish,
+        isLoaded: !!s.isLoaded,
+        playingIntent: S.current.playing,
+        nativePlaying: !!s.playing,
+        currentTime: s.currentTime || 0,
+        duration: s.duration || 0,
+        waitingGap: !!timer.current,
+        loadAgeMs: Date.now() - loadedAt.current,
+        isBuffering: !!s.isBuffering,
+      });
+      watch.current = observed.watch;
+      const classic = canAcceptFinish({ didJustFinish: !!s.didJustFinish, playingIntent: S.current.playing, loadedToken: loadedToken.current, token, sawProgress: sawProgress.current });
+      // La garde historique rate le verset court (pas de tic avant didJustFinish). L’observation rattrape cette fin, sans la fin périmée.
+      if (!classic && observed.kind !== 'finish') return;
       if (!gate.finish(token)) return;
       finishRef.current(s.duration || 0);
     };
@@ -422,6 +453,22 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     if (resumed.resumeNext) {
       update({ playing: true, holding: false, error: null });
       go(resumed.resumeNext.next, resumed.resumeNext.same);
+      return;
+    }
+    if (atEnd.current && S.current.pos >= 0) {
+      const cur = S.current;
+      const again = resumeAt({ queue: cur.queue, pos: cur.pos, loop: cur.loop, atEnd: true });
+      atEnd.current = false;
+      if (again.kind === 'end') {
+        update({ playing: false, holding: false, loading: false, pos: -1 });
+        try {
+          if (lockScreen) live().clearLockScreenControls();
+        } catch {}
+        return;
+      }
+      if (again.kind !== 'advance') return;
+      update({ playing: true, holding: false, error: null });
+      go(again.next, again.same);
       return;
     }
     if (S.current.pos < 0) return;

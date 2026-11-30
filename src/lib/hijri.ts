@@ -133,6 +133,12 @@ function hijriToJdnCal(h: HijriDate, cal: HijriCalendar): number {
   return est;
 }
 
+/** Décalage des Réglages : entier dans −2…+2. Une valeur illisible retombe sur 0 sans effacer le reste des réglages. */
+export function clampHijriOffset(v: unknown): number {
+  const n = typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : 0;
+  return Math.max(-2, Math.min(2, n));
+}
+
 /** Date JS (jour civil local) → date hégirienne, avec décalage utilisateur en jours (calendrier choisi). */
 export function toHijri(date: Date, offsetDays = 0, cal: HijriCalendar = hijriCalendar()): HijriDate {
   return jdnToHijriCal(gregorianToJdn(date.getFullYear(), date.getMonth() + 1, date.getDate()) + offsetDays, cal);

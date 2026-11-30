@@ -59,14 +59,14 @@ export default function BluetoothCounterScreen() {
         <Badge label={L(s.status === 'reconnexion' ? 'recherche…' : s.status)} tone={STATUS_TONE[s.status]} />
         <Button title="Diagnostic" icon="pulse-outline" small variant="ghost" onPress={() => router.push('/ble-diag')} />
       </Row>
-      <Muted>Tasbih électronique, anneau de dhikr ou télécommande : chaque appui ajoute +1 au compteur de session ({tasbih.count}{tasbih.target ? ` / ${tasbih.target}` : ''}).</Muted>
+      <Muted>Tasbih électronique, compteur de dhikr Bluetooth ou télécommande : chaque appui ajoute +1 au compteur de session ({tasbih.count}{tasbih.target ? ` / ${tasbih.target}` : ''}).</Muted>
       {web ? (
         <>
           <Spacer h={8} />
-          <Notice tone="info" title={L('Dans le navigateur')} text={L('La bague est facultative. Le Bluetooth web ne s’ouvre que si vous appuyez sur Rechercher, dans Chrome ou Edge. Safari ne le propose pas. Rien n’est scanné en arrière-plan.')} />
+          <Notice tone="info" title={L('Dans le navigateur')} text={L('Le compteur Bluetooth est facultatif. Le Bluetooth web ne s’ouvre que si vous appuyez sur Rechercher, dans Chrome ou Edge. Safari ne le propose pas. Rien n’est scanné en arrière-plan.')} />
         </>
       ) : null}
-      {isIosAppOnMac() ? <Muted>{L('Sur Mac, le Bluetooth peut ne pas voir toutes les bagues. Le journal plus bas indique chaque appareil et pourquoi il est affiché ou masqué.')}</Muted> : null}
+      {isIosAppOnMac() ? <Muted>{L('Sur Mac, le Bluetooth peut ne pas voir tous les compteurs. Le journal plus bas indique chaque appareil et pourquoi il est affiché ou masqué.')}</Muted> : null}
       <Muted>{STATUS_HELP[s.status]}</Muted>
       <Spacer h={8} />
       <BleStatusChip />
@@ -126,7 +126,7 @@ export default function BluetoothCounterScreen() {
       ) : null}
       {s.hidOnly ? (
         <>
-          <Notice tone="warning" icon="keypad-outline" title={L('Bague clavier')} text={s.error ?? L('Cette bague est un clavier Bluetooth. Activez le mode clavier : les touches comptent ici et sur le compteur.')} />
+          <Notice tone="warning" icon="keypad-outline" title={L('Compteur clavier')} text={s.error ?? L('Ce compteur est un clavier Bluetooth. Activez le mode clavier : les touches comptent ici et sur le compteur.')} />
           <Spacer h={8} />
           <Button title={L('Activer le mode clavier')} icon="keypad-outline" onPress={() => bleCounter.setPrefs({ hidEnabled: true })} />
           <Spacer />
@@ -190,7 +190,7 @@ export default function BluetoothCounterScreen() {
         <>
           <Spacer />
           <H2>Appareils à proximité</H2>
-          <Muted>{L('Les compteurs reconnus sont en haut. Une bague sans nom, au nom générique ou déjà reliée au téléphone est sous « Peut-être une bague ». Appuyez une fois sur son bouton pour la réveiller.')}</Muted>
+          <Muted>{L('Les compteurs reconnus sont en haut. Un compteur sans nom, au nom générique ou déjà relié au téléphone est sous « Peut-être un compteur ». Appuyez une fois sur son bouton pour le réveiller.')}</Muted>
           {s.hiddenCount > 0 ? <Muted>{L('{n} appareil(s) non reconnu(s) masqué(s). Votre compteur n’apparaît pas ? Bouton « Diagnostic » › « Afficher tous les appareils ».', { n: s.hiddenCount })}</Muted> : null}
           <Spacer h={8} />
           {s.scanResults.filter((r) => r.kind !== 'maybe' && r.kind !== 'audio').map((r) => (
@@ -204,17 +204,17 @@ export default function BluetoothCounterScreen() {
           ))}
           {s.scanResults.some((r) => r.kind === 'maybe') ? (
             <>
-              <Eyebrow>{L('Peut-être une bague')}</Eyebrow>
+              <Eyebrow>{L('Peut-être un compteur')}</Eyebrow>
               {s.scanResults.filter((r) => r.kind === 'maybe').map((r) => (
                 <ListItem
                   key={r.id}
                   title={r.name ?? L('Sans nom')}
-                  subtitle={`${r.via === 'system' ? L('Déjà reliée au téléphone') : r.via === 'saved' ? L('Bague enregistrée') : (r.reason ?? '')}${r.rssi != null ? ` · ${r.rssi} dBm` : ''}`}
+                  subtitle={`${r.via === 'system' ? L('Déjà reliée au téléphone') : r.via === 'saved' ? L('Compteur enregistré') : (r.reason ?? '')}${r.rssi != null ? ` · ${r.rssi} dBm` : ''}`}
                   icon="help-circle-outline"
                   onPress={() => void bleCounter.tryDevice(r.id)}
                 />
               ))}
-              <Muted>{L('Appuyez sur la bague. Si le compteur bouge, c’est cet appareil.')}</Muted>
+              <Muted>{L('Appuyez sur le compteur. S’il bouge, c’est cet appareil.')}</Muted>
             </>
           ) : null}
           {s.scanResults.filter((r) => r.kind === 'audio').map((r) => (
@@ -334,11 +334,11 @@ export default function BluetoothCounterScreen() {
 
       {/* -------- Clavier / HID */}
       <Spacer />
-      <H2>Télécommande / anneau clavier (HID)</H2>
+      <H2>Télécommande / compteur clavier (HID)</H2>
       {!web ? (
         <Card>
           <Muted>
-            Associez d’abord l’anneau-télécommande ou le clavier dans Réglages › Bluetooth. Puis touchez la zone ci-dessous : tant qu’elle est active, chaque touche Entrée / Espace / flèche reçue ajoute +1.
+            Associez d’abord la télécommande ou le clavier dans Réglages › Bluetooth. Puis touchez la zone ci-dessous : tant qu’elle est active, chaque touche Entrée / Espace / flèche reçue ajoute +1.
           </Muted>
           <Toggle label="Compter les touches du clavier / de la télécommande" value={s.prefs.hidEnabled} onChange={(v) => bleCounter.setPrefs({ hidEnabled: v })} />
           <TextInput
@@ -374,8 +374,7 @@ export default function BluetoothCounterScreen() {
       ) : s.hidSupported ? (
         <Card>
           <Muted>
-            Beaucoup d’anneaux-télécommandes et de cliqueurs se connectent comme un clavier (via les réglages Bluetooth du système, pas ici). Le Bluetooth web ne peut pas les lire
-            directement : Zikru écoute donc leurs touches quand l’app est au premier plan.
+            {L('Beaucoup de télécommandes et de cliqueurs se connectent comme un clavier (via les réglages Bluetooth du système, pas ici). Le Bluetooth web ne peut pas les lire directement : Zikru écoute donc leurs touches quand l’app est au premier plan.')}
           </Muted>
           <Toggle label="Compter les touches du clavier / de la télécommande" value={s.prefs.hidEnabled} onChange={(v) => bleCounter.setPrefs({ hidEnabled: v })} />
           <Muted>Touches : {s.prefs.hidKeys.map((k) => L(keyLabel(k))).join(', ')}</Muted>

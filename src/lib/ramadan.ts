@@ -154,6 +154,24 @@ export function confirmStart(prefs: RamadanPrefs, offset: number, year: number, 
   const next: RamadanPrefs = { ...prefs, confirmed: { year, start, end: prev?.end && prev.end > start ? prev.end : undefined } };
   return { prefs: next, offset: o ?? offset, inRange: o !== undefined };
 }
+/**
+ * Le réglage ±1 / ±2 des Réglages a bougé. Les dates confirmées du Ramadan suivent
+ * le même écart, tout de suite : +1 jour hégirien avance le 1er ramadan d’un jour civil.
+ * Si la confirmation vient d’être écrite pour ce nouveau décalage (`start` = calcul), on ne la déplace pas une seconde fois.
+ */
+export function alignConfirmedToOffset(prefs: RamadanPrefs, from: number, to: number, cal?: HijriCalendar): RamadanPrefs {
+  if (from === to || !prefs.confirmed) return prefs;
+  const c = prefs.confirmed;
+  if (!c.start && !c.end) return prefs;
+  const calc = dayKey(hijriToDate({ year: c.year, month: 9, day: 1 }, to, cal));
+  if (c.start === calc) return prefs;
+  const delta = to - from;
+  const moved = (k?: string) => (k ? addDays(k, -delta) : undefined);
+  const start = moved(c.start);
+  const end = moved(c.end);
+  return { ...prefs, confirmed: { year: c.year, start, end: end && start && end >= start ? end : end } };
+}
+
 /** Confirmation locale du dernier jour de jeûne (29e ou 30e). */
 export function confirmEnd(prefs: RamadanPrefs, year: number, lastDay: string): RamadanPrefs {
   const prev = prefs.confirmed?.year === year ? prefs.confirmed : { year };

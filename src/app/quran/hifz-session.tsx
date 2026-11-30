@@ -122,6 +122,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
               <Text style={{ color: pal.muted, fontSize: 13 }}>{L('{r} · {e}× chaque verset · {p}', { r: reciterById(reciter).name, e: hp.each, p: hp.times ? L('{n}× la plage', { n: hp.times }) : L('en boucle') })}</Text>
             </View>
             <QBtn icon="options-outline" onPress={() => setSettings(true)} pal={pal} a11y="Réglages de répétition" small />
+            <QBtn icon="repeat" a11y="Répéter la récitation" onPress={() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(s), scope: 'range', from: String(from), to: String(to) } })} pal={pal} small />
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
             <View style={{ gap: 4 }}>
@@ -161,6 +162,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
                   {st !== 'none' ? <Text style={{ color: pal.muted, fontSize: 12 }}>{st === 'memorised' ? '· mémorisé' : st === 'review' ? '· à réviser' : '· en cours'}</Text> : null}
                   <View style={{ flex: 1 }} />
                   {playing ? <Text style={{ color: pal.accent, fontSize: 12, fontWeight: '800' }}>{`${step!.rep}/${hp.each}`}</Text> : null}
+                  <QBtn icon="repeat" a11y="Répéter ce verset" small onPress={() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(s), scope: 'verse', a: String(a) } })} pal={pal} />
                 </View>
                 <HideText text={all[k]} mode={hp.hide} revealAll={reveal} size={size} lineH={rp.lineH} color={pal.ink} suffix={`۝${arNum(a)}`} />
                 <GradeRow small pal={pal} onGrade={(g) => { startHifz(k, k + 1); gradeVerses([k], g); }} />
@@ -179,6 +181,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                 {to < meta[4] ? <QBtn icon="arrow-forward" label="Versets suivants" onPress={() => { const n = Math.min(meta[4], to + 1 + (to - from)); setFrom(to + 1); setTo(n); setGraded(null); started.current = false; }} pal={pal} solid /> : null}
                 <QBtn icon="grid-outline" label="Mémorisation" onPress={() => router.back()} pal={pal} />
+                <QBtn icon="help-circle-outline" label={L('Rappel actif')} onPress={() => router.push({ pathname: '/quran/hifz-recall', params: { keys: verses.map((a) => gIndex(s, a)).join(',') } })} pal={pal} />
               </View>
             </View>
           ) : null}
@@ -236,6 +239,7 @@ function Review({ pal }: { pal: Pal }) {
           {items.length ? L('{n} verset(s) : {e} facile, {m} moyen, {h} difficile. Qu’Allah vous facilite la préservation de Son Livre.', { n: items.length, e: tally.easy, m: tally.medium, h: tally.hard }) : 'Commencez une nouvelle leçon pour alimenter la révision.'}
         </Text>
         <QBtn icon="grid-outline" label="Retour à la mémorisation" onPress={() => router.back()} pal={pal} solid />
+        {items.length ? <QBtn icon="help-circle-outline" label={L('Rappel actif')} onPress={() => router.push({ pathname: '/quran/hifz-recall', params: { keys: items.map((it) => it.k).join(',') } })} pal={pal} /> : null}
       </View>
     );
   const it = items[i];
