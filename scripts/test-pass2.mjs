@@ -260,9 +260,10 @@ t('activité en direct : ramadan opt-in — suhur = Fajr calculé, iftar = Maghr
   assert.equal(W.liveActivityFor(wday(2), wday(3), wat(2, 16, 0), LN, { on: false, hijriMonth: 9 }).kind, 'prayer');
 });
 t('widgets : préférences désactivées par défaut, normalisation stricte', () => {
-  assert.deepEqual(W.DEFAULT_WIDGET_PREFS, { live: false, ramadan: false });
-  assert.deepEqual(W.normalizeWidgetPrefs({ live: 'yes', ramadan: true }), { live: false, ramadan: true });
-  assert.deepEqual(W.normalizeWidgetPrefs(null), { live: false, ramadan: false });
+  assert.deepEqual(W.DEFAULT_WIDGET_PREFS, { live: false, ramadan: false, ramadanLive: false });
+  assert.deepEqual(W.normalizeWidgetPrefs({ live: 'yes', ramadan: true }), { live: false, ramadan: true, ramadanLive: false });
+  assert.deepEqual(W.normalizeWidgetPrefs({ ramadanLive: true }), { live: false, ramadan: false, ramadanLive: true });
+  assert.deepEqual(W.normalizeWidgetPrefs(null), { live: false, ramadan: false, ramadanLive: false });
 });
 
 // ---------- Raccourcis (Siri, actions rapides) ----------

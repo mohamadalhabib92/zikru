@@ -2,6 +2,7 @@ import { requireOptionalNativeModule } from 'expo';
 import '@/lib/mac-native';
 import { isIosAppOnMac } from '@/lib/mac';
 import type { LiveActivity, LiveActivityFactory, Widget } from 'expo-widgets';
+import type { RamadanActivityProps, RamadanTimelineEntry, RamadanWidgetProps } from './ramadan-widget';
 import type { DhikrProps, NextPrayerProps, PrayerActivityProps, TasbihProps } from './widget-data';
 import type { WidgetPayload } from './widget-bridge';
 
@@ -29,6 +30,25 @@ function load(): Mods | null {
     mods = null;
   }
   return mods;
+}
+
+/** Chargé à part : un échec ici ne retire pas les widgets déjà en place (prière, tasbih, dhikr). */
+type RamadanMods = { widget: Widget<RamadanWidgetProps>; live: LiveActivityFactory<RamadanActivityProps> };
+let ramadanMods: RamadanMods | null | undefined;
+function loadRamadan(): RamadanMods | null {
+  if (ramadanMods !== undefined) return ramadanMods;
+  if (!native || isIosAppOnMac()) return (ramadanMods = null);
+  try {
+    /* eslint-disable @typescript-eslint/no-require-imports */
+    ramadanMods = {
+      widget: require('../../widgets/ios/Ramadan').default,
+      live: require('../../widgets/ios/RamadanActivity').default,
+    };
+    /* eslint-enable @typescript-eslint/no-require-imports */
+  } catch {
+    ramadanMods = null;
+  }
+  return ramadanMods;
 }
 
 export const widgetsAvailable = !!native && !isIosAppOnMac();
@@ -69,5 +89,41 @@ export async function syncLiveActivity(p: PrayerActivityProps | null): Promise<v
     // prochaine ouverture de l’app la remplace ou la termine. Aucun push serveur.
   } catch {
     /* activités désactivées par l’utilisateur dans Réglages iOS : sans effet */
+  }
+}
+
+/** Écrit la chronologie Ramadan dans le groupe d’apps de l’extension (aucun autre groupe). */
+export function pushRamadanWidget(timeline: RamadanTimelineEntry[]): void {
+  if (isIosAppOnMac()) return;
+  const m = loadRamadan();
+  if (!m || !timeline.length) return;
+  try {
+    m.widget.updateTimeline(timeline);
+  } catch {
+    /* extension absente de ce binaire : sans effet */
+  }
+}
+
+/**
+ * Démarre, met à jour ou termine l’unique activité Ramadan.
+ * `null` (hors Ramadan, interrupteur coupé, ActivityKit absent) termine l’activité tout de suite.
+ */
+export async function syncRamadanLiveActivity(p: RamadanActivityProps | null): Promise<void> {
+  if (isIosAppOnMac()) return;
+  const m = loadRamadan();
+  if (!m) return;
+  try {
+    const list: LiveActivity<RamadanActivityProps>[] = m.live.getInstances();
+    if (!p) {
+      await Promise.all(list.map((a) => a.end('immediate')));
+      return;
+    }
+    const stale = new Date(p.at + 60 * 1000);
+    const [first, ...rest] = list;
+    await Promise.all(rest.map((a) => a.end('immediate')));
+    if (first) await first.update(p, stale);
+    else m.live.start(p, 'zikru:///ramadan', stale);
+  } catch {
+    /* activités désactivées dans Réglages iOS, ou ActivityKit indisponible : sans effet */
   }
 }

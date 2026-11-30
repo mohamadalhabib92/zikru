@@ -1,5 +1,6 @@
 import { requireOptionalNativeModule } from 'expo';
 import type { Widget } from 'expo-widgets';
+import type { RamadanActivityProps, RamadanTimelineEntry } from './ramadan-widget';
 import type { DhikrProps, NextPrayerProps, PrayerActivityProps, TasbihProps } from './widget-data';
 import type { WidgetPayload } from './widget-bridge';
 
@@ -40,3 +41,6 @@ export function pushWidgets(p: Partial<WidgetPayload>): void {
   }
 }
 export async function syncLiveActivity(_p: PrayerActivityProps | null): Promise<void> {}
+/** Android : pas d’activité en direct, pas de widget Ramadan (réservé à l’iPhone). */
+export function pushRamadanWidget(_timeline: RamadanTimelineEntry[]): void {}
+export async function syncRamadanLiveActivity(_p: RamadanActivityProps | null): Promise<void> {}
