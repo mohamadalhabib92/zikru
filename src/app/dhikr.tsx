@@ -1,6 +1,9 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Text } from '@/ui/Text';
-import { approvedOnly } from '@/lib/content';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
+import { approvedOnly, type ContentItem } from '@/lib/content';
+import { dhikrCardDraft } from '@/lib/share-card';
 import { useData } from '@/lib/data';
 import { resetCount, switchDhikr } from '@/lib/tasbih-core';
 import { isPending } from '@/lib/i18n';
@@ -13,6 +16,7 @@ export default function Dhikr() {
   const { s, t: tr } = useSettings();
   const { content, setTasbih } = useData();
   const router = useRouter();
+  const [card, setCard] = useState<ContentItem | null>(null);
   const items = approvedOnly(content); // ← l'UI n'affiche que le contenu approuvé
   // Les langues d'interface nouvelles n'ont pas de sens religieux : le français déjà sourcé reste affiché.
   const raw = s.lang === 'de-CH' ? 'de' : s.lang;
@@ -44,19 +48,40 @@ export default function Dhikr() {
               {showExampleMarks() && i.seedExample ? <Badge label="Exemple" tone="info" /> : null}
             </Row>
             <Spacer h={8} />
-            <Button
-              title={`${tr.tasbih_title}${i.defaultCount ? ` × ${i.defaultCount}` : ''}`}
-              small
-              variant="secondary"
-              icon="ellipse-outline"
-              onPress={() => {
-                setTasbih((x) => switchDhikr(resetCount(x), i.id, i.defaultCount && i.defaultCount > 1 ? i.defaultCount : x.target));
-                router.push('/tasbih');
-              }}
-            />
+            <Row style={{ gap: 8 }} wrap>
+              <Button
+                title={`${tr.tasbih_title}${i.defaultCount ? ` × ${i.defaultCount}` : ''}`}
+                small
+                variant="secondary"
+                icon="ellipse-outline"
+                onPress={() => {
+                  setTasbih((x) => switchDhikr(resetCount(x), i.id, i.defaultCount && i.defaultCount > 1 ? i.defaultCount : x.target));
+                  router.push('/tasbih');
+                }}
+              />
+              <Button title="Partager en image" small variant="secondary" icon="image-outline" onPress={() => setCard(i)} />
+            </Row>
           </Card>
         );
       })}
+      <ShareCardSheet
+        visible={!!card}
+        draft={
+          card
+            ? dhikrCardDraft(card.source, [
+                {
+                  ar: card.arabic,
+                  tr: card.transliteration,
+                  fr: card.translations.fr,
+                  en: card.translations.en,
+                  arMeaning: card.translations.ar,
+                  unverified: !!card.seedExample,
+                },
+              ])
+            : null
+        }
+        onClose={() => setCard(null)}
+      />
     </Screen>
   );
 }
