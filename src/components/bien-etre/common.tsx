@@ -10,6 +10,7 @@ import { Stack } from "expo-router";
 import { Text } from "@/ui/Text";
 import { loadUthmani } from "@/lib/quran-reader-data";
 import { Container, HeroHeader, tapHaptic } from "@/ui/ds";
+import { VerrePanel } from "@/ui/verre";
 import { alpha, brand as b, onColor } from "@/ui/theme";
 import { L } from "@/lib/l10n";
 
@@ -205,7 +206,7 @@ export function Choice<T extends string | number>({
   );
 }
 
-/** Carte sobre du module. */
+/** Carte sobre du module. Verre quand le fini translucide est actif ; plein sinon. */
 export function Panel({
   children,
   tint,
@@ -214,17 +215,8 @@ export function Panel({
   tint?: string;
 }) {
   return (
-    <View
-      style={{
-        backgroundColor: tint ? alpha(tint, 0.08) : b.paper,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: tint ? alpha(tint, 0.35) : b.line,
-        padding: 16,
-        gap: 10,
-      }}
-    >
+    <VerrePanel radius={20} padding={16} borderColor={tint ? alpha(tint, 0.55) : undefined} style={{ gap: 10 }}>
       {children}
-    </View>
+    </VerrePanel>
   );
 }

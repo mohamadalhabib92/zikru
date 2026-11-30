@@ -9,6 +9,7 @@ import { createdAnyServerGroup } from './community/api';
 import { registerUiStrings } from './l10n';
 import { UI_STRINGS_PREMIUM } from './ui-strings-premium';
 import { premiumStore } from './premium-store';
+import { afterInteractive } from './startup-defer';
 import {
   applyStoreCheck,
   canCreatePremiumContent,
@@ -136,18 +137,26 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   const tvStoreBoot = useRef(false);
   useEffect(() => {
     if (!ready) return;
-    // Apple TV : le même Apple ID. getAvailablePurchases est souvent vide tant que
-    // StoreKit n’a pas synchronisé l’achat universel. Une seule restauration au démarrage.
-    const syncTvPurchase = Platform.isTV && premiumStore.payments && !tvStoreBoot.current && !isPremiumActive(recordRef.current);
-    if (syncTvPurchase) {
-      tvStoreBoot.current = true;
-      void restore();
-    } else void reverify();
-    void premiumStore.loadPrice().then(setPrice);
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void reverify();
+    // La vérification du magasin attend la première peinture : elle ne retarde pas l’accueil.
+    let armed = false;
+    const cancel = afterInteractive(() => {
+      armed = true;
+      // Apple TV : le même Apple ID. getAvailablePurchases est souvent vide tant que
+      // StoreKit n’a pas synchronisé l’achat universel. Une seule restauration au démarrage.
+      const syncTvPurchase = Platform.isTV && premiumStore.payments && !tvStoreBoot.current && !isPremiumActive(recordRef.current);
+      if (syncTvPurchase) {
+        tvStoreBoot.current = true;
+        void restore();
+      } else void reverify();
+      void premiumStore.loadPrice().then(setPrice);
     });
-    return () => sub.remove();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && armed) void reverify();
+    });
+    return () => {
+      cancel();
+      sub.remove();
+    };
   }, [ready, reverify, restore, recordRef]);
 
   const buy = useCallback(async () => {

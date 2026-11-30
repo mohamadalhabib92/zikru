@@ -18,6 +18,7 @@ import { SURAHS } from '@/lib/surahs';
 import { useZikrs } from '@/lib/zikrs';
 import { Ionicons } from '@/ui/kit';
 import { Arabic, LMuted, Pill } from '@/ui/light';
+import { VerrePanel } from '@/ui/verre';
 import { brand as b } from '@/ui/theme';
 import { ImportText } from './ImportText';
 import { AbjadBadge, LBtn, nameItem, type DraftItem } from './parts';
@@ -50,19 +51,12 @@ const input = {
 
 function Row({ title, sub, ar, abjadAr, onAdd }: { title: string; sub?: string; ar: string; abjadAr?: string; onAdd: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
+    <VerrePanel
       accessibilityLabel={L('Ajouter {x}', { x: L(title) })}
       onPress={onAdd}
-      style={({ pressed }) => ({
-        backgroundColor: b.paper,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: b.line,
-        padding: 12,
-        marginBottom: 8,
-        opacity: pressed ? 0.8 : 1,
-      })}
+      radius={14}
+      padding={12}
+      containerStyle={{ marginBottom: 8 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <View style={{ flex: 1 }}>
@@ -77,7 +71,7 @@ function Row({ title, sub, ar, abjadAr, onAdd }: { title: string; sub?: string; 
       <View style={{ marginTop: 6 }}>
         <AbjadBadge ar={abjadAr ?? ar} compact />
       </View>
-    </Pressable>
+    </VerrePanel>
   );
 }
 
@@ -215,16 +209,7 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
       {!data ? (
         <View style={{ padding: 20, alignItems: 'center' }}>{err ? <LMuted>Impossible de charger la sourate (connexion requise la première fois).</LMuted> : <ActivityIndicator color={b.green} />}</View>
       ) : (
-        <View
-          style={{
-            backgroundColor: b.paper,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: b.line,
-            padding: 12,
-            marginTop: 10,
-          }}
-        >
+        <VerrePanel radius={14} padding={12} containerStyle={{ marginTop: 10 }}>
           <Text style={{ color: b.green, fontWeight: '800' }}>{L('Coran {r}', { r: ref })}</Text>
           <Arabic size={21} style={{ marginTop: 6 }}>
             {ar}
@@ -251,7 +236,7 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
             />
           </View>
           <LMuted style={{ fontSize: 11, marginTop: 6 }}>{L('Texte : Tanzil / api.alquran.cloud · traduction {t}', { t: fr.label })}</LMuted>
-        </View>
+        </VerrePanel>
       )}
     </View>
   );

@@ -1,32 +1,35 @@
 import { useState } from 'react';
-import { Platform, Share, View } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/ui/Text';
-import { BEScreen, Panel, announce } from '@/components/bien-etre/common';
+import { BEScreen, Panel } from '@/components/bien-etre/common';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
+import { iftarCardDraft } from '@/lib/iftar-card';
 import { useRamadan } from '@/lib/ramadan-store';
-import { RAMADAN_CARD_SUPPORTED, shareRamadanCard } from '@/lib/ramadan-card';
+import { suhurEnd } from '@/lib/ramadan';
 import { Button, Field } from '@/ui/kit';
+import { useHm, usePrayerDays } from '@/components/ramadan/common';
 import { Arabic } from '@/ui/light';
 import { arLang } from '@/ui/ar-lang';
 import { alpha, brand as b, isDark } from '@/ui/theme';
-import { L, useUiLang } from '@/lib/l10n';
+import { L } from '@/lib/l10n';
 
 /** Carte « Ramadan Mubarak » : sobre, géométrique, sans image figurative. Aucun texte religieux ajouté ; un message personnel optionnel. */
 export default function Carte() {
-  const { st } = useRamadan();
-  const lang = useUiLang();
+  const { prefs, st } = useRamadan();
   const [line, setLine] = useState('');
-  const [msg, setMsg] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const { today } = usePrayerDays(60_000);
+  const hm = useHm();
+  const fajr = today.find((r) => r.key === 'fajr')?.time;
+  const maghrib = today.find((r) => r.key === 'maghrib')?.time;
   const yearLine = L('Ramadan {y} de l’Hégire', { y: st.year });
-  const share = async () => {
-    const r = RAMADAN_CARD_SUPPORTED ? await shareRamadanCard({ year: st.year, yearLine, latin: 'Ramadan Mubarak', line: line.trim() || undefined, rtl: lang === 'ar', brand: 'Zikru' }, isDark()) : 'unsupported';
-    if (r === 'unsupported') {
-      await Share.share({ message: ['رمضان مبارك', 'Ramadan Mubarak', line.trim()].filter(Boolean).join('\n') });
-      return;
-    }
-    const m = r === 'downloaded' ? L('Image enregistrée.') : L('Carte partagée.');
-    setMsg(m);
-    announce(m);
-  };
+  const draft = iftarCardDraft({
+    year: st.year,
+    day: st.phase === 'during' ? st.day : null,
+    iftarTime: maghrib ? hm(maghrib) : undefined,
+    suhurTime: fajr ? hm(suhurEnd(fajr, prefs.imsakMin)) : undefined,
+    personal: line.trim() || undefined,
+  });
   return (
     <BEScreen title="Carte Ramadan Mubarak" sub="Une carte sobre à partager. Créée sur votre appareil.">
       <View
@@ -54,10 +57,9 @@ export default function Carte() {
       </View>
       <Panel>
         <Field label="Message personnel (facultatif)" value={line} onChangeText={(v) => setLine(v.slice(0, 48))} maxLength={48} />
-        <Button title={RAMADAN_CARD_SUPPORTED ? 'Partager l’image' : 'Partager'} icon="share-outline" onPress={share} />
-        {!RAMADAN_CARD_SUPPORTED && Platform.OS !== 'web' ? <Text style={{ color: b.inkMuted, fontSize: 12 }}>Sur iPhone et Android, le partage envoie le texte ; l’image demande un module natif qui n’est pas dans cette version.</Text> : null}
-        {msg ? <Text style={{ color: b.green, fontWeight: '700' }}>{msg}</Text> : null}
+        <Button title="Partager l’image" icon="image-outline" onPress={() => setOpen(true)} />
       </Panel>
+      <ShareCardSheet visible={open} draft={draft} onClose={() => setOpen(false)} />
     </BEScreen>
   );
 }

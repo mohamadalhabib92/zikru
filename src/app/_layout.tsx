@@ -1,9 +1,10 @@
+import { markStartup } from '@/lib/startup-timing';
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran';
 import { useFonts } from 'expo-font';
 import { Redirect, router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { AppState, Platform, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/community/auth';
@@ -15,7 +16,9 @@ import { isRTL } from '@/lib/i18n';
 import { SettingsProvider, useSettings } from '@/lib/settings';
 import { Text } from '@/ui/Text';
 import { TVPressable } from '@/ui/tv-pressable';
-import { applyVisual, brand, glassSolidColor, isGlass, theme as t, type Scheme, type ThemeFinish } from '@/ui/theme';
+import { GlassFill } from '@/ui/glass';
+import { coerceThemeFinish, paintFinish } from '@/lib/theme-finish';
+import { applyVisual, brand, isGlass, theme as t, type Scheme, type ThemeFinish } from '@/ui/theme';
 import { VisualEffectsProvider } from '@/ui/effects';
 import { takePendingRoute } from '@/ui/appearance';
 import { useFeatureFlags } from '@/lib/use-premium';
@@ -27,11 +30,10 @@ import { AppErrorBoundary, ErrorScreen } from '@/components/AppErrorBoundary';
 import { StorageAlert } from '@/components/StorageAlert';
 import { MiniPlayer } from '@/components/quran/MiniPlayer';
 import { RecitationProvider } from '@/lib/recitation-context';
-import { AudioPrefetch } from '@/components/AudioOffline';
+import { afterInteractive } from '@/lib/startup-defer';
 import { L, useUiCatalog } from '@/lib/l10n';
 import { storeRelease } from '@/lib/release-content';
 import { setFontsReady } from '@/ui/fonts-ready';
-import { useWatchSync } from '@/lib/use-watch-sync';
 import { sanitizeLandscape } from '@/lib/landscapes';
 import { tvLaunchHref } from '@/lib/tv-surface';
 import { AppLandscape } from '@/components/landscape-backdrop';
@@ -73,16 +75,32 @@ function TvHomeGate({ active }: { active: boolean }) {
   );
 }
 
+function DeferredRoot() {
+  const [Extra, setExtra] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    let cancel = false;
+    const stop = afterInteractive(() => {
+      void import('@/components/startup/DeferredRoot').then((m) => {
+        if (!cancel) setExtra(() => m.DeferredRoot);
+      });
+    });
+    return () => {
+      cancel = true;
+      stop();
+    };
+  }, []);
+  return Extra ? <Extra /> : null;
+}
+
 function Root() {
-  useWatchSync();
   const { s, t: tr } = useSettings();
   const flags = useFeatureFlags();
   const storePremium = usePremium();
   const sys = useColorScheme();
   const scheme: Scheme = s.appearance === 'light' || s.appearance === 'dark' ? s.appearance : sys === 'dark' ? 'dark' : 'light';
-  const requested: ThemeFinish = s.themeFinish === 'verre' || s.themeFinish === 'verre-or' ? s.themeFinish : 'classic';
+  const requested: ThemeFinish = coerceThemeFinish(s.themeFinish);
   const themesOn = flags.themes || isPremiumActive(storePremium.record);
-  const finish: ThemeFinish = requested !== 'classic' && !themesOn ? 'classic' : requested;
+  const finish: ThemeFinish = paintFinish(requested, themesOn);
   // Les jetons sont réécrits AVANT le rendu des enfants ; la clé force un redessin complet.
   applyVisual(scheme, finish);
   // Messages Bluetooth (transports hors React) dans la langue de l'interface.
@@ -117,17 +135,9 @@ function Root() {
     setTimeout(() => router.push(r as never), 60);
   }, [scheme]);
   // Catalogue d'interface de la langue choisie (chargé à la demande, pré-caché hors-ligne ; rien pour le français).
-  const catReady = useUiCatalog(s.lang);
-  // Amiri se charge en arrière-plan : le texte arabe utilise d’abord la police du système (fonts-ready).
-  // On n’attend que le catalogue d’interface, avec le nom de l’app visible tout de suite.
-  if (!catReady) {
-    return (
-      <View accessibilityRole="progressbar" accessibilityLabel={L('Chargement')} style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <Text maxFontSizeMultiplier={1.6} style={{ color: t.text, fontSize: 32, fontWeight: '800' }}>Zikru</Text>
-        <Text style={{ color: t.muted }}>{L('Chargement')}</Text>
-      </View>
-    );
-  }
+  // Le catalogue d’interface (en / ar / de) se charge à la demande sans bloquer la première peinture.
+  // Les libellés typés (DICTS) sont déjà là ; L() se met à jour quand le catalogue arrive.
+  useUiCatalog(s.lang);
   return (
     <View key={`${scheme}-${finish}`} style={{ flex: 1, backgroundColor: t.bg, direction: rtl ? 'rtl' : 'ltr' }}>
       <AppLandscape id={landscape} />
@@ -135,7 +145,8 @@ function Root() {
       <VisualEffectsProvider>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: isGlass() ? glassSolidColor() : brand.cream },
+          headerStyle: { backgroundColor: isGlass() ? 'transparent' : brand.cream },
+          headerBackground: isGlass() ? () => <GlassFill /> : undefined,
           headerTintColor: brand.ink,
           headerTitleStyle: { fontWeight: '700', fontSize: 17 },
           headerShadowVisible: false,
@@ -225,6 +236,7 @@ function Root() {
 }
 
 export default function Layout() {
+  markStartup('root-mount');
   return (
     <AppErrorBoundary>
       <SafeAreaProvider>
@@ -237,7 +249,7 @@ export default function Layout() {
                 <CommunityProvider>
                   <GrowthProvider>
                     <RecitationProvider>
-                      <AudioPrefetch />
+                      <DeferredRoot />
                       <Root />
                     </RecitationProvider>
                   </GrowthProvider>

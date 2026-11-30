@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { View } from 'react-native';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
+import { iftarCardDraft } from '@/lib/iftar-card';
 import { useRouter } from 'expo-router';
 import { Text } from '@/ui/Text';
 import { BEScreen, Choice, Panel } from '@/components/bien-etre/common';
 import { SourcedDua, useHm, usePrayerDays } from '@/components/ramadan/common';
-import { hms, IMSAK_OPTIONS, nextFastEvent, remainingMs, SUHUR_LEAD_OPTIONS } from '@/lib/ramadan';
+import { hms, IMSAK_OPTIONS, nextFastEvent, remainingMs, suhurEnd, SUHUR_LEAD_OPTIONS } from '@/lib/ramadan';
 import { useRamadan } from '@/lib/ramadan-store';
 import { useSettings } from '@/lib/settings';
 import { Button, Toggle } from '@/ui/kit';
@@ -25,6 +28,15 @@ export default function Compte() {
   const h = Math.floor(left / 3600000);
   const m = Math.floor((left % 3600000) / 60000);
   const setN = (n: Partial<typeof prefs.notif>) => setPrefs((p) => ({ ...p, notif: { ...p.notif, ...n } }));
+  const [card, setCard] = useState(false);
+  const fajr = today.find((r) => r.key === 'fajr')?.time;
+  const maghrib = today.find((r) => r.key === 'maghrib')?.time;
+  const iftarDraft = iftarCardDraft({
+    year: st.year,
+    day: st.phase === 'during' ? st.day : null,
+    iftarTime: maghrib ? hm(maghrib) : undefined,
+    suhurTime: fajr ? hm(suhurEnd(fajr, prefs.imsakMin)) : undefined,
+  });
   return (
     <BEScreen title="Suhur et iftar" sub="Horaires calculés pour votre lieu et votre méthode. En cas de doute, suivez votre mosquée.">
       <Panel tint={b.gold}>
@@ -73,7 +85,9 @@ export default function Compte() {
       <Panel tint={b.green}>
         <Text style={{ color: b.inkMuted, fontSize: 12, fontWeight: '800' }}>À la rupture du jeûne</Text>
         <SourcedDua id="iftar" />
+        <Button title="Partager en image" icon="image-outline" variant="secondary" onPress={() => setCard(true)} />
       </Panel>
+      <ShareCardSheet visible={card} draft={iftarDraft} onClose={() => setCard(false)} />
     </BEScreen>
   );
 }

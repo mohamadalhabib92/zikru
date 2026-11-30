@@ -5,34 +5,12 @@
 import { dayKey } from './dates';
 import { markPage, type Khatma } from './khatma';
 import { fromIndex, gIndex, pageOf } from './quran-nav';
-import type { ReadingMode } from './recitation-queue';
 import type { Gap } from './recitation';
 import { shared } from './shared-state';
 import { newCard, review, type Card, type Grade } from './srs';
 
-export type ReaderTheme = 'auto' | 'light' | 'sepia' | 'night';
-export type ReaderPrefs = {
-  arSize: number;
-  trSize: number;
-  lineH: number;
-  theme: ReaderTheme;
-  showTr: boolean;
-  showTl: boolean;
-  keepAwake: boolean;
-  reciter: string;
-  rate: number;
-  follow: boolean;
-  /** Lettres lumineuses (14 lettres des ouvertures) en doré — désactivé par défaut. */
-  nurani: boolean;
-  /** Souligner les lettres isolées ouvrant 29 sourates — désactivé par défaut. */
-  muqattaat: boolean;
-  /** Normale : enchaîne. Méditative : 5 s entre les versets déjà découpés, puis la suite. */
-  readingMode: ReadingMode;
-  /** Enchaîner la sourate suivante à la fin d’une sourate (lecture continue) — activé par défaut. */
-  autoNext: boolean;
-};
-export const DEFAULT_READER: ReaderPrefs = { arSize: 28, trSize: 15, lineH: 2.1, theme: 'auto', showTr: true, showTl: false, keepAwake: true, reciter: 'alafasy', rate: 1, follow: true, nurani: false, muqattaat: false, readingMode: 'normal', autoNext: true };
-export const readerPrefs = shared<ReaderPrefs>('qr-prefs', DEFAULT_READER, (v) => ({ ...DEFAULT_READER, ...v, readingMode: v.readingMode === 'meditative' ? 'meditative' : 'normal' }));
+export type { ReaderPrefs, ReaderTheme } from './reader-prefs';
+export { DEFAULT_READER, readerPrefs } from './reader-prefs';
 
 export type Bookmark = { id: string; s: number; a: number; name: string; color: string; at: number };
 export type Note = { text: string; at: number };

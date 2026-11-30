@@ -5,7 +5,9 @@ import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { KbInput } from '@/ui/keyboard-done';
 import { Text } from '@/ui/Text';
 import { ItemPicker } from '@/components/zikr/Picker';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
 import { LBtn, fmt, shareZikr } from '@/components/zikr/parts';
+import { dhikrCardDraft } from '@/lib/share-card';
 import type { AbjadSystem } from '@/lib/abjad';
 import { uid } from '@/lib/storage';
 import { KIND_LABEL, MOMENTS, abjadAsReps, clampReps, compositionTotals, duplicateItem, exportText, itemAbjad, moveItem, removeItem, type ZikrItem } from '@/lib/zikr';
@@ -93,6 +95,7 @@ export default function EditZikr() {
   const [picker, setPicker] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [photoOpen, setPhotoOpen] = useState<string | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
   // Photos d’origine (locales) : supprime à l’ouverture celles qui ne servent plus à aucun élément.
   useEffect(() => {
     if (ready) prunePhotos(zikrs.flatMap((x) => x.items.map((i) => i.photo).filter((u): u is string => !!u)));
@@ -345,11 +348,20 @@ export default function EditZikr() {
       >
         <LBtn icon="play" label="Pratiquer" solid color={b.green} disabled={!z.items.length} onPress={() => router.push({ pathname: '/zikrs/practice', params: { id: z.id } })} />
         <LBtn icon="share-outline" label="Partager / exporter" onPress={() => void share()} />
+        <LBtn icon="image-outline" label="Partager en image" disabled={!z.items.length} onPress={() => setCardOpen(true)} />
         <LBtn icon="checkmark" label="Terminé" onPress={() => (router.canGoBack() ? router.back() : router.replace('/zikrs'))} />
       </View>
       {msg ? <Text style={{ color: b.green, fontWeight: '700', marginTop: 8 }}>{msg}</Text> : null}
       <LMuted style={{ marginTop: 10, fontSize: 11 }}>Enregistrement automatique. Les options abjad (ة, hamza) se règlent dans l’écran Abjad.</LMuted>
       <ItemPicker visible={picker} onClose={() => setPicker(false)} onAdd={(d) => setItems((l) => [...l, { ...d, id: uid('i') }])} />
+      <ShareCardSheet
+        visible={cardOpen}
+        draft={dhikrCardDraft(
+          z.name,
+          z.items.map((it) => ({ ar: it.ar, tr: it.tr, fr: it.fr, unverified: it.unverified })),
+        )}
+        onClose={() => setCardOpen(false)}
+      />
     </Screen>
   );
 }

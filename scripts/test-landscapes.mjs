@@ -10,11 +10,13 @@ import { loadLib } from './load-lib.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { landscapes: L } = await loadLib(['landscapes'], 'landscapes');
 
-const themeSrc = readFileSync(join(root, 'src/ui/theme.ts'), 'utf8').replace(/^import \{ Platform[^\n]*\n/m, "const Platform = { OS: 'ios' };\n").replace(/^import \{ fontFamilyAllowed \}[^\n]*\n/m, "const fontFamilyAllowed = (family) => !/kfgqpc|qpc|uthmanic|qurancomplex|king\\s*fahd/i.test(family || '');\n");
+const themeSrc = readFileSync(join(root, 'src/ui/theme.ts'), 'utf8').replace(/^import \{ Platform[^\n]*\n/m, "const Platform = { OS: 'ios' };\n").replace(/^import \{ fontFamilyAllowed \}[^\n]*\n/m, "const fontFamilyAllowed = (family) => !/kfgqpc|qpc|uthmanic|qurancomplex|king\\s*fahd/i.test(family || '');\n").replaceAll("from '../lib/theme-finish'", `from './theme-finish-land-${process.pid}.mjs'`);
 const themeOut = ts.transpileModule(themeSrc, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
+const finishOut = ts.transpileModule(readFileSync(join(root, 'src/lib/theme-finish.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
 const themeFile = join(root, 'node_modules', '.cache', `zikru-theme-land-${process.pid}.mjs`);
 const { writeFileSync, mkdirSync } = await import('node:fs');
 mkdirSync(join(root, 'node_modules', '.cache'), { recursive: true });
+writeFileSync(join(root, 'node_modules', '.cache', `theme-finish-land-${process.pid}.mjs`), finishOut);
 writeFileSync(themeFile, themeOut);
 const { palettes, contrast } = await import(themeFile);
 

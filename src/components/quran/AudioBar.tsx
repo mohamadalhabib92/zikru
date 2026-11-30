@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { readerPrefs } from '@/lib/quran-store';
+import { readerPrefs } from '@/lib/reader-prefs';
 import { reciterById } from '@/lib/recitation';
 import type { GlobalRec } from '@/lib/recitation-context';
 import { useShared } from '@/lib/shared-state';
@@ -11,9 +11,10 @@ import { fmtClock, sleepLeft } from '@/lib/sleep-timer';
 import { SURAHS } from '@/lib/surahs';
 import type { useRecitation } from '@/lib/use-recitation';
 import { Ionicons } from '@/ui/kit';
-import { alpha, elevation } from '@/ui/theme';
+import { ReaderChrome } from '@/ui/verre';
+import { alpha } from '@/ui/theme';
 import type { Pal } from './palette';
-import { RATES } from './ReaderSettings';
+import { RATES } from './rates';
 import { SleepSheet } from './SleepSheet';
 import { L } from '@/lib/l10n';
 
@@ -54,7 +55,8 @@ export function AudioBar({ rec, pal, extra, onAB }: { rec: Rec; pal: Pal; extra?
   );
   return (
     <View style={{ position: 'absolute', left: 12, right: 12, bottom: Math.max(insets.bottom, 10), alignItems: 'center' }} pointerEvents="box-none">
-      <View style={[{ width: '100%', maxWidth: 620, backgroundColor: pal.card, borderRadius: 20, borderWidth: 1, borderColor: pal.line, paddingVertical: 6, paddingHorizontal: 10 }, elevation(3)]}>
+      <ReaderChrome pal={pal} radius={20} float style={{ width: '100%', maxWidth: 620 }}>
+        <View style={{ paddingVertical: 6, paddingHorizontal: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <View style={{ flex: 1, minWidth: 0, paddingLeft: 4 }}>
             <Text style={{ color: pal.ink, fontWeight: '800' }} numberOfLines={1}>
@@ -97,7 +99,8 @@ export function AudioBar({ rec, pal, extra, onAB }: { rec: Rec; pal: Pal; extra?
             </Pressable>
           ) : null}
         </View>
-      </View>
+        </View>
+      </ReaderChrome>
       {hasSleep(rec) ? <SleepSheet visible={sleepOpen} onClose={() => setSleepOpen(false)} rec={rec} pal={pal} /> : null}
     </View>
   );

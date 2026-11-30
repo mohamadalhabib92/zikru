@@ -16,7 +16,8 @@ import { editionFetchAllowed } from '@/lib/release-content';
 import { L } from '@/lib/l10n';
 import { arLang } from '@/ui/ar-lang';
 
-export const RATES = [0.75, 1, 1.25, 1.5];
+import { RATES } from './rates';
+export { RATES };
 const SAMPLE = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ۝٢';
 const SAMPLE_MUQ = 'الٓمٓ ۝١'; // 2:1 (Tanzil uthmani)
 

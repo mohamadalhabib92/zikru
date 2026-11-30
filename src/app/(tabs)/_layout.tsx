@@ -1,28 +1,35 @@
 import { Redirect, Tabs } from 'expo-router';
-import { ActivityIndicator, Platform, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState, type ComponentType } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { TVPressable, type TVPressableProps } from '@/ui/tv-pressable';
 import { hasSidebar, SIDEBAR_WIDTH } from '@/ui/ds';
 import { Ionicons, type IconName } from '@/ui/kit';
-import { useDataReady } from '@/lib/data';
-import { usePrayerReminders } from '@/lib/reminders';
-import { useWidgetSync } from '@/lib/widget-sync';
-import { useShortcuts } from '@/lib/use-shortcuts';
+import { afterInteractive } from '@/lib/startup-defer';
+import { useOnboardingGate } from '@/lib/use-onboarding-gate';
 import { isRTL } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import { GlassFill } from '@/ui/glass';
-import { useVisualEffects } from '@/ui/effects';
 import { L } from '@/lib/l10n';
-import { glassSolidColor, isGlass, theme as t } from '@/ui/theme';
+import { glassHairline, isGlass, theme as t } from '@/ui/theme';
 import { sanitizeLandscape } from '@/lib/landscapes';
 
 export default function TabsLayout() {
   const { s, t: tr, ready } = useSettings();
-  const dataReady = useDataReady();
-  usePrayerReminders();
-  useWidgetSync();
-  useShortcuts({ prayers: tr.w_next, wird: tr.sc_wird, tasbih: tr.sc_tasbih });
+  const gate = useOnboardingGate();
+  const [Effects, setEffects] = useState<ComponentType<{ prayers: string; wird: string; tasbih: string }> | null>(null);
+  useEffect(() => {
+    let cancel = false;
+    const stop = afterInteractive(() => {
+      void import('@/components/startup/DeferredTabs').then((m) => {
+        if (!cancel) setEffects(() => m.DeferredTabs);
+      });
+    });
+    return () => {
+      cancel = true;
+      stop();
+    };
+  }, []);
   const { width } = useWindowDimensions();
-  const fx = useVisualEffects();
   const glass = isGlass();
   // iPad paysage / grand iPad / ordinateur : barre latérale ; iPhone, iPad portrait et Split View étroit : onglets en bas.
   const sidebar = hasSidebar(width);
@@ -30,21 +37,27 @@ export default function TabsLayout() {
   const landscape = sanitizeLandscape(s.landscape);
   // Avant l’onboarding : sur Apple TV cet arbre ne doit jamais dessiner la barre d’onglets ni l’assistant iPhone.
   if (Platform.isTV) return <Redirect href="/tv" />;
-  if (!ready || !dataReady)
+  // On n’attend plus le compteur ni le contenu : la carte de prière peut s’afficher.
+  // Tant que le sondage n’est pas lu, on ne redirige pas vers l’accueil guidé.
+  if (!ready || !gate.ready)
     return (
       <View accessibilityRole="progressbar" accessibilityLabel={L('Chargement')} style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color={t.primary} />
       </View>
     );
-  if (!s.onboarded) return <Redirect href="/onboarding" />;
+  if (!gate.skip) return <Redirect href="/onboarding" />;
   const icon = (name: IconName, active: IconName) =>
     function TabIcon({ color, size, focused }: { color: unknown; size: number; focused: boolean }) {
       return <Ionicons name={focused ? active : name} color={typeof color === 'string' ? color : undefined} size={size - 1} />;
     };
   return (
+    <View style={{ flex: 1 }}>
+    {Effects ? <Effects prayers={tr.w_next} wird={tr.sc_wird} tasbih={tr.sc_tasbih} /> : null}
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: glass ? glassSolidColor() : t.bg },
+        lazy: true,
+        headerStyle: { backgroundColor: glass ? 'transparent' : t.bg },
+        headerBackground: glass ? () => <GlassFill /> : undefined,
         headerTintColor: t.text,
         headerTitleStyle: { fontWeight: '700', fontSize: 17 },
         headerShadowVisible: false,
@@ -52,8 +65,8 @@ export default function TabsLayout() {
         tabBarLabelPosition: sidebar ? 'beside-icon' : undefined,
         tabBarBackground: glass ? () => <GlassFill /> : undefined,
         tabBarStyle: sidebar
-          ? { backgroundColor: glass ? 'transparent' : t.surface, borderColor: glass && fx.blur ? 'rgba(255,255,255,0.35)' : t.border, minWidth: SIDEBAR_WIDTH, width: SIDEBAR_WIDTH, paddingTop: 24 }
-          : { backgroundColor: glass ? 'transparent' : t.surface, borderTopColor: glass && fx.blur ? 'rgba(255,255,255,0.35)' : t.border, minHeight: 60 },
+          ? { backgroundColor: glass ? 'transparent' : t.surface, borderColor: glass ? glassHairline() : t.border, borderWidth: StyleSheet.hairlineWidth, minWidth: SIDEBAR_WIDTH, width: SIDEBAR_WIDTH, paddingTop: 24 }
+          : { backgroundColor: glass ? 'transparent' : t.surface, borderTopColor: glass ? glassHairline() : t.border, borderTopWidth: StyleSheet.hairlineWidth, minHeight: 60 },
         tabBarActiveTintColor: sidebar ? t.onPrimary : t.primary,
         tabBarActiveBackgroundColor: sidebar ? t.primary : undefined,
         tabBarInactiveTintColor: t.muted,
@@ -70,5 +83,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="read" options={{ headerShown: false, title: tr.tab_read, tabBarIcon: icon('book-outline', 'book') }} />
       <Tabs.Screen name="more" options={{ headerShown: false, title: tr.tab_more, tabBarIcon: icon('grid-outline', 'grid') }} />
     </Tabs>
+    </View>
   );
 }
