@@ -247,7 +247,7 @@ assert.equal(surface.routeAfterAuth(true, '/join?code=ABCD2345EF'), '/tv');
 assert.equal(surface.routeAfterAuth(false, '/community'), '/community');
 const tabsLayout = readFileSync(new URL('../src/app/(tabs)/_layout.tsx', import.meta.url), 'utf8');
 const tvTabs = tabsLayout.indexOf('if (Platform.isTV) return <Redirect href="/tv" />');
-const onboarded = tabsLayout.indexOf('!s.onboarded');
+const onboarded = tabsLayout.indexOf('!gate.skip');
 assert.ok(tvTabs !== -1 && onboarded !== -1 && tvTabs < onboarded);
 const onboarding = readFileSync(new URL('../src/app/onboarding.tsx', import.meta.url), 'utf8');
 assert.match(onboarding, /if \(Platform\.isTV\) return <Redirect href="\/tv" \/>/);

@@ -9,6 +9,7 @@ import type { NetKind } from '@/lib/audio-auto';
 import { readerPrefs } from '@/lib/quran-store';
 import { reciterById } from '@/lib/recitation';
 import { useSettings } from '@/lib/settings';
+import { afterInteractive } from '@/lib/startup-defer';
 import { useShared } from '@/lib/shared-state';
 import { L } from '@/lib/l10n';
 import { useRouter } from 'expo-router';
@@ -34,25 +35,31 @@ export function AudioPrefetch() {
   }, []);
   useEffect(() => {
     let alive = true;
+    let app: { remove: () => void } | null = null;
     const tick = () => {
       if (!alive) return;
       setDownloadGate({ wifiOnly: s.audioCellular !== true, net, free: null });
       void ensureReciterDownload(rp.reciter);
     };
-    tick();
-    const app = AppState.addEventListener('change', (st) => {
-      if (st === 'active') tick();
+    const cancel = afterInteractive(() => {
+      tick();
+      app = AppState.addEventListener('change', (st) => {
+        if (st === 'active') tick();
+      });
     });
     return () => {
       alive = false;
-      app.remove();
+      cancel();
+      app?.remove();
     };
   }, [s.audioCellular, net, rp.reciter]);
   useEffect(() => {
     const ed = editionFor(s.lang).id;
     if (ed === 'en.pickthall') return;
     if (s.audioCellular !== true && net !== 'wifi') return;
-    void downloadTranslation(ed).catch(() => {});
+    return afterInteractive(() => {
+      void downloadTranslation(ed).catch(() => {});
+    });
   }, [s.lang, s.audioCellular, net]);
   return null;
 }

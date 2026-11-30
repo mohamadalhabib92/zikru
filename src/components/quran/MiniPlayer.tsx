@@ -3,7 +3,7 @@ import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/ui/Text';
-import { readerPrefs } from '@/lib/quran-store';
+import { readerPrefs } from '@/lib/reader-prefs';
 import { reciterById } from '@/lib/recitation';
 import { useMaybeGlobalRecitation } from '@/lib/recitation-context';
 import { useShared } from '@/lib/shared-state';

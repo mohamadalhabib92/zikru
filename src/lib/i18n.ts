@@ -51,7 +51,7 @@ const fr = {
   dhikr_title: 'Dhikr', source: 'Source', no_content: 'Aucun contenu approuvé pour le moment.', translation_pending: 'Traduction en attente de validation', translation_review: 'Traduction de l’interface pas encore relue par un humain : merci de signaler les erreurs.',
   settings_title: 'Réglages', language: 'Langue', hijri_offset: 'Ajustement hégirien (jours)', audio: 'Voix (adhan / Bilal)', play: 'Écouter', pause: 'Pause', audio_missing: 'Fichier audio non fourni : lecture désactivée (aucun crash).',
   sources_title: 'Sources & Méthodologie', ring: 'Compteurs Bluetooth compatibles', simulation: 'Simulation', config_missing: 'Configuration manquante', content_admin: 'Workflow de contenu', audit: 'Audit (Phase 0)', reset_data: 'Effacer les données locales',
-  onboarding_welcome: 'Bienvenue sur Zikru', onboarding_sub: 'Prière, qibla et dhikr — calme, hors-ligne, sans publicité.', continue: 'Continuer', start: 'Commencer',
+  onboarding_welcome: 'Bienvenue sur Zikru', onboarding_sub: 'Prière, qibla et dhikr — calme, hors-ligne, sans publicité.', onb_locale_title: 'Langue, lieu et horaires', onb_locale_sub: 'Une minute pour des horaires de prière et de Ramadan justes, calculés sur l’appareil.', onb_method_hint: 'Méthode de calcul', onb_notif_title: 'Rappels utiles', onb_notif_sub: 'Facultatif. Tout se change ensuite dans Réglages. Rien n’est envoyé à un serveur.', onb_adhan: 'Adhan à l’heure de la prière', onb_adhan_value: 'Une notification quand l’heure d’une prière arrive, calculée ici.', onb_fast: 'Suhur et iftar', onb_fast_value: 'Pendant le Ramadan : un rappel avant la fin du suhur (Fajr) et à l’iftar (Maghrib).', onb_enter_title: 'C’est parti', onb_enter_sub: 'Ouvrez tout de suite l’accueil, le Coran ou le dhikr.', onb_home: 'Accueil', onb_quran: 'Coran', onb_dhikr: 'Dhikr', onb_more_langs: 'Autres langues', continue: 'Continuer', start: 'Commencer',
   offline_ready: 'Fonctionne hors-ligne', cancel: 'Annuler', save: 'Enregistrer', close: 'Fermer',
 };
 export type Dict = typeof fr;
@@ -73,7 +73,7 @@ const en: Dict = {
   dhikr_title: 'Dhikr', source: 'Source', no_content: 'No approved content yet.', translation_pending: 'Translation pending approval', translation_review: 'Interface translation not yet reviewed by a human: please report any errors.',
   settings_title: 'Settings', language: 'Language', hijri_offset: 'Hijri adjustment (days)', audio: 'Voice (adhan / Bilal)', play: 'Play', pause: 'Pause', audio_missing: 'Audio file not provided: playback disabled (no crash).',
   sources_title: 'Sources & Methodology', ring: 'Compatible Bluetooth counters', simulation: 'Simulation', config_missing: 'Missing configuration', content_admin: 'Content workflow', audit: 'Audit (Phase 0)', reset_data: 'Erase local data',
-  onboarding_welcome: 'Welcome to Zikru', onboarding_sub: 'Prayer, qibla and dhikr — calm, offline, ad-free.', continue: 'Continue', start: 'Start',
+  onboarding_welcome: 'Welcome to Zikru', onboarding_sub: 'Prayer, qibla and dhikr — calm, offline, ad-free.', onb_locale_title: 'Language, place and times', onb_locale_sub: 'A minute for accurate prayer and Ramadan times, computed on this device.', onb_method_hint: 'Calculation method', onb_notif_title: 'Useful reminders', onb_notif_sub: 'Optional. You can change everything later in Settings. Nothing is sent to a server.', onb_adhan: 'Adhan at prayer time', onb_adhan_value: 'A notification when a prayer time arrives, computed here.', onb_fast: 'Suhur and iftar', onb_fast_value: 'During Ramadan: a reminder before suhur ends (Fajr) and at iftar (Maghrib).', onb_enter_title: 'You are in', onb_enter_sub: 'Open Home, the Qur’an or dhikr right away.', onb_home: 'Home', onb_quran: 'Qur’an', onb_dhikr: 'Dhikr', onb_more_langs: 'Other languages', continue: 'Continue', start: 'Start',
   offline_ready: 'Works offline', cancel: 'Cancel', save: 'Save', close: 'Close',
 };
 
@@ -94,7 +94,7 @@ const de: Dict = {
   dhikr_title: 'Dhikr', source: 'Quelle', no_content: 'Noch keine freigegebenen Inhalte.', translation_pending: 'Übersetzung wartet auf Freigabe', translation_review: 'Übersetzung wird geprüft: Die Oberfläche wurde noch nicht von Menschen gegengelesen. Bitte melden Sie Fehler.',
   settings_title: 'Einstellungen', language: 'Sprache', hijri_offset: 'Hidschri-Anpassung (Tage)', audio: 'Stimme (Adhan / Bilal)', play: 'Abspielen', pause: 'Pause', audio_missing: 'Audiodatei fehlt: Wiedergabe deaktiviert (kein Absturz).',
   sources_title: 'Quellen & Methodik', ring: 'Kompatible Bluetooth-Zähler', simulation: 'Simulation', config_missing: 'Fehlende Konfiguration', content_admin: 'Inhalts-Workflow', audit: 'Audit (Phase 0)', reset_data: 'Lokale Daten löschen',
-  onboarding_welcome: 'Willkommen bei Zikru', onboarding_sub: 'Gebet, Qibla und Dhikr — ruhig, offline, werbefrei.', continue: 'Weiter', start: 'Los geht’s',
+  onboarding_welcome: 'Willkommen bei Zikru', onboarding_sub: 'Gebet, Qibla und Dhikr — ruhig, offline, werbefrei.', onb_locale_title: 'Sprache, Ort und Zeiten', onb_locale_sub: 'Eine Minute für genaue Gebets- und Ramadanzeiten, auf diesem Gerät berechnet.', onb_method_hint: 'Berechnungsmethode', onb_notif_title: 'Nützliche Erinnerungen', onb_notif_sub: 'Freiwillig. Alles lässt sich später in den Einstellungen ändern. Nichts geht an einen Server.', onb_adhan: 'Adhan zur Gebetszeit', onb_adhan_value: 'Eine Mitteilung, wenn eine Gebetszeit kommt, hier berechnet.', onb_fast: 'Suhur und Iftar', onb_fast_value: 'Im Ramadan: eine Erinnerung vor dem Ende des Suhur (Fadschr) und zum Iftar (Maghrib).', onb_enter_title: 'Es kann losgehen', onb_enter_sub: 'Öffnen Sie gleich Start, den Koran oder den Dhikr.', onb_home: 'Start', onb_quran: 'Koran', onb_dhikr: 'Dhikr', onb_more_langs: 'Weitere Sprachen', continue: 'Weiter', start: 'Los geht’s',
   offline_ready: 'Funktioniert offline', cancel: 'Abbrechen', save: 'Speichern', close: 'Schliessen',
 };
 
@@ -115,16 +115,34 @@ const ar: Dict = {
   dhikr_title: 'الأذكار', source: 'المصدر', no_content: 'لا يوجد محتوى معتمد بعد.', translation_pending: 'الترجمة بانتظار الاعتماد', translation_review: 'لم تتم مراجعة ترجمة الواجهة بعد من قِبل مراجع بشري: يُرجى الإبلاغ عن الأخطاء.',
   settings_title: 'الإعدادات', language: 'اللغة', hijri_offset: 'تعديل التاريخ الهجري (أيام)', audio: 'الصوت (الأذان)', play: 'تشغيل', pause: 'إيقاف مؤقت', audio_missing: 'الملف الصوتي غير متوفر: التشغيل معطّل.',
   sources_title: 'المصادر والمنهجية', ring: 'عدّادات بلوتوث متوافقة', simulation: 'محاكاة', config_missing: 'الإعداد ناقص', content_admin: 'سير عمل المحتوى', audit: 'التدقيق (المرحلة 0)', reset_data: 'مسح البيانات المحلية',
-  onboarding_welcome: 'مرحبًا بك في ذكرُ', onboarding_sub: 'الصلاة والقبلة والذكر — بهدوء، دون اتصال، دون إعلانات.', continue: 'متابعة', start: 'ابدأ',
+  onboarding_welcome: 'مرحبًا بك في ذكرُ', onboarding_sub: 'الصلاة والقبلة والذكر — بهدوء، دون اتصال، دون إعلانات.', onb_locale_title: 'اللغة والمكان والمواقيت', onb_locale_sub: 'دقيقة لمواقيت صلاة ورمضان أدق، تُحسب على هذا الجهاز.', onb_method_hint: 'طريقة الحساب', onb_notif_title: 'تذكيرات مفيدة', onb_notif_sub: 'اختيارية. يمكن تغييرها لاحقًا من الإعدادات. لا يُرسل شيء إلى خادم.', onb_adhan: 'أذان عند وقت الصلاة', onb_adhan_value: 'إشعار عند دخول وقت الصلاة، محسوب هنا.', onb_fast: 'السحور والإفطار', onb_fast_value: 'في رمضان: تذكير قبل نهاية السحور (الفجر) وعند الإفطار (المغرب).', onb_enter_title: 'إلى التطبيق', onb_enter_sub: 'ادخل فورًا إلى الرئيسية أو القرآن أو الذكر.', onb_home: 'الرئيسية', onb_quran: 'القرآن', onb_dhikr: 'الذكر', onb_more_langs: 'لغات أخرى', continue: 'متابعة', start: 'ابدأ',
   offline_ready: 'يعمل دون اتصال', cancel: 'إلغاء', save: 'حفظ', close: 'إغلاق',
 };
 
 const deCH: Dict = Object.fromEntries(Object.entries(de).map(([k, v]) => [k, v.replace(/ß/g, 'ss')])) as Dict;
 
+const itOnboarding: Partial<Dict> = {
+  onb_locale_title: 'Lingua, luogo e orari',
+  onb_locale_sub: 'Un minuto per orari di preghiera e di Ramadan precisi, calcolati su questo dispositivo.',
+  onb_method_hint: 'Metodo di calcolo',
+  onb_notif_title: 'Promemoria utili',
+  onb_notif_sub: 'Facoltativi. Si cambia tutto dopo in Impostazioni. Nulla viene inviato a un server.',
+  onb_adhan: 'Adhan all’ora della preghiera',
+  onb_adhan_value: 'Una notifica quando arriva l’ora di una preghiera, calcolata qui.',
+  onb_fast: 'Suhur e iftar',
+  onb_fast_value: 'Durante il Ramadan: un promemoria prima della fine del suhur (Fajr) e all’iftar (Maghrib).',
+  onb_enter_title: 'Si comincia',
+  onb_enter_sub: 'Apra subito la Home, il Corano o il dhikr.',
+  onb_home: 'Home',
+  onb_quran: 'Corano',
+  onb_dhikr: 'Dhikr',
+  onb_more_langs: 'Altre lingue',
+};
+
 const fill = (d: Partial<Dict>): Dict => ({ ...fr, ...d });
 export const DICTS: Record<Lang, Dict> = {
   fr, en, de, 'de-CH': deCH, ar,
-  tr: fill(CHROME.tr), es: fill(CHROME.es), it: fill(CHROME.it), pt: fill(CHROME.pt),
+  tr: fill(CHROME.tr), es: fill(CHROME.es), it: fill({ ...CHROME.it, ...itOnboarding }), pt: fill(CHROME.pt),
   id: fill(CHROME.id), ha: fill(CHROME.ha), sw: fill(CHROME.sw), ur: fill(CHROME.ur),
   fa: fill(CHROME.fa), ff: fill(CHROME.ff), wo: fill(CHROME.wo),
 };
