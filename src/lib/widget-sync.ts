@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useData } from './data';
 import { useDispense } from './dispense-context';
 import { toHijri } from './hijri';
+import { isIosAppOnMac } from './mac';
 import { useRamadan } from './ramadan-store';
+import { buildRamadanSurfaces, ramadanRuntimePlatform } from './ramadan-widget';
 import { AR_NAMES, computeDay } from './prayer';
 import { useSettings } from './settings';
 import { useShared } from './shared-state';
-import { pushWidgets, syncLiveActivity, widgetsAvailable } from './widget-bridge';
+import { liveActivityAvailable, pushRamadanWidget, pushWidgets, syncLiveActivity, syncRamadanLiveActivity, widgetsAvailable } from './widget-bridge';
 import { dhikrProps, liveActivityFor, prayerTimeline, tasbihProps, type WidgetLang } from './widget-data';
 import { widgetPrefs } from './widget-store';
 
@@ -22,7 +24,7 @@ export function useWidgetSync() {
   const { pausedToday } = useDispense();
   const [prefs, , prefsReady] = useShared(widgetPrefs);
   const { st: rst, prefs: rp } = useRamadan();
-  const ram = { active: rst.active, imsakMin: rp.imsakMin };
+  const ram = { active: rst.active, imsakMin: rp.imsakMin, prefs: rp };
   const lang: WidgetLang = s.lang === 'ar' || s.lang === 'en' ? s.lang : s.lang === 'de' || s.lang === 'de-CH' ? 'de' : 'fr';
   const latest = useRef({ s, tr, content, prefs, pausedToday, lang, ram });
   useEffect(() => {
@@ -41,6 +43,25 @@ export function useWidgetSync() {
       pushWidgets({ timeline: prayerTimeline(today, tomorrow, now, names), dhikr: dhikrProps(c, now, lg, t.w_dhikr, t.w_none) });
       const live = p.live && !paused ? liveActivityFor(today, tomorrow, now, { ...names, suhur: t.w_suhur, iftar: t.w_iftar, suhurMargin: t.w_suhur_m.replace('{n}', String(rm.imsakMin)) }, { on: p.ramadan, hijriMonth: toHijri(now, cur.hijriOffset).month, active: rm.active, imsakMin: rm.imsakMin }) : null;
       void syncLiveActivity(live);
+      const platform = ramadanRuntimePlatform(Platform.OS, { tv: Platform.isTV === true, mac: isIosAppOnMac() });
+      const surfaces = buildRamadanSurfaces({
+        now,
+        today,
+        tomorrow,
+        offset: cur.hijriOffset,
+        calendar: cur.hijriCalendar,
+        prefs: rm.prefs,
+        place: cur.place.label,
+        lang: cur.lang,
+        prayerNames: names.names,
+        liveEnabled: p.ramadanLive === true,
+        paused,
+        platform,
+        activityKit: liveActivityAvailable,
+        widgets: widgetsAvailable,
+      });
+      if (surfaces.timeline.length) pushRamadanWidget(surfaces.timeline);
+      void syncRamadanLiveActivity(surfaces.live);
     };
     run();
     const sub = AppState.addEventListener('change', (st) => st === 'active' && run());
@@ -60,7 +81,7 @@ export function useWidgetSync() {
       sub.remove();
       clearTimeout(timer);
     };
-  }, [ready, dataReady, prefsReady, s.place, s.method, s.madhab, s.prayer, s.lang, s.hijriOffset, s.hijriCalendar, prefs.live, prefs.ramadan, pausedToday, content, ram.active, ram.imsakMin]);
+  }, [ready, dataReady, prefsReady, s.place, s.method, s.madhab, s.prayer, s.lang, s.hijriOffset, s.hijriCalendar, prefs.live, prefs.ramadan, prefs.ramadanLive, pausedToday, content, ram.active, ram.imsakMin, rp]);
 
   // Tasbih : écriture différée (1,5 s après le dernier appui).
   useEffect(() => {

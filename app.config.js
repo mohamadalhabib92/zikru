@@ -28,6 +28,19 @@ const WIDGETS = [
     ios: { supportedFamilies: ['systemSmall', 'systemMedium'], initialLayout: 'widgets/ios/DailyDhikr.tsx' },
     android: { targetCellWidth: 4, targetCellHeight: 2, initialLayout: 'widgets/android/DailyDhikr.tsx' },
   },
+  {
+    // iPhone seulement : pas de cible Android (android: null). Même extension WidgetKit,
+    // même groupe d’apps `group.${bundle}` — on n’en crée pas un autre.
+    // L’activité en direct Ramadan n’est pas une entrée ici : createLiveActivity l’enregistre à part.
+    name: 'Ramadan',
+    displayName: 'Ramadan',
+    description: 'Jour de Ramadan, suhur, iftar et prochaine prière. Calculé sur l’appareil.',
+    ios: {
+      supportedFamilies: ['systemSmall', 'systemMedium', 'accessoryCircular', 'accessoryRectangular', 'accessoryInline'],
+      initialLayout: 'widgets/ios/Ramadan.tsx',
+    },
+    android: null,
+  },
 ];
 
 module.exports = ({ config }) => {

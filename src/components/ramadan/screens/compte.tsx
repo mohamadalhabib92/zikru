@@ -66,7 +66,7 @@ export default function Compte() {
 
       <Panel>
         <Text style={{ color: b.ink, fontWeight: '900' }}>Activité en direct et widgets</Text>
-        <Text style={{ color: b.inkMuted, fontSize: 13, lineHeight: 19 }}>Sur iPhone, dans Réglages, activez « Activité en direct : prochaine prière » puis « Ramadan : suhur et iftar » : l’écran verrouillé affiche alors le compte à rebours, avec votre marge.</Text>
+        <Text style={{ color: b.inkMuted, fontSize: 13, lineHeight: 19 }}>Sur iPhone, dans Réglages, activez « Activité en direct : Ramadan » : l’écran verrouillé et la Dynamic Island montrent le jour de Ramadan et le compte à rebours (iftar pendant le jeûne, fin du suhur pendant la nuit), avec votre marge. Le widget Ramadan montre le jour, le suhur, l’iftar et la prochaine prière. L’option « Ramadan : suhur et iftar », sous « prochaine prière », reste disponible. Désactivé par défaut, et hors Ramadan.</Text>
         <Button title="Ouvrir les réglages" icon="settings-outline" variant="secondary" small onPress={() => router.push('/settings')} />
       </Panel>
 

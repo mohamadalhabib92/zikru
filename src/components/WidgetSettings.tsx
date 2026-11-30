@@ -27,6 +27,9 @@ export function WidgetSettings() {
               : L('Ajoutez un widget : appui long sur l’écran d’accueil, puis « Widgets » et Zikru. Les horaires sont calculés sur l’appareil, sans réseau.')}
           </Muted>
         )}
+        {widgetsAvailable && Platform.OS === 'ios' && !isIosAppOnMac() ? (
+          <Muted>{L('Widget Ramadan : jour, suhur, iftar et compte à rebours de la prochaine prière, sur l’écran d’accueil et l’écran verrouillé.')}</Muted>
+        ) : null}
         {liveActivityAvailable && !isIosAppOnMac() ? (
           <>
             <Divider />
@@ -44,6 +47,12 @@ export function WidgetSettings() {
                 onChange={(v) => set({ ...p, ramadan: v })}
               />
             ) : null}
+            <Toggle
+              label={L('Activité en direct : Ramadan')}
+              hint={L('Jour de Ramadan, iftar pendant le jeûne, fin du suhur pendant la nuit, avec votre marge. Désactivée par défaut. Hors Ramadan, elle s’arrête. Elle démarre quand vous ouvrez l’app.')}
+              value={p.ramadanLive}
+              onChange={(v) => set({ ...p, ramadanLive: v })}
+            />
           </>
         ) : null}
       </Card>

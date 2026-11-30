@@ -95,9 +95,15 @@ export function liveActivityFor(today: Row[], tomorrow: Row[], now: Date, n: Pra
   return { title: n.title, name, time: hm(at), at: at.getTime(), from: now.getTime(), place: n.place, kind };
 }
 
-export type WidgetPrefs = { live: boolean; ramadan: boolean };
-export const DEFAULT_WIDGET_PREFS: WidgetPrefs = { live: false, ramadan: false };
+/**
+ * `live` : activité « prochaine prière » (2 h avant l’adhan).
+ * `ramadan` : pendant cette activité, Fajr / Maghrib deviennent suhur / iftar.
+ * `ramadanLive` : activité Ramadan dédiée (Dynamic Island + écran verrouillé),
+ * désactivée par défaut — hors Ramadan elle se termine toute seule.
+ */
+export type WidgetPrefs = { live: boolean; ramadan: boolean; ramadanLive: boolean };
+export const DEFAULT_WIDGET_PREFS: WidgetPrefs = { live: false, ramadan: false, ramadanLive: false };
 export const normalizeWidgetPrefs = (v: unknown): WidgetPrefs => {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<WidgetPrefs>;
-  return { live: o.live === true, ramadan: o.ramadan === true };
+  return { live: o.live === true, ramadan: o.ramadan === true, ramadanLive: o.ramadanLive === true };
 };

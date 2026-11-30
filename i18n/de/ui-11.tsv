@@ -59,4 +59,7 @@ Ajoutez un widget : appui long sur l’écran d’accueil, puis « Widgets » et
 Activité en direct : prochaine prière	Live-Aktivität: nächstes Gebet
 Sur l’écran verrouillé et la Dynamic Island, dans les 2 heures avant la prière. Elle démarre quand vous ouvrez l’app.	Auf dem Sperrbildschirm und in der Dynamic Island, innerhalb von 2 Stunden vor dem Gebet. Sie startet, wenn Sie die App öffnen.
 Ramadan : suhur et iftar	Ramadan: Suhur und Iftar
+Activité en direct : Ramadan	Live-Aktivität: Ramadan
+Jour de Ramadan, iftar pendant le jeûne, fin du suhur pendant la nuit, avec votre marge. Désactivée par défaut. Hors Ramadan, elle s’arrête. Elle démarre quand vous ouvrez l’app.	Ramadan-Tag, Iftar während des Fastens, Ende des Suhur in der Nacht, mit Ihrer Marge. Standardmäßig aus. Außerhalb des Ramadan endet sie. Sie startet, wenn Sie die App öffnen.
+Widget Ramadan : jour, suhur, iftar et compte à rebours de la prochaine prière, sur l’écran d’accueil et l’écran verrouillé.	Ramadan-Widget: Tag, Suhur, Iftar und Countdown zum nächsten Gebet, auf dem Home-Bildschirm und dem Sperrbildschirm.
 Pendant ramadan, affiche la fin du suhur (Fajr) et l’iftar (Maghrib) selon vos horaires calculés, sans marge ajoutée.	Zeigt während des Ramadan das Ende des Suhur (Fajr) und das Iftar (Maghrib) aus Ihren berechneten Zeiten, ohne zusätzliche Marge.

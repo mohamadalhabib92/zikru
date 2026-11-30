@@ -58,6 +58,9 @@ Ajoutez un widget : appui long sur l’écran d’accueil, puis « Widgets » et
 Activité en direct : prochaine prière	Live Activity: next prayer	النشاط المباشر: الصلاة القادمة
 Sur l’écran verrouillé et la Dynamic Island, dans les 2 heures avant la prière. Elle démarre quand vous ouvrez l’app.	On the Lock Screen and Dynamic Island, within 2 hours before the prayer. It starts when you open the app.	على شاشة القفل وفي Dynamic Island، خلال الساعتين السابقتين للصلاة. يبدأ عند فتح التطبيق.
 Ramadan : suhur et iftar	Ramadan: suhur and iftar	رمضان: السحور والإفطار
+Activité en direct : Ramadan	Live Activity: Ramadan	النشاط المباشر: رمضان
+Jour de Ramadan, iftar pendant le jeûne, fin du suhur pendant la nuit, avec votre marge. Désactivée par défaut. Hors Ramadan, elle s’arrête. Elle démarre quand vous ouvrez l’app.	Ramadan day, iftar while fasting, end of suhur at night, with your margin. Off by default. Outside Ramadan, it stops. It starts when you open the app.	يوم رمضان، الإفطار أثناء الصيام، نهاية السحور في الليل، مع هامشك. معطّلة افتراضيًا. خارج رمضان تتوقف. تبدأ عند فتح التطبيق.
+Widget Ramadan : jour, suhur, iftar et compte à rebours de la prochaine prière, sur l’écran d’accueil et l’écran verrouillé.	Ramadan widget: day, suhur, iftar and the next-prayer countdown, on the Home Screen and the Lock Screen.	ودجة رمضان: اليوم والسحور والإفطار والعدّ التنازلي للصلاة التالية، على الشاشة الرئيسية وشاشة القفل.
 Pendant ramadan, affiche la fin du suhur (Fajr) et l’iftar (Maghrib) selon vos horaires calculés, sans marge ajoutée.	During Ramadan, shows the end of suhur (Fajr) and iftar (Maghrib) from your calculated times, with no added margin.	في رمضان، يعرض نهاية السحور (الفجر) والإفطار (المغرب) حسب مواقيتك المحسوبة، دون إضافة أي هامش.
 # Wirds tijani et thèmes verre
 à vérifier	To be checked	للمراجعة
