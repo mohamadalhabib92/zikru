@@ -11,7 +11,10 @@ import { usePremium } from '@/lib/premium';
 import { useZikrs } from '@/lib/zikrs';
 import { Ionicons, type IconName } from '@/ui/kit';
 import { LMuted } from '@/ui/light';
-import { brand as b, onColor } from '@/ui/theme';
+import { useVisualEffects } from '@/ui/effects';
+import { raisedShadow } from '@/ui/glass';
+import { VerrePanel } from '@/ui/verre';
+import { brand as b, glassHairline, glassSolidColor, isGlass, onColor } from '@/ui/theme';
 import { uiLang, L } from '@/lib/l10n';
 import { formatCount } from '@/lib/locale-format';
 
@@ -28,6 +31,8 @@ export const fmt = (n: number) => formatCount(n, uiLang());
 /** Bouton clair (thème crème). */
 export function LBtn({ icon, label, onPress, active, color = b.green, solid, disabled }: { icon?: IconName; label: string; onPress: () => void; active?: boolean; color?: string; solid?: boolean; disabled?: boolean }) {
   const fg = solid ? onColor(color) : active ? color : b.ink; // passe 6 : encre choisie pour ≥ 4,5:1 (blanc sur vert sombre = 3,3)
+  const glass = isGlass() && !solid;
+  const fx = useVisualEffects();
   return (
     <Pressable
       accessibilityRole="button"
@@ -44,9 +49,10 @@ export function LBtn({ icon, label, onPress, active, color = b.green, solid, dis
         paddingHorizontal: 12,
         borderRadius: 19,
         borderWidth: 1,
-        borderColor: solid ? color : active ? color : b.line,
-        backgroundColor: solid ? color : active ? color + '18' : b.paper,
+        borderColor: solid ? color : active ? color : glass ? glassHairline() : b.line,
+        backgroundColor: solid ? color : active ? color + '18' : glass ? glassSolidColor() : b.paper,
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+        ...(glass && !fx.tv ? raisedShadow(!!pressed, fx.motion) : null),
       })}
     >
       {icon ? <Ionicons name={icon} size={16} color={solid ? '#fff' : active ? color : b.inkMuted} /> : null}
@@ -186,12 +192,12 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
             width: '100%',
             maxWidth: 560,
             maxHeight: '80%',
-            backgroundColor: b.cream,
             borderTopLeftRadius: 22,
             borderTopRightRadius: 22,
-            padding: 18,
+            overflow: 'hidden',
           }}
         >
+          <VerrePanel radius={22} padding={18} style={{ maxHeight: '100%' }}>
           <Text style={{ color: b.ink, fontWeight: '800', fontSize: 18 }}>Ajouter à un zikr</Text>
           <LMuted style={{ marginTop: 2 }}>{`${L(item.label)} — × ${item.reps}`}</LMuted>
           {doneId ? (
@@ -292,6 +298,7 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
               </View>
             </ScrollView>
           )}
+          </VerrePanel>
         </Pressable>
       </Pressable>
     </Modal>

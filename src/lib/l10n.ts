@@ -14,6 +14,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { repeatUiText } from './hifz-repeat-ui';
 import type { Lang } from './i18n';
+import { seasonalUi } from './theme-finish';
 import { UI_STRINGS } from './ui-strings';
 
 type CatLang = 'en' | 'ar' | 'de';
@@ -102,7 +103,7 @@ export function lookup(fr: string, lang: Lang = cur): string | null {
       const it = IT_EXTRA[fr] ?? IT_EXTRA[norm(fr)];
       if (it) return it;
     }
-    return repeatUiText(fr, lang) ?? repeatUiText(norm(fr), lang);
+    return seasonalUi(fr, lang) ?? seasonalUi(norm(fr), lang) ?? repeatUiText(fr, lang) ?? repeatUiText(norm(fr), lang);
   }
   const m = CATS[c];
   let r = m?.[fr] ?? m?.[norm(fr)] ?? null;
@@ -111,6 +112,7 @@ export function lookup(fr: string, lang: Lang = cur): string | null {
     r = e ? (c === 'en' ? e[0] : c === 'ar' ? e[1] : e[2] || null) : null;
   }
   if (r == null) r = fromUiStrings(fr, c);
+  if (r == null) r = seasonalUi(fr, lang) ?? seasonalUi(norm(fr), lang);
   if (r == null) r = repeatUiText(fr, lang) ?? repeatUiText(norm(fr), lang);
   // Suisse alémanique : pas de « ß » (orthographe suisse).
   return r != null && lang === 'de-CH' ? r.replace(/ß/g, 'ss') : r;

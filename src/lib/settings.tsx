@@ -8,6 +8,7 @@ import { DEFAULT_ADHAN_VOICE_ID } from './adhan-voices';
 import { DEFAULT_NOTIF, DEFAULT_QUIET, type NotifPrefs } from './notify-plan';
 import { clampHijriOffset, setHijriCalendar, type HijriCalendar } from './hijri';
 import { sanitizeLandscape, type LandscapeChoice } from './landscapes';
+import type { ThemeFinish } from './theme-finish';
 
 export type Settings = {
   lang: Lang;
@@ -31,9 +32,10 @@ export type Settings = {
    * Habillage. `classic` = le thème déjà livré (clair/sombre).
    * `verre` et `verre-or` sont les thèmes translucides (Premium) : le choix est
    * conservé même si le droit n’est pas là, et l’affichage retombe alors sur `classic`.
-   * Absent d’un ancien réglage : classique.
+   * `nuits` (Nuits de Ramadan) est un thème saisonnier, choisissable à tout moment,
+   * sans abonnement. Absent d’un ancien réglage : classique. Rien n’écrit `nuits` tout seul.
    */
-  themeFinish?: 'classic' | 'verre' | 'verre-or';
+  themeFinish?: ThemeFinish;
   /** Rappels de prière (notifications web / préférence). */
   reminders: boolean;
   /** Détail des rappels (prières, avant l’adhan, vendredi, adhkar, wird). */

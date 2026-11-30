@@ -1,6 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,7 +37,8 @@ import { dailyQueue, queueSize } from '@/lib/srs';
 import { Container, FadeIn, Grid, IconBadge, ProgressRing, SectionHeader, Skeleton, tapHaptic, useLayout } from '@/ui/ds';
 import { Ionicons, type IconName } from '@/ui/kit';
 import { Arabic, LCard, LMuted } from '@/ui/light';
-import { alpha, brand as b } from '@/ui/theme';
+import { VerrePanel } from '@/ui/verre';
+import { alpha, brand as b, glassHairline, glassSolidColor, isGlass } from '@/ui/theme';
 import { isRTL, UI_LOCALE } from '@/lib/i18n';
 import { L, useUiLang } from '@/lib/l10n';
 import { duaView, quranDuaView } from '@/lib/i18n-content';
@@ -257,12 +258,14 @@ export default function Home() {
       <SectionHeader title={tr.today_practice} action={tr.see_all} onAction={go('/tijani')} />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {practice.map(({ p, done, total }) => (
-          <Pressable
+          <VerrePanel
             key={p.id}
-            accessibilityRole="button"
             accessibilityLabel={`${p.name} : ${done} / ${total}`}
             onPress={go(`/tijani?tab=${p.id}`)}
-            style={({ pressed }) => ({ flex: 1, backgroundColor: b.paper, borderRadius: 18, borderWidth: 1, borderColor: b.line, padding: 12, alignItems: 'center', gap: 6, opacity: pressed ? 0.9 : 1 })}
+            radius={18}
+            padding={12}
+            containerStyle={{ flex: 1 }}
+            style={{ alignItems: 'center', gap: 6 }}
           >
             <ProgressRing size={58} progress={total ? done / total : 0} color={p.id === 'wazifa' ? b.wazifa : p.id === 'hailala' ? b.hailala : b.green}>
               <Text style={{ color: b.ink, fontWeight: '800', fontSize: 14 }}>
@@ -272,13 +275,13 @@ export default function Home() {
             <Text style={{ color: b.ink, fontWeight: '700', fontSize: 14 }} numberOfLines={2} maxFontSizeMultiplier={1.4}>
               {p.name}
             </Text>
-          </Pressable>
+          </VerrePanel>
         ))}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${tr.streak} : ${st} ${tr.days}. ${L('{n} dhikr', { n: dhikrToday })}`}
           onPress={go('/journey')}
-          style={({ pressed }) => ({ flex: 1, backgroundColor: b.goldSoft, borderRadius: 18, padding: 12, alignItems: 'center', justifyContent: 'center', gap: 2, opacity: pressed ? 0.9 : 1 })}
+          style={({ pressed }) => ({ flex: 1, backgroundColor: b.goldSoft, borderRadius: 18, padding: 12, alignItems: 'center', justifyContent: 'center', gap: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: isGlass() ? glassHairline() : 'transparent', opacity: pressed ? 0.9 : 1 })}
         >
           <Ionicons name="flame" size={24} color={b.goldDeep} />
           <Text style={{ color: b.ink, fontWeight: '800', fontSize: 22 }}>{st}</Text>
@@ -332,11 +335,13 @@ export default function Home() {
             </View>
           ) : null}
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
+        <VerrePanel
           accessibilityLabel={tracked ? L('Révision du jour : {n} versets', { n: hqN }) : L('Commencer la mémorisation')}
           onPress={go(tracked && hqN ? { pathname: '/quran/hifz-session', params: { mode: 'review' } } : '/quran/hifz')}
-          style={({ pressed }) => ({ flex: 1, minWidth: 150, backgroundColor: b.paper, borderWidth: 1, borderColor: b.line, borderRadius: 18, padding: 14, gap: 6, opacity: pressed ? 0.92 : 1 })}
+          radius={18}
+          padding={14}
+          containerStyle={{ flex: 1, minWidth: 150 }}
+          style={{ gap: 6 }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Ionicons name="school" size={18} color={b.green} />
@@ -350,7 +355,7 @@ export default function Home() {
           <Text style={{ color: b.inkMuted, fontSize: 12 }} numberOfLines={2} maxFontSizeMultiplier={1.4}>
             {tracked ? L('Sabaq {a} · Sabqi {b} · Manzil {c}', { a: hq.sabaq.length, b: hq.sabqi.length, c: hq.manzil.length }) : L('Répétition, masquage, révision espacée')}
           </Text>
-        </Pressable>
+        </VerrePanel>
       </View>
     </FadeIn>
   );
@@ -388,12 +393,14 @@ export default function Home() {
       {myZikrs.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 4 }}>
           {myZikrs.map((z) => (
-            <Pressable
+            <VerrePanel
               key={z.id}
-              accessibilityRole="button"
               accessibilityLabel={L('{name}, {n} formules', { name: z.name, n: z.items.length })}
               onPress={go(z.items.length ? { pathname: '/zikrs/practice', params: { id: z.id } } : { pathname: '/zikrs/edit', params: { id: z.id } })}
-              style={({ pressed }) => ({ width: 168, backgroundColor: b.paper, borderRadius: 18, borderWidth: 1, borderColor: b.line, padding: 14, gap: 8, opacity: pressed ? 0.9 : 1 })}
+              radius={18}
+              padding={14}
+              containerStyle={{ width: 168 }}
+              style={{ gap: 8 }}
             >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <IconBadge icon="albums" color={b.violet} size={34} />
@@ -405,7 +412,7 @@ export default function Home() {
               <LMuted>
                 {L(z.items.length > 1 ? '{n} formules · {r} rép.' : '{n} formule · {r} rép.', { n: z.items.length, r: totalReps(z.items) })}
               </LMuted>
-            </Pressable>
+            </VerrePanel>
           ))}
           <Pressable
             accessibilityRole="button"
@@ -632,7 +639,7 @@ function RoundBtn({ icon, label, onPress }: { icon: IconName; label: string; onP
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: b.paper, borderWidth: 1, borderColor: b.line, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: isGlass() ? glassSolidColor() : b.paper, borderWidth: StyleSheet.hairlineWidth, borderColor: isGlass() ? glassHairline() : b.line, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
     >
       <Ionicons name={icon} size={20} color={b.ink} />
     </Pressable>

@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { ABSheet } from '@/components/quran/ABSheet';
@@ -22,7 +22,9 @@ import { useShared } from '@/lib/shared-state';
 import { SURAHS } from '@/lib/surahs';
 import { useGlobalRecitation } from '@/lib/recitation-context';
 import { Ionicons } from '@/ui/kit';
-import { alpha, fonts } from '@/ui/theme';
+import { GlassFill } from '@/ui/glass';
+import { useReaderGlass } from '@/ui/verre';
+import { alpha, fonts, glassHairline } from '@/ui/theme';
 import { fontsAreReady, subscribeFonts } from '@/ui/fonts-ready';
 import { editionFetchAllowed } from '@/lib/release-content';
 import { L } from '@/lib/l10n';
@@ -151,6 +153,7 @@ export default function SurahReader() {
   const trId = useTranslationId();
   const ar = useSurahUthmani(n);
   const pal = useMemo(() => readerPalette(p.theme), [p.theme]);
+  const glassChrome = useReaderGlass(pal.ink, pal.muted);
   const quranFont = useSyncExternalStore(subscribeFonts, fontsAreReady, () => false) ? fonts.quran : undefined;
   const tr = useEdition(n, trId.id, p.showTr);
   const tlOn = p.showTl && editionFetchAllowed('en.transliteration');
@@ -337,7 +340,8 @@ export default function SurahReader() {
       <Stack.Screen
         options={{
           title: `${n}. ${meta[2]}`,
-          headerStyle: { backgroundColor: pal.bg },
+          headerStyle: { backgroundColor: glassChrome ? 'transparent' : pal.bg },
+          headerBackground: glassChrome ? () => <GlassFill /> : undefined,
           headerTintColor: pal.ink,
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -351,7 +355,7 @@ export default function SurahReader() {
           ),
         }}
       />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: pal.line }} accessibilityRole="summary">
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: glassChrome ? glassHairline() : pal.line }} accessibilityRole="summary">
         <Text style={{ color: pal.muted, fontSize: 12, fontWeight: '700' }}>{L('Juz’ {n}', { n: juzOfIndex(gi0) })}</Text>
         <Text style={{ color: pal.muted, fontSize: 12, fontWeight: '700' }}>{L('Hizb {n}', { n: hizbOfIndex(gi0) })}</Text>
         <Text style={{ color: pal.muted, fontSize: 12, fontWeight: '700' }}>{L('Page {n}', { n: pageOfIndex(gi0) })}</Text>

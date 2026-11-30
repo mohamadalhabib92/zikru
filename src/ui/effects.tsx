@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
+import { resolveVisualTier } from '../lib/theme-finish';
 
 export type VisualTier = 'full' | 'lite' | 'solid';
 
@@ -23,10 +24,7 @@ function deviceKind(): { watch: boolean; tv: boolean } {
 
 /** Règle pure : plein si la transparence est réduite ou si l’écran est une montre ; léger sur tvOS. */
 export function resolveEffects(reduceTransparency: boolean, reduceMotion: boolean): VisualEffects {
-  const { watch, tv } = deviceKind();
-  if (reduceTransparency || watch) return { blur: false, motion: !reduceMotion, tier: 'solid', intensity: 0, tv };
-  if (tv) return { blur: true, motion: !reduceMotion, tier: 'lite', intensity: 18, tv: true };
-  return { blur: true, motion: !reduceMotion, tier: 'full', intensity: 48, tv: false };
+  return resolveVisualTier(reduceTransparency, reduceMotion, deviceKind());
 }
 
 const Ctx = createContext<VisualEffects>(FULL);

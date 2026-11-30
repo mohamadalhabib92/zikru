@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { useRouter, type Href } from 'expo-router';
 import { Text } from '@/ui/Text';
@@ -9,6 +9,7 @@ import { Arabic } from '@/ui/light';
 import { arLang } from '@/ui/ar-lang';
 import { DUAS_LIST } from '@/lib/duas';
 import { duaView } from '@/lib/i18n-content';
+import { VerrePanel } from '@/ui/verre';
 import { alpha, brand as b } from '@/ui/theme';
 import { computeDay } from '@/lib/prayer';
 import { useSettings } from '@/lib/settings';
@@ -53,14 +54,15 @@ export function usePrayerDays(tickMs = 1000) {
 export function NavItem({ icon, title, sub, href, color }: { icon: IconName; title: string; sub: string; href: Href; color: string }) {
   const router = useRouter();
   return (
-    <Pressable
-      accessibilityRole="button"
+    <VerrePanel
+      radius={20}
+      padding={14}
       accessibilityLabel={L(title) + ', ' + L(sub)}
       onPress={() => {
         softHaptic('light');
         router.push(href);
       }}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, padding: 14, borderRadius: 20, backgroundColor: b.paper, borderWidth: 1, borderColor: b.line, opacity: pressed ? 0.85 : 1 })}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64 }}
     >
       <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(color, 0.14) }}>
         <Ionicons name={icon} size={22} color={color} />
@@ -70,7 +72,7 @@ export function NavItem({ icon, title, sub, href, color }: { icon: IconName; tit
         <Text style={{ color: b.inkMuted, fontSize: 13, marginTop: 2 }}>{sub}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={b.inkMuted} />
-    </Pressable>
+    </VerrePanel>
   );
 }
 
@@ -91,7 +93,7 @@ export function DayGrid({ days, render, selected, onSelect, label }: { days: str
               softHaptic('select');
               onSelect(k);
             }}
-            style={{ width: 48, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 2 : 1, borderColor: on ? b.ink : b.line, backgroundColor: r.color ? alpha(r.color, 0.16) : b.paper }}
+            style={{ width: 48, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 2 : StyleSheet.hairlineWidth, borderColor: on ? b.ink : b.line, backgroundColor: r.color ? alpha(r.color, 0.16) : b.paper }}
           >
             <Text maxFontSizeMultiplier={1.2} style={{ color: b.ink, fontWeight: '800', fontSize: 14 }}>
               {String(i + 1)}

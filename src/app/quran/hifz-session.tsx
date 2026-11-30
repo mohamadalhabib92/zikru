@@ -18,6 +18,7 @@ import { useShared } from '@/lib/shared-state';
 import { cardStatus, dailyQueue, type Grade } from '@/lib/srs';
 import { SURAHS } from '@/lib/surahs';
 import { useRecitation } from '@/lib/use-recitation';
+import { ReaderChrome } from '@/ui/verre';
 import { alpha, fonts } from '@/ui/theme';
 import { L } from '@/lib/l10n';
 import { arLang } from '@/ui/ar-lang';
@@ -115,7 +116,8 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
   return (
     <>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 150, gap: 14, maxWidth: 820, width: '100%', alignSelf: 'center' }}>
-        <View style={{ backgroundColor: pal.card, borderRadius: 20, borderWidth: 1, borderColor: pal.line, padding: 16, gap: 12 }}>
+        <ReaderChrome pal={pal} radius={20}>
+        <View style={{ padding: 16, gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: pal.ink, fontWeight: '900', fontSize: 18 }}>{`${meta[2]} · ${from}–${to}`}</Text>
@@ -141,6 +143,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
             {hp.hide !== 'none' ? <QBtn icon={reveal ? 'eye-off-outline' : 'eye-outline'} label={reveal ? 'Masquer' : 'Révéler'} onPress={() => setReveal((v) => !v)} pal={pal} active={reveal} /> : null}
           </View>
         </View>
+        </ReaderChrome>
 
         {!all ? (
           <ActivityIndicator color={pal.accent} style={{ marginTop: 30 }} />
@@ -171,7 +174,8 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
           })
         )}
 
-        <View style={{ backgroundColor: pal.card, borderRadius: 20, borderWidth: 1, borderColor: pal.line, padding: 16, gap: 10 }}>
+        <ReaderChrome pal={pal} radius={20}>
+        <View style={{ padding: 16, gap: 10 }}>
           <Text style={{ color: pal.ink, fontWeight: '900', fontSize: 16 }}>Comment s’est passée la récitation de mémoire ?</Text>
           <Text style={{ color: pal.muted, fontSize: 13 }}>Masquez tout, récitez, puis évaluez-vous honnêtement : la date de révision est calculée pour chaque verset (SM-2).</Text>
           <GradeRow pal={pal} onGrade={gradeAll} />
@@ -186,6 +190,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
             </View>
           ) : null}
         </View>
+        </ReaderChrome>
       </ScrollView>
       <AudioBar rec={rec} pal={pal} extra={info} />
       <Sheet visible={settings} onClose={() => setSettings(false)} title="Répétitions" subtitle="Appliquées à la prochaine lecture" pal={pal}>

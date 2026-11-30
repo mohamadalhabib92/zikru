@@ -1,13 +1,18 @@
 import { Platform, type ViewStyle } from 'react-native';
 import { fontFamilyAllowed } from '../lib/release-content';
+import { NUIT_FINISH, washOf, type ThemeFinish } from '../lib/theme-finish';
+
+export type { ThemeFinish } from '../lib/theme-finish';
+export { NUIT_FINISH, coerceThemeFinish, paintFinish, seasonalHighlight, washOf } from '../lib/theme-finish';
 
 /**
- * Système de design Zikru (1.0.19) — un seul thème premium, clair ou sombre.
+ * Système de design Zikru — clair ou sombre, plus le fini (classique, Verre, Verre or,
+ * Nuits de Ramadan).
  *
  * `theme` (anciens écrans) et `brand` (écrans « cartes claires ») sont deux vues des MÊMES
- * jetons : `applyScheme()` les réécrit en place, puis la racine remonte l'arbre (clé = schéma)
- * pour que tous les écrans se redessinent. Toujours lire les valeurs au rendu, jamais les
- * copier dans une constante de module.
+ * jetons : `applyVisual()` les réécrit en place, puis la racine remonte l'arbre
+ * (clé = schéma + fini) pour que tous les écrans se redessinent. Toujours lire les valeurs
+ * au rendu, jamais les copier dans une constante de module.
  */
 export type Scheme = 'light' | 'dark';
 
@@ -49,6 +54,47 @@ const DARK: typeof LIGHT = {
   warningBg: '#352A12',
   info: '#8DB9E6',
   infoBg: '#142536',
+};
+
+/** Nuits de Ramadan, clair : aube indigo, émeraude profonde, or du croissant lisible en texte. */
+const NUIT_LIGHT: typeof LIGHT = {
+  bg: '#F4F6FB',
+  surface: '#FFFFFF',
+  surfaceAlt: '#E7ECF6',
+  text: '#141A2E',
+  muted: '#3E4C6B',
+  primary: '#0C6A4A',
+  onPrimary: '#FFFFFF',
+  accent: '#7A5410',
+  border: '#D5DCEC',
+  danger: '#B42318',
+  dangerBg: '#FDECEA',
+  success: '#0E6B45',
+  successBg: '#E3F3E9',
+  warning: '#7A5410',
+  warningBg: '#FBF0D5',
+  info: '#1A4F96',
+  infoBg: '#E7EFF9',
+};
+/** Nuits de Ramadan, sombre : ciel indigo de minuit, émeraude, or chaud du croissant. */
+const NUIT_DARK: typeof LIGHT = {
+  bg: '#070B16',
+  surface: '#10182B',
+  surfaceAlt: '#18243C',
+  text: '#F6F1E6',
+  muted: '#C3CEDF',
+  primary: '#5EE0A8',
+  onPrimary: '#04140E',
+  accent: '#F0D48A',
+  border: '#2C3A58',
+  danger: '#FFB4A8',
+  dangerBg: '#3A1C24',
+  success: '#8AE0B4',
+  successBg: '#10281C',
+  warning: '#F0D48A',
+  warningBg: '#2C2412',
+  info: '#C5DCFF',
+  infoBg: '#15243C',
 };
 
 export const theme = {
@@ -125,28 +171,101 @@ const BRAND_DARK: typeof BRAND_LIGHT = {
   heroMuted: '#A9C3B7',
   onGreen: '#03140D',
 };
+const NUIT_BRAND_LIGHT: typeof BRAND_LIGHT = {
+  brown: '#1A2A4A',
+  brownDark: '#10182B',
+  brownSoft: '#3E4C6B',
+  cream: NUIT_LIGHT.bg,
+  paper: NUIT_LIGHT.surface,
+  ink: NUIT_LIGHT.text,
+  inkMuted: NUIT_LIGHT.muted,
+  line: NUIT_LIGHT.border,
+  gold: '#C4A15A',
+  goldDeep: '#7A5410',
+  goldSoft: '#FBF3DC',
+  green: '#0C6A4A',
+  greenDeep: '#083D2C',
+  greenSoft: '#1F7A58',
+  greenTint: '#E5F3EC',
+  purple: '#3C348C',
+  purpleDeep: '#2E2770',
+  indigo: '#2E3A8C',
+  blue: '#1A4F96',
+  blueSoft: '#E7EFF9',
+  teal: '#0E6B5A',
+  violet: '#5C3AA0',
+  rust: '#8C3E14',
+  wazifa: '#8A6A18',
+  hailala: '#4E2E90',
+  wirdGreen: '#1E6840',
+  hero: '#101C38',
+  heroText: '#F6F1E6',
+  heroMuted: '#C5D0E4',
+  onGreen: '#FFFFFF',
+};
+const NUIT_BRAND_DARK: typeof BRAND_LIGHT = {
+  ...NUIT_BRAND_LIGHT,
+  brown: '#C5D4EE',
+  brownDark: '#0C1428',
+  brownSoft: '#B7C6E0',
+  cream: NUIT_DARK.bg,
+  paper: NUIT_DARK.surface,
+  ink: NUIT_DARK.text,
+  inkMuted: NUIT_DARK.muted,
+  line: NUIT_DARK.border,
+  gold: '#F0D48A',
+  goldDeep: '#F0D48A',
+  goldSoft: '#2A2414',
+  green: '#5EE0A8',
+  greenDeep: '#0C2820',
+  greenSoft: '#3EBE8C',
+  greenTint: '#12261E',
+  purple: '#C4B8FF',
+  indigo: '#B7C0FF',
+  blue: '#9EC4F5',
+  blueSoft: '#15243C',
+  teal: '#7DDECC',
+  violet: '#D0B8FF',
+  rust: '#F0B48A',
+  wirdGreen: '#7DDBA0',
+  hero: '#121C38',
+  heroText: '#F6F1E6',
+  heroMuted: '#C5D0E4',
+  onGreen: '#04140E',
+};
 export const brand = { ...BRAND_LIGHT };
 
 let current: Scheme = 'light';
-export type ThemeFinish = 'classic' | 'verre' | 'verre-or';
 let finish: ThemeFinish = 'classic';
+let paletteKey = 'light:base';
 export const currentScheme = () => current;
 export const currentFinish = () => finish;
 export const isDark = () => current === 'dark';
-/** Thème translucide demandé. Le rendu peut retomber sur du plein (réduire la transparence, montre). */
+/** Thème translucide demandé (Verre, Verre or, Nuits de Ramadan). Le rendu peut retomber sur du plein. */
 export const isGlass = () => finish !== 'classic';
-/** Réécrit les jetons en place (idempotent). */
-export function applyScheme(s: Scheme) {
-  if (s === current) return;
+
+function assignPalettes(s: Scheme, next: ThemeFinish) {
+  const key = `${s}:${next === NUIT_FINISH ? 'nuits' : 'base'}`;
+  finish = next;
+  if (key === paletteKey) {
+    current = s;
+    return;
+  }
+  paletteKey = key;
   current = s;
-  Object.assign(theme, s === 'dark' ? DARK : LIGHT);
-  Object.assign(brand, s === 'dark' ? BRAND_DARK : BRAND_LIGHT);
+  const nuit = next === NUIT_FINISH;
+  Object.assign(theme, s === 'dark' ? (nuit ? NUIT_DARK : DARK) : nuit ? NUIT_LIGHT : LIGHT);
+  Object.assign(brand, s === 'dark' ? (nuit ? NUIT_BRAND_DARK : BRAND_DARK) : nuit ? NUIT_BRAND_LIGHT : BRAND_LIGHT);
 }
 
-/** Clair/sombre inchangé. Le fini (classique ou verre) est lu par les cartes et les boutons. */
+/** Réécrit les jetons du schéma en conservant le fini déjà choisi. */
+export function applyScheme(s: Scheme) {
+  assignPalettes(s, finish);
+}
+
+/** Schéma clair/sombre et fini (classique, verre, ou Nuits de Ramadan). */
 export function applyVisual(s: Scheme, next: ThemeFinish = 'classic') {
-  applyScheme(s);
-  finish = next;
+  assignPalettes(s, next);
 }
 
 /** Espacements (grille de 4). */
@@ -179,11 +298,24 @@ export const GLASS_SOLID = {
   lightGold: '#FBF6E8',
   dark: '#121D19',
   darkGold: '#1A1710',
+  /** Repli plein de Nuits de Ramadan (Réduire la transparence, montre, tvOS sans flou). */
+  nuitLight: '#F4F6FB',
+  nuitDark: '#10182B',
 } as const;
 export function glassSolidColor(): string {
+  if (finish === NUIT_FINISH) return current === 'dark' ? GLASS_SOLID.nuitDark : GLASS_SOLID.nuitLight;
   const gold = finish === 'verre-or';
   if (current === 'dark') return gold ? GLASS_SOLID.darkGold : GLASS_SOLID.dark;
   return gold ? GLASS_SOLID.lightGold : GLASS_SOLID.light;
+}
+/** Voile ≥ 0,88 posé sur le flou. Le texte se mesure sur `glassSolidColor()`, pas sur le flou. */
+export function glassWash(): string {
+  return washOf(finish, current);
+}
+/** Liseré fin : or du croissant pour Verre or et Nuits de Ramadan. */
+export function glassHairline(): string {
+  if (finish === 'verre-or' || finish === NUIT_FINISH) return current === 'dark' ? 'rgba(240,212,138,0.72)' : 'rgba(122,84,16,0.45)';
+  return current === 'dark' ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.85)';
 }
 /** Ombres douces (aucune en mode sombre : on s'appuie sur les surfaces). */
 export function elevation(level: 0 | 1 | 2 | 3 = 1): ViewStyle {
@@ -197,7 +329,7 @@ export const alpha = (hex: string, a: number) => hex + Math.round(Math.max(0, Ma
 /** Identité Zikru (référence) : splash, primaire clair, primaire sombre, or. */
 export const identity = { splash: '#0F3D30', primaryLight: '#0E6B4F', primaryDark: '#3DBE8B', gold: '#D9B65C' } as const;
 /** Palettes brutes, exposées pour les tests de contraste (scripts/test-contrast.mjs). */
-export const palettes = { LIGHT, DARK, BRAND_LIGHT, BRAND_DARK };
+export const palettes = { LIGHT, DARK, BRAND_LIGHT, BRAND_DARK, NUIT_LIGHT, NUIT_DARK, NUIT_BRAND_LIGHT, NUIT_BRAND_DARK };
 const lum = (hex: string) => {
   const h = hex.replace('#', '');
   const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));

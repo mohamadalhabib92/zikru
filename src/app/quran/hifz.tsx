@@ -16,6 +16,7 @@ import { dailyQueue, MATURE, queueSize, rangeStatus, type Status } from '@/lib/s
 import { SURAHS } from '@/lib/surahs';
 import { Container, FadeIn, HeroHeader, SectionHeader, useLayout } from '@/ui/ds';
 import { Button, Ionicons, Segmented } from '@/ui/kit';
+import { VerrePanel } from '@/ui/verre';
 import { alpha, brand as b, fonts } from '@/ui/theme';
 import { L } from '@/lib/l10n';
 import { nktubAvailable } from '@/lib/mac';
@@ -137,12 +138,11 @@ export default function HifzHub() {
         </FadeIn>
 
         <FadeIn delay={60}>
-          <Pressable
-            accessibilityRole="button"
+          <VerrePanel
             accessibilityLabel={L('Révision du jour : {n} versets', { n: due })}
             disabled={!due}
+            borderColor={due ? b.gold : undefined}
             onPress={() => router.push({ pathname: '/quran/hifz-session', params: { mode: 'review' } })}
-            style={({ pressed }) => ({ backgroundColor: b.paper, borderRadius: 20, borderWidth: 1, borderColor: due ? b.gold : b.line, padding: 16, gap: 10, opacity: pressed ? 0.92 : 1 })}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Ionicons name={due ? 'refresh-circle' : 'checkmark-circle'} size={26} color={due ? b.goldDeep : b.green} />
@@ -161,12 +161,12 @@ export default function HifzHub() {
                 </View>
               ))}
             </View>
-          </Pressable>
+          </VerrePanel>
         </FadeIn>
 
         <FadeIn delay={80}>
           <SectionHeader title={L('Rappel actif')} />
-          <View style={{ backgroundColor: b.paper, borderRadius: 20, borderWidth: 1, borderColor: b.line, padding: 16, gap: 10 }}>
+          <VerrePanel>
             <Text style={{ color: b.ink, fontWeight: '800' }}>{L('Rappel actif')}</Text>
             <Text style={{ color: b.inkMuted, fontSize: 13 }}>{days > 0 ? L('{n} jours, sans compte public.', { n: days }) : L('Une pratique aujourd’hui ouvre la série. Un jour manqué ne la casse pas.')}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -176,12 +176,12 @@ export default function HifzHub() {
               <NktubButton onPress={() => router.push({ pathname: '/quran/hifz-nktub', params: { s: String(s), from: String(from), to: String(to) } })} />
             </View>
             <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('à vérifier')}</Text>
-          </View>
+          </VerrePanel>
         </FadeIn>
 
         <View>
           <SectionHeader title={L('Plan local')} />
-          <View style={{ backgroundColor: b.paper, borderRadius: 20, borderWidth: 1, borderColor: b.line, padding: 16, gap: 10 }}>
+          <VerrePanel>
             <Text style={{ color: b.inkMuted, fontSize: 13 }}>{L('Le plan ne retire aucune carte.')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Pressable accessibilityRole="button" onPress={() => setPlan({ scope: { kind: 'surah', surah: s }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
@@ -216,12 +216,12 @@ export default function HifzHub() {
               onChange={(v) => setPrefs({ notif: { ...prefs.notif, quran: v } })}
             />
             <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('Rappel après le Fajr ou le ‘Isha, coupé par défaut. Le même créneau que la lecture du Coran.')}</Text>
-          </View>
+          </VerrePanel>
         </View>
 
         <View>
           <SectionHeader title={L('Cette plage')} />
-          <View style={{ backgroundColor: b.paper, borderRadius: 20, borderWidth: 1, borderColor: b.line, padding: 16, gap: 10 }}>
+          <VerrePanel>
             {ask ? <Text style={{ color: b.ink }}>{ask === 'forget' ? L('Retirer ces versets du suivi ? Les autres cartes restent.') : L('Marquer cette plage comme déjà mémorisée ? Seuls ces versets passent à 21 jours. Aucun historique inventé.')}</Text> : null}
             {ask ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -234,12 +234,12 @@ export default function HifzHub() {
                 <Button title={L('Marquer comme déjà mémorisé')} variant="secondary" onPress={() => setAsk('known')} />
               </View>
             )}
-          </View>
+          </VerrePanel>
         </View>
 
         <View>
           <SectionHeader title="Nouvelle leçon" />
-          <View style={{ backgroundColor: b.paper, borderRadius: 20, borderWidth: 1, borderColor: b.line, padding: 16, gap: 14 }}>
+          <VerrePanel style={{ gap: 14 }}>
             <Pressable accessibilityRole="button" accessibilityLabel={L('Sourate : {s}. Changer', { s: meta[2] })} onPress={() => setPick(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: b.cream, borderRadius: 14, padding: 12 }}>
               <Text style={{ color: b.green, fontWeight: '900', width: 30, textAlign: 'center' }}>{s}</Text>
               <View style={{ flex: 1 }}>
@@ -275,7 +275,7 @@ export default function HifzHub() {
             </View>
             {nktubAvailable() ? <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('Écrire les versets de mémoire, au crayon ou au doigt.')}</Text> : null}
             <Text style={{ color: b.inkMuted, fontSize: 12 }}>Conseil : 3 à 5 versets par jour, récitateur « Al-Husary (Mu‘allim) », puis masquez progressivement le texte.</Text>
-          </View>
+          </VerrePanel>
         </View>
 
         <View>

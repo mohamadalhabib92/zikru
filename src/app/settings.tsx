@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { umalquraAvailable } from '@/lib/hijri';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { backendConfigured } from '@/lib/backend';
 import { examplePlaceMark, storeRelease } from '@/lib/release-content';
@@ -34,6 +34,10 @@ import { isPremiumActive } from '@/lib/premium-logic';
 import { readerPrefs } from '@/lib/quran-store';
 import { RECITERS, applyReciterChoice } from '@/lib/recitation';
 import { useShared } from '@/lib/shared-state';
+import { hijriCalendar } from '@/lib/hijri';
+import { ramadanStatus } from '@/lib/ramadan';
+import { ramadanStore } from '@/lib/ramadan-store';
+import { coerceThemeFinish, seasonalHighlight, type ThemeFinish } from '@/lib/theme-finish';
 
 export default function SettingsScreen() {
   const { s, set, t: tr } = useSettings();
@@ -110,6 +114,7 @@ export default function SettingsScreen() {
       <Muted>Images créées pour Zikru, libres d’usage dans l’application. Pas de photo tierce.</Muted>
       <H2>{L('Thème')}</H2>
       <Muted>{L('Le thème classique reste celui qui est déjà le vôtre. Verre et Verre or sont translucides.')}</Muted>
+      <Muted>{L('Nuits de Ramadan : indigo de minuit, émeraude et or du croissant. Le verre devient un fond plein si vous réduisez la transparence.')}</Muted>
       <ThemeFinishPicker />
       <Spacer h={8} />
       <H2>{tr.language}</H2>
@@ -320,25 +325,30 @@ function ThemeFinishPicker() {
   const premium = usePremium();
   const themesOn = flags.themes || isPremiumActive(premium.record);
   const [locked, setLocked] = useState(false);
-  const current = s.themeFinish === 'verre' || s.themeFinish === 'verre-or' ? s.themeFinish : 'classic';
-  const options: { id: 'classic' | 'verre' | 'verre-or'; label: string; swatch: string }[] = [
-    { id: 'classic', label: L('Classique'), swatch: '#0E6B4F' },
-    { id: 'verre', label: L('Verre'), swatch: 'rgba(14,107,79,0.45)' },
-    { id: 'verre-or', label: L('Verre or'), swatch: 'rgba(217,182,92,0.7)' },
+  const [ramPrefs] = useShared(ramadanStore);
+  const during = useMemo(() => ramadanStatus(new Date(), s.hijriOffset, ramPrefs, hijriCalendar()).active, [s.hijriOffset, s.hijriCalendar, ramPrefs]);
+  // Suggestion visuelle seulement : on n’écrit jamais themeFinish ici.
+  const suggested = seasonalHighlight(during, s.themeFinish);
+  const current = coerceThemeFinish(s.themeFinish);
+  const options: { id: ThemeFinish; label: string; swatch: string; premiumOnly: boolean }[] = [
+    { id: 'classic', label: L('Classique'), swatch: '#0E6B4F', premiumOnly: false },
+    { id: 'verre', label: L('Verre'), swatch: 'rgba(14,107,79,0.45)', premiumOnly: true },
+    { id: 'verre-or', label: L('Verre or'), swatch: 'rgba(217,182,92,0.7)', premiumOnly: true },
+    { id: 'nuits', label: suggested && current !== 'nuits' ? L('Nuits de Ramadan · Suggéré') : L('Nuits de Ramadan'), swatch: '#10182B', premiumOnly: false },
   ];
   return (
     <>
       <Row wrap>
         {options.map((o) => {
-          const premiumOnly = o.id !== 'classic';
           const on = current === o.id;
           return (
             <Chip
               key={o.id}
-              label={premiumOnly && !themesOn ? `${o.label} · ${L('Premium')}` : o.label}
+              label={o.premiumOnly && !themesOn ? `${o.label} · ${L('Premium')}` : o.label}
               active={on}
+              suggested={o.id === 'nuits' && suggested && !on}
               onPress={() => {
-                if (premiumOnly && !themesOn) {
+                if (o.premiumOnly && !themesOn) {
                   setLocked(true);
                   return;
                 }
@@ -358,7 +368,8 @@ function ThemeFinishPicker() {
         ))}
       </Row>
       {locked ? <Muted>{L('Thème Premium. Votre thème actuel est conservé.')}</Muted> : null}
-      {current !== 'classic' && themesOn ? <Muted>{L('Fond dépoli et boutons en relief. Réduire la transparence du système revient à un fond plein.')}</Muted> : null}
+      {suggested && current !== 'nuits' ? <Muted>{L('Proposé pendant le Ramadan. Votre choix de thème n’est pas modifié.')}</Muted> : null}
+      {current !== 'classic' && (current === 'nuits' || themesOn) ? <Muted>{L('Fond dépoli et boutons en relief. Réduire la transparence du système revient à un fond plein.')}</Muted> : null}
     </>
   );
 }

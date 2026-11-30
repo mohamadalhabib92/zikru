@@ -10,7 +10,7 @@ import { useShared } from '@/lib/shared-state';
 import { SURAHS } from '@/lib/surahs';
 import { hasSidebar, SIDEBAR_WIDTH } from '@/ui/ds';
 import { Ionicons } from '@/ui/kit';
-import { elevation } from '@/ui/theme';
+import { ReaderChrome } from '@/ui/verre';
 import { readerPalette } from './palette';
 import { useSleepLabel } from './AudioBar';
 import { L } from '@/lib/l10n';
@@ -35,7 +35,8 @@ export function MiniPlayer({ path }: { path: string }) {
   const fg = pal.dark ? '#06120D' : '#fff';
   return (
     <View style={{ position: 'absolute', left: (side ? SIDEBAR_WIDTH : 0) + 12, right: 12, bottom, alignItems: 'center' }} pointerEvents="box-none">
-      <View style={[{ width: '100%', maxWidth: 560, backgroundColor: pal.card, borderRadius: 18, borderWidth: 1, borderColor: pal.line, paddingVertical: 4, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }, elevation(3)]}>
+      <ReaderChrome pal={pal} radius={18} float style={{ width: '100%', maxWidth: 560 }}>
+      <View style={{ paddingVertical: 4, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={st ? L('Ouvrir la sourate {n}', { n: SURAHS[st.s - 1][2] }) : L('Récitation')}
@@ -61,6 +62,7 @@ export function MiniPlayer({ path }: { path: string }) {
           <Ionicons name="close" size={20} color={pal.muted} />
         </Pressable>
       </View>
+      </ReaderChrome>
     </View>
   );
 }
