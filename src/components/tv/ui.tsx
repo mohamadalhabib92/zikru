@@ -246,7 +246,7 @@ function chrome(minHeight: number, block?: boolean): React.ComponentProps<typeof
 
 /** Liseré du thème verre, dessiné dans la carte : le parent ne coupe pas l’échelle de focus. */
 function TvSheen() {
-  const gold = currentFinish() === 'verre-or';
+  const gold = currentFinish() === 'verre-or' || currentFinish() === 'nuits';
   return <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 18, right: 18, height: 6, borderRadius: 3, backgroundColor: gold ? 'rgba(227,190,90,0.7)' : 'rgba(255,255,255,0.45)' }} />;
 }
 

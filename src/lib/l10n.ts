@@ -13,6 +13,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { repeatUiText } from './hifz-repeat-ui';
 import type { Lang } from './i18n';
+import { seasonalUi } from './theme-finish';
 import { UI_STRINGS } from './ui-strings';
 
 type CatLang = 'en' | 'ar' | 'de';
@@ -91,7 +92,7 @@ function fromUiStrings(fr: string, c: CatLang): string | null {
 /** Cherche la traduction d'une chaîne française (null si absente du catalogue ou langue sans catalogue). */
 export function lookup(fr: string, lang: Lang = cur): string | null {
   const c = catLang(lang);
-  if (!c) return repeatUiText(fr, lang) ?? repeatUiText(norm(fr), lang);
+  if (!c) return seasonalUi(fr, lang) ?? seasonalUi(norm(fr), lang) ?? repeatUiText(fr, lang) ?? repeatUiText(norm(fr), lang);
   const m = CATS[c];
   let r = m?.[fr] ?? m?.[norm(fr)] ?? null;
   if (r == null) {
@@ -99,6 +100,7 @@ export function lookup(fr: string, lang: Lang = cur): string | null {
     r = e ? (c === 'en' ? e[0] : c === 'ar' ? e[1] : e[2] || null) : null;
   }
   if (r == null) r = fromUiStrings(fr, c);
+  if (r == null) r = seasonalUi(fr, lang) ?? seasonalUi(norm(fr), lang);
   if (r == null) r = repeatUiText(fr, lang) ?? repeatUiText(norm(fr), lang);
   // Suisse alémanique : pas de « ß » (orthographe suisse).
   return r != null && lang === 'de-CH' ? r.replace(/ß/g, 'ss') : r;

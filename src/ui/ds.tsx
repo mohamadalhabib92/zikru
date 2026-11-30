@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import Svg, { Circle } from 'react-native-svg';
 import { useVisualEffects } from './effects';
 import { raisedShadow, useGlassLook, GlassLayers } from './glass';
 import { Ionicons, type IconName } from './kit';
-import { alpha, brand as b, elevation, type as typo } from './theme';
+import { alpha, brand as b, elevation, glassHairline, type as typo } from './theme';
 import { L } from '@/lib/l10n';
 import { isIosAppOnMac } from '@/lib/mac';
 
@@ -205,5 +205,6 @@ export function FadeIn({ children, delay = 0, style }: { children: ReactNode; de
 
 /** En-tête « héros » émeraude avec motif discret. */
 export function HeroHeader({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ backgroundColor: b.hero, borderRadius: 24, padding: 20, overflow: 'hidden' }, style]}>{children}</View>;
+  const glass = useGlassLook();
+  return <View style={[{ backgroundColor: b.hero, borderRadius: 24, padding: 20, overflow: 'hidden', borderWidth: glass ? StyleSheet.hairlineWidth : 0, borderColor: glass ? glassHairline() : 'transparent' }, style]}>{children}</View>;
 }

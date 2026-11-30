@@ -15,7 +15,9 @@ import { isRTL } from '@/lib/i18n';
 import { SettingsProvider, useSettings } from '@/lib/settings';
 import { Text } from '@/ui/Text';
 import { TVPressable } from '@/ui/tv-pressable';
-import { applyVisual, brand, glassSolidColor, isGlass, theme as t, type Scheme, type ThemeFinish } from '@/ui/theme';
+import { GlassFill } from '@/ui/glass';
+import { coerceThemeFinish, paintFinish } from '@/lib/theme-finish';
+import { applyVisual, brand, isGlass, theme as t, type Scheme, type ThemeFinish } from '@/ui/theme';
 import { VisualEffectsProvider } from '@/ui/effects';
 import { takePendingRoute } from '@/ui/appearance';
 import { useFeatureFlags } from '@/lib/use-premium';
@@ -80,9 +82,9 @@ function Root() {
   const storePremium = usePremium();
   const sys = useColorScheme();
   const scheme: Scheme = s.appearance === 'light' || s.appearance === 'dark' ? s.appearance : sys === 'dark' ? 'dark' : 'light';
-  const requested: ThemeFinish = s.themeFinish === 'verre' || s.themeFinish === 'verre-or' ? s.themeFinish : 'classic';
+  const requested: ThemeFinish = coerceThemeFinish(s.themeFinish);
   const themesOn = flags.themes || isPremiumActive(storePremium.record);
-  const finish: ThemeFinish = requested !== 'classic' && !themesOn ? 'classic' : requested;
+  const finish: ThemeFinish = paintFinish(requested, themesOn);
   // Les jetons sont réécrits AVANT le rendu des enfants ; la clé force un redessin complet.
   applyVisual(scheme, finish);
   // Messages Bluetooth (transports hors React) dans la langue de l'interface.
@@ -135,7 +137,8 @@ function Root() {
       <VisualEffectsProvider>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: isGlass() ? glassSolidColor() : brand.cream },
+          headerStyle: { backgroundColor: isGlass() ? 'transparent' : brand.cream },
+          headerBackground: isGlass() ? () => <GlassFill /> : undefined,
           headerTintColor: brand.ink,
           headerTitleStyle: { fontWeight: '700', fontSize: 17 },
           headerShadowVisible: false,

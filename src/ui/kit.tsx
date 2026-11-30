@@ -33,7 +33,7 @@ export function Screen({ children, scroll = true, padded = true, bg }: { childre
   const openLandscape = !bg && sanitizeLandscape(s.landscape) !== 'none';
   const fx = useVisualEffects();
   const glass = useGlassLook();
-  const wash = currentFinish() === 'verre-or' ? 'rgba(227,190,90,0.28)' : 'rgba(14,107,79,0.16)';
+  const wash = currentFinish() === 'verre-or' ? 'rgba(227,190,90,0.28)' : currentFinish() === 'nuits' ? (isDark() ? 'rgba(120,150,220,0.18)' : 'rgba(40,60,120,0.12)') : 'rgba(14,107,79,0.16)';
   const inner = (
     <View style={[S().inner, padded && { padding: space.xl }, { paddingBottom: space.xxxl + insets.bottom + mini }]}>{children}</View>
   );
@@ -214,7 +214,7 @@ export function IconButton({ icon, onPress, label, color = t.text, size = 22 }: 
   );
 }
 
-export function Chip({ label, active, onPress, color }: { label: string; active?: boolean; onPress?: () => void; color?: string }) {
+export function Chip({ label, active, onPress, color, suggested }: { label: string; active?: boolean; onPress?: () => void; color?: string; suggested?: boolean }) {
   const c = color ?? t.primary;
   const glass = isGlass();
   const fx = useVisualEffects();
@@ -228,7 +228,8 @@ export function Chip({ label, active, onPress, color }: { label: string; active?
         const { pressed, hovered, focused } = state as { pressed: boolean; hovered?: boolean; focused?: boolean };
         return [
           S().chip,
-          { borderColor: active ? c : t.border, backgroundColor: active ? c : 'transparent' },
+          { borderColor: active ? c : suggested ? t.accent : t.border, backgroundColor: active ? c : 'transparent' },
+          suggested && !active && { borderWidth: 2 },
           glass && active && !fx.tv && raisedShadow(!!pressed, fx.motion),
           pressed && { opacity: 0.8 },
           (hovered || focused) && !active && { borderColor: c },

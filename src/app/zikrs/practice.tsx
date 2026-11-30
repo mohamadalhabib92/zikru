@@ -14,6 +14,7 @@ import { FATIHA_EN, isFatiha, withFatiha } from '@/lib/fatiha';
 import { useSettings } from '@/lib/settings';
 import { Ionicons, Screen } from '@/ui/kit';
 import { Arabic, LCard, LMuted, LText } from '@/ui/light';
+import { VerrePanel } from '@/ui/verre';
 import { brand as b } from '@/ui/theme';
 import { L, useUiLang } from '@/lib/l10n';
 
@@ -346,18 +347,12 @@ export default function Practice() {
           const done = finished || k < st.step;
           const isCur = !finished && k === st.step;
           return (
-            <View
+            <VerrePanel
               key={it.id}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                padding: 10,
-                borderRadius: 12,
-                backgroundColor: isCur ? b.green + '14' : b.paper,
-                borderWidth: 1,
-                borderColor: isCur ? b.green : b.line,
-              }}
+              radius={12}
+              padding={10}
+              borderColor={isCur ? b.green : done ? b.green : undefined}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
             >
               <Ionicons name={done ? 'checkmark-circle' : isCur ? 'radio-button-on' : 'ellipse-outline'} size={18} color={done ? b.green : isCur ? b.green : b.inkMuted} />
               <Text
@@ -371,7 +366,7 @@ export default function Practice() {
                 {it.label}{it.dedication ? ` · ${it.dedication}` : ''}
               </Text>
               <Text style={{ color: b.inkMuted, fontWeight: '700' }}>{isCur ? `${st.count}/${it.reps}` : `× ${fmt(it.reps)}`}</Text>
-            </View>
+            </VerrePanel>
           );
         })}
       </View>

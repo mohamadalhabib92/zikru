@@ -1,6 +1,6 @@
 import { Redirect, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { FlatList, Platform, ScrollView, View } from 'react-native';
+import { FlatList, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { QBtn, QChoice, QLabel, QStepper } from '@/components/quran/Sheet';
@@ -14,6 +14,7 @@ import { useShared } from '@/lib/shared-state';
 import { SURAHS } from '@/lib/surahs';
 import { CONTENT_MAX } from '@/lib/mac';
 import { useLayout } from '@/ui/ds';
+import { ReaderChrome } from '@/ui/verre';
 import { alpha, fonts } from '@/ui/theme';
 import { L } from '@/lib/l10n';
 import { arLang } from '@/ui/ar-lang';
@@ -61,7 +62,8 @@ function HifzRepeat() {
   );
 
   const controls = (
-    <View style={{ gap: 4 }}>
+    <ReaderChrome pal={pal} radius={20}>
+    <View style={{ gap: 4, padding: 14 }}>
       <Text style={{ color: pal.ink, fontWeight: '900', fontSize: 20 }}>{meta[2]}</Text>
       <Text style={{ color: pal.muted, fontSize: 13 }}>{session.reciterName}</Text>
       <QLabel pal={pal}>{L('Portée de la répétition')}</QLabel>
@@ -108,6 +110,7 @@ function HifzRepeat() {
       ) : null}
       <Text style={{ color: pal.muted, fontSize: 12, marginTop: 8 }}>{L('Sans connexion, seuls les versets déjà téléchargés sont lus.')}</Text>
     </View>
+    </ReaderChrome>
   );
 
   return (
@@ -144,7 +147,8 @@ function HifzRepeat() {
           }}
         />
       </View>
-      <View style={{ borderTopWidth: 1, borderTopColor: pal.line, backgroundColor: pal.card, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 6 }}>
+      <ReaderChrome pal={pal} radius={0} style={{ borderRadius: 0 }}>
+      <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: pal.line, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 6 }}>
         <Text accessibilityLiveRegion="polite" style={{ color: pal.ink, fontWeight: '800', textAlign: 'center' }}>
           {label ? L(label.key, label.vars) : L('Répéter la récitation')}
         </Text>
@@ -161,6 +165,7 @@ function HifzRepeat() {
           {rec.error ? <QBtn icon="refresh" label="Réessayer" onPress={() => playAt(0)} pal={pal} /> : null}
         </View>
       </View>
+      </ReaderChrome>
     </View>
   );
 }

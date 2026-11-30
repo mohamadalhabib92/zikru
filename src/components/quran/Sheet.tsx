@@ -1,22 +1,26 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, type IconName } from '@/ui/kit';
-import { alpha } from '@/ui/theme';
+import { GlassFill } from '@/ui/glass';
+import { useReaderGlass } from '@/ui/verre';
+import { alpha, glassHairline } from '@/ui/theme';
 import type { Pal } from './palette';
 import { L } from '@/lib/l10n';
 
 /** Feuille modale du bas, aux couleurs du lecteur. */
 export function Sheet({ visible, onClose, title, subtitle, pal, children, footer }: { visible: boolean; onClose: () => void; title: string; subtitle?: string; pal: Pal; children: ReactNode; footer?: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const glass = useReaderGlass(pal.ink, pal.muted);
   if (!visible) return null;
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <Pressable tvPlain accessibilityLabel={L("Fermer")} onPress={onClose} style={{ flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end', alignItems: 'center' }}>
-          <Pressable tvPlain onPress={() => {}} style={{ width: '100%', maxWidth: 640, maxHeight: '88%', backgroundColor: pal.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: Math.max(insets.bottom, 12) }}>
+          <Pressable tvPlain onPress={() => {}} style={{ width: '100%', maxWidth: 640, maxHeight: '88%', backgroundColor: glass ? 'transparent' : pal.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: glass ? glassHairline() : pal.line, paddingBottom: Math.max(insets.bottom, 12) }}>
+            {glass ? <View pointerEvents="none" style={StyleSheet.absoluteFill}><GlassFill /></View> : null}
             <View style={{ alignItems: 'center', paddingTop: 8 }}>
               <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: alpha(pal.muted, 0.4) }} />
             </View>

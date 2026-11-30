@@ -2,10 +2,7 @@ import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useVisualEffects } from './effects';
-import { currentFinish, glassSolidColor, isDark, isGlass } from './theme';
-
-const WASH_LIGHT = 'rgba(255,252,247,0.88)';
-const WASH_DARK = 'rgba(18,29,25,0.88)';
+import { glassHairline, glassSolidColor, glassWash, isDark, isGlass } from './theme';
 
 function webBlur(intensity: number): ViewStyle | null {
   if (Platform.OS !== 'web' || intensity <= 0) return null;
@@ -18,18 +15,17 @@ function webBlur(intensity: number): ViewStyle | null {
  * Web : backdrop-filter, et le voile reste si le navigateur l’ignore.
  * « Réduire la transparence », ou une montre : pas de flou, fond plein (glassSolidColor).
  */
-export function GlassLayers({ children, style, radius = 18 }: { children: ReactNode; style?: StyleProp<ViewStyle>; radius?: number }) {
+export function GlassLayers({ children, style, radius = 18, borderColor }: { children: ReactNode; style?: StyleProp<ViewStyle>; radius?: number; borderColor?: string }) {
   const fx = useVisualEffects();
   const dark = isDark();
-  const gold = currentFinish() === 'verre-or';
-  const border = gold ? 'rgba(217,182,92,0.7)' : dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.85)';
+  const border = borderColor ?? glassHairline();
   const lift: ViewStyle = {
     borderRadius: radius,
     boxShadow: dark
       ? '0 1px 2px rgba(0,0,0,0.45), 0 10px 18px rgba(0,0,0,0.35)'
       : '0 1px 2px rgba(15,61,48,0.14), 0 8px 16px rgba(15,61,48,0.10)',
   };
-  const clip: ViewStyle = { borderRadius: radius, overflow: 'hidden', borderWidth: 1, borderColor: border };
+  const clip: ViewStyle = { borderRadius: radius, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: border };
   if (!fx.blur || fx.intensity <= 0) {
     return (
       <View style={[lift, style]}>
@@ -37,7 +33,7 @@ export function GlassLayers({ children, style, radius = 18 }: { children: ReactN
       </View>
     );
   }
-  const wash = dark ? WASH_DARK : WASH_LIGHT;
+  const wash = glassWash();
   return (
     <View style={[lift, style]}>
       <View style={clip}>
@@ -58,7 +54,7 @@ export function GlassFill() {
   return (
     <View style={StyleSheet.absoluteFill}>
       <BlurView intensity={fx.intensity} tint={dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? WASH_DARK : WASH_LIGHT }, webBlur(fx.intensity)]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: glassWash() }, webBlur(fx.intensity)]} />
     </View>
   );
 }
