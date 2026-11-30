@@ -5,6 +5,7 @@ import { emitClicks } from './community/clicks';
 import { tasbihStore, useData } from './data';
 import { withFatiha } from './fatiha';
 import { useSettings } from './settings';
+import { afterInteractive } from './startup-defer';
 import { useZikrs } from './zikrs';
 import type { Zikr } from './zikr';
 import { watchNative } from './watch-bridge';
@@ -63,6 +64,8 @@ export function useWatchSync() {
   useEffect(() => {
     if (!native?.supported() || !settingsReady || !dataReady || !zikrReady) return;
     let dead = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let sub: { remove: () => void } | undefined;
     const send = () => {
       if (dead) return;
       const phone = tasbihStore.notePhone(Date.now());
@@ -87,14 +90,18 @@ export function useWatchSync() {
       if (native.pushLive) native.pushLive(live);
       else native.transferSessions(live);
     };
-    const timer = setTimeout(send, 700);
-    const sub = AppState.addEventListener('change', (st) => {
-      if (st !== 'active') send();
+    // L’abonnement aux séances reçues reste immédiat (plus haut). L’envoi du catalogue attend la première peinture.
+    const cancel = afterInteractive(() => {
+      timer = setTimeout(send, 700);
+      sub = AppState.addEventListener('change', (st) => {
+        if (st !== 'active') send();
+      });
     });
     return () => {
       dead = true;
+      cancel();
       clearTimeout(timer);
-      sub.remove();
+      sub?.remove();
     };
   }, [native, settingsReady, dataReady, zikrReady, tasbih, content, zikrs, s.lang, s.fatihaFirst]);
 }

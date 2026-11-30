@@ -1,8 +1,8 @@
 /**
  * Traduction des chaînes d'interface écrites en français dans les écrans.
  * - Clé = texte français exact ; un catalogue par langue (src/lib/ui-cat/<lang>.ts), chargé à la demande :
- *   le français (langue source) ne télécharge rien ; en / ar / de sont chargés au démarrage selon la langue choisie
- *   (`loadUiCatalog`, attendu par la racine), puis pré-cachés par le service worker (hors-ligne).
+ *   le français (langue source) ne télécharge rien ; en / ar / de sont chargés selon la langue choisie
+ *   (`loadUiCatalog`, sans bloquer la première peinture), puis pré-cachés par le service worker (hors-ligne).
  * - `L('…')` / `L('{n} jours', { n })` : traduction explicite (alertes, placeholders, gabarits).
  * - Le composant `Text` de `@/ui/Text` traduit aussi automatiquement les enfants texte connus du catalogue.
  * - Jamais pour les textes religieux (Coran, hadith, du‘a) : ceux-ci ont leurs propres champs sourcés.
@@ -15,7 +15,20 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { repeatUiText } from './hifz-repeat-ui';
 import type { Lang } from './i18n';
 import { seasonalUi } from './theme-finish';
-import { UI_STRINGS } from './ui-strings';
+
+/** Repli en/ar, chargé après la première peinture (le français n’en a pas besoin). */
+let UI_STRINGS: Record<string, [en: string, ar: string]> | null = null;
+let stringsPending: Promise<void> | null = null;
+export function loadUiStrings(): Promise<void> {
+  if (UI_STRINGS) return Promise.resolve();
+  return (stringsPending ??= import('./ui-strings')
+    .then((m) => {
+      UI_STRINGS = m.UI_STRINGS;
+    })
+    .catch(() => {
+      stringsPending = null;
+    }));
+}
 
 type CatLang = 'en' | 'ar' | 'de';
 const catLang = (l: Lang): CatLang | null => (l === 'en' || l === 'ar' ? l : l === 'de' || l === 'de-CH' ? 'de' : null);
@@ -49,9 +62,11 @@ export function useUiCatalog(l: Lang): boolean {
   const [late, setLate] = useState(false);
   const ok = uiCatalogLoaded(l);
   useEffect(() => {
-    if (ok) return;
     let live = true;
-    void loadUiCatalog(l).then(() => live && tick((n) => n + 1));
+    const refresh = () => live && tick((n) => n + 1);
+    if (!ok) void loadUiCatalog(l).then(refresh);
+    // Le gros repli en/ar ne bloque pas la première peinture.
+    void loadUiStrings().then(refresh);
     const id = setTimeout(() => live && setLate(true), 4000);
     return () => {
       live = false;
@@ -89,7 +104,7 @@ const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 const fill = (s: string, vars?: Record<string, string | number | null | undefined>) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k] ?? "") : m)) : s);
 
 function fromUiStrings(fr: string, c: CatLang): string | null {
-  if (c === 'de') return null;
+  if (c === 'de' || !UI_STRINGS) return null;
   const e = UI_STRINGS[fr] ?? UI_STRINGS[norm(fr)];
   if (!e) return null;
   return c === 'en' ? e[0] : e[1];

@@ -5,6 +5,7 @@ import { bleCounter, type BleCursor } from './ble/manager';
 import { mergePresets, SEED_CONTENT, type ContentItem } from './content';
 import { feedback } from './feedback';
 import { tapHaptic } from '@/ui/ds';
+import { afterInteractive } from './startup-defer';
 import { durable, flushStorage, onStorageCleared, storageKey, uid, usePersistentState } from './storage';
 import { closeSession, type ClickSource, type Tasbih } from './tasbih-core';
 import { createTasbihStore } from './tasbih-store';
@@ -102,9 +103,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
     };
   }, []);
-  // Reconnexion automatique seulement une fois le compteur chargé (aucun appui rattrapé ne peut être perdu).
+  // Reconnexion Bluetooth seulement après la première peinture, et une fois le compteur chargé
+  // (aucun appui rattrapé ne peut être perdu ; le scan ne bloque pas l’accueil).
   useEffect(() => {
-    if (r2) void bleCounter.init();
+    if (!r2) return;
+    return afterInteractive(() => {
+      void bleCounter.init();
+    });
   }, [r2]);
 
   const ready = r1 && r2;

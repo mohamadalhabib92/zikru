@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { readerPrefs } from '@/lib/quran-store';
+import { readerPrefs } from '@/lib/reader-prefs';
 import { reciterById } from '@/lib/recitation';
 import type { GlobalRec } from '@/lib/recitation-context';
 import { useShared } from '@/lib/shared-state';
@@ -14,7 +14,7 @@ import { Ionicons } from '@/ui/kit';
 import { ReaderChrome } from '@/ui/verre';
 import { alpha } from '@/ui/theme';
 import type { Pal } from './palette';
-import { RATES } from './ReaderSettings';
+import { RATES } from './rates';
 import { SleepSheet } from './SleepSheet';
 import { L } from '@/lib/l10n';
 

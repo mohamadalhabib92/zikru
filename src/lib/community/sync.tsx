@@ -7,6 +7,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
+import { afterInteractive } from '../startup-defer';
 import { flushStorage, uid, usePersistentState } from '../storage';
 import type { ClickSource } from '../tasbih-core';
 import { allSharingModes, insertContributions, type ContributionRow, type ScopeType, type SharingMode } from './api';
@@ -188,15 +189,20 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     [userId],
   );
 
-  // Envoi périodique + au passage en arrière-plan / retour au premier plan.
+  // Envoi périodique après la première peinture + au passage en arrière-plan / retour au premier plan.
   useEffect(() => {
     if (!qReady) return;
-    const t = setInterval(() => void flushRef.current(), FLUSH_MS);
-    const s = AppState.addEventListener('change', () => void flushRef.current());
-    void flushRef.current();
+    let timer: ReturnType<typeof setInterval> | null = null;
+    let sub: { remove: () => void } | null = null;
+    const cancel = afterInteractive(() => {
+      timer = setInterval(() => void flushRef.current(), FLUSH_MS);
+      sub = AppState.addEventListener('change', () => void flushRef.current());
+      void flushRef.current();
+    });
     return () => {
-      clearInterval(t);
-      s.remove();
+      cancel();
+      if (timer) clearInterval(timer);
+      sub?.remove();
     };
   }, [qReady, userId]);
 

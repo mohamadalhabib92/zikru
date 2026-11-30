@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { readerPrefs } from './quran-store';
+import { readerPrefs } from './reader-prefs';
 import { nextSurahQueue, type Step } from './recitation';
 import { useShared } from './shared-state';
 import { armSleep, sleepDue, SLEEP_OFF, type Sleep } from './sleep-timer';

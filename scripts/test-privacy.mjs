@@ -158,7 +158,7 @@ await test('gating : Bilal et la météo ne partent qu’avec consentement (vér
   const bilal = readFileSync(join(root, 'src/app/bilal.tsx'), 'utf8');
   assert.match(bilal, /canSendToAI\(consent, consentReady\)/);
   assert.match(bilal, /if \(!t \|\| busy \|\| !allowed\) return;/);
-  const home = readFileSync(join(root, 'src/app/(tabs)/index.tsx'), 'utf8');
+  const home = readFileSync(join(root, 'src/components/home/HomeDeferred.tsx'), 'utf8');
   assert.match(home, /if \(!weatherOk\) \{/);
   assert.match(home, /aiUnavailable \|\| aiBusy \|\| !aiOk/);
   const app = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).expo;
