@@ -7,6 +7,7 @@
  * - Le composant `Text` de `@/ui/Text` traduit aussi automatiquement les enfants texte connus du catalogue.
  * - Jamais pour les textes religieux (Coran, hadith, du‘a) : ceux-ci ont leurs propres champs sourcés.
  * - Allemand (de) et suisse alémanique (de-CH, dérivé : « ß » → « ss ») : traduction NON RELUE, signalée dans l'app.
+ * - Italien : `registerUiIt` pour les chaînes qui ont une traduction ; le reste reste en français.
  * - Pulaar, wolof et les autres langues `review` sans catalogue : repli français.
  * - Chaînes d'interface absentes du catalogue paresseux (adhan, file, pratique) : repli sur `UI_STRINGS` pour en / ar.
  */
@@ -77,6 +78,11 @@ const EXTRA: Record<string, [en: string, ar: string, de?: string]> = {};
 export function registerUiStrings(d: Record<string, [en: string, ar: string, de?: string]>) {
   Object.assign(EXTRA, d);
 }
+/** Italien d’interface, clé = texte français exact. Absent : repli français. */
+const IT_EXTRA: Record<string, string> = {};
+export function registerUiIt(d: Record<string, string>) {
+  Object.assign(IT_EXTRA, d);
+}
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 const fill = (s: string, vars?: Record<string, string | number | null | undefined>) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k] ?? "") : m)) : s);
@@ -91,7 +97,13 @@ function fromUiStrings(fr: string, c: CatLang): string | null {
 /** Cherche la traduction d'une chaîne française (null si absente du catalogue ou langue sans catalogue). */
 export function lookup(fr: string, lang: Lang = cur): string | null {
   const c = catLang(lang);
-  if (!c) return repeatUiText(fr, lang) ?? repeatUiText(norm(fr), lang);
+  if (!c) {
+    if (lang === 'it') {
+      const it = IT_EXTRA[fr] ?? IT_EXTRA[norm(fr)];
+      if (it) return it;
+    }
+    return repeatUiText(fr, lang) ?? repeatUiText(norm(fr), lang);
+  }
   const m = CATS[c];
   let r = m?.[fr] ?? m?.[norm(fr)] ?? null;
   if (r == null) {
