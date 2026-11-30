@@ -1,13 +1,14 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { Platform, Share, TextInput, View } from 'react-native';
+import { Share, TextInput, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { arNum } from '@/lib/quran-nav';
 import { BOOKMARK_COLORS, HIGHLIGHTS, keyOf, marks, removeBookmark, saveBookmark, setHighlight, setNote } from '@/lib/quran-store';
 import { useShared } from '@/lib/shared-state';
 import { canEmbedTranslation, QURAN_TEXT_SOURCE, translationSource } from '@/lib/quran-licenses';
-import { shareVerseImage, VERSE_IMAGE_SUPPORTED } from '@/lib/verse-image';
+import { verseMeaning, type ShareCardDraft } from '@/lib/share-card';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
 import { SURAHS } from '@/lib/surahs';
 import { Ionicons, type IconName } from '@/ui/kit';
 import { alpha, fonts } from '@/ui/theme';
@@ -34,6 +35,7 @@ export function AyahActions({ target, onClose, onAction, pal }: { target: AyahTa
   const [name, setName] = useState('');
   const [note, setNoteTxt] = useState('');
   const [copied, setCopied] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
   const k = target ? keyOf(target.s, target.a) : '';
   const bm = target ? m.bookmarks.find((x) => x.s === target.s && x.a === target.a) : undefined;
   const [seenK, setSeenK] = useState(k);
@@ -42,6 +44,7 @@ export function AyahActions({ target, onClose, onAction, pal }: { target: AyahTa
     setName(bm?.name ?? '');
     setNoteTxt(target ? (m.notes[k]?.text ?? '') : '');
     setCopied(false);
+    setImageOpen(false);
   }
   if (!target) return null;
   const meta = SURAHS[target.s - 1];
@@ -49,21 +52,18 @@ export function AyahActions({ target, onClose, onAction, pal }: { target: AyahTa
   const trSrc = target.tr && target.trId ? translationSource(target.trId) : null;
   const srcLine = `${L('Texte : {t}', { t: 'Tanzil (CC BY 3.0)' })}${trSrc ? ` · ${L('Traduction : {t}', { t: trSrc.by })}` : ''}`;
   const plain = `${target.ar} ﴿${arNum(target.a)}﴾${target.tr ? `\n\n${target.tr}` : ''}\n\n— ${L('Coran')} ${target.s}:${target.a} (${meta[2]})\n${srcLine}`;
-  const shareImage = () => {
-    const embed = !!target.tr && !!target.trId && canEmbedTranslation(target.trId);
-    void shareVerseImage(
-      {
-        s: target.s,
-        a: target.a,
-        ar: target.ar,
-        surahName: `${L('Sourate')} ${meta[2]}`,
-        tr: embed ? target.tr : undefined,
-        trSource: embed && trSrc ? L('Traduction : {t}', { t: `${trSrc.by} — ${trSrc.licence}` }) : undefined,
-        textSource: L('Texte : {t}', { t: `${QURAN_TEXT_SOURCE.by} (${QURAN_TEXT_SOURCE.licence.split(' — ')[0]})` }),
-        brand: 'Zikru',
-      },
-      pal.dark,
-    ).catch(() => {});
+  const embed = !!target.tr && !!target.trId && canEmbedTranslation(target.trId);
+  const trLang = target.trId?.startsWith('en.') ? 'en' : target.trId?.startsWith('ar.') ? 'ar' : 'fr';
+  const card: ShareCardDraft = {
+    kind: 'verse',
+    arabic: target.ar,
+    surah: target.s,
+    ayah: target.a,
+    surahName: meta[2],
+    surahNameAr: meta[1],
+    meaning: verseMeaning(target.tr, target.trId, embed),
+    textCredit: `${QURAN_TEXT_SOURCE.by} (${QURAN_TEXT_SOURCE.licence.split(' — ')[0]})`,
+    translationCredit: embed && trSrc ? { [trLang]: `${trSrc.by} — ${trSrc.licence.split(' — ')[0]}` } : undefined,
   };
   const close = () => {
     if (note !== (m.notes[k]?.text ?? '')) setNote(target.s, target.a, note);
@@ -75,7 +75,8 @@ export function AyahActions({ target, onClose, onAction, pal }: { target: AyahTa
     onAction(a, target);
   };
   return (
-    <Sheet visible onClose={close} pal={pal} title={title} subtitle={`${L('{n} versets', { n: meta[4] })} · ${L(meta[5] === 'M' ? 'mecquoise' : 'médinoise')}`}>
+    <>
+    <Sheet visible={!imageOpen} onClose={close} pal={pal} title={title} subtitle={`${L('{n} versets', { n: meta[4] })} · ${L(meta[5] === 'M' ? 'mecquoise' : 'médinoise')}`}>
       <Text {...arLang} numberOfLines={3} style={{ color: pal.ink, fontFamily: fonts.quran, fontSize: 22, lineHeight: 46, textAlign: 'right', writingDirection: 'rtl' }}>
         {target.ar}
       </Text>
@@ -92,7 +93,7 @@ export function AyahActions({ target, onClose, onAction, pal }: { target: AyahTa
           pal={pal}
         />
         <Act icon="share-outline" label="Partager" onPress={() => void Share.share({ message: plain }).catch(() => {})} pal={pal} />
-        {VERSE_IMAGE_SUPPORTED && Platform.OS === 'web' ? <Act icon="image-outline" label="Partager en image" onPress={shareImage} pal={pal} /> : null}
+        <Act icon="image-outline" label="Partager en image" onPress={() => setImageOpen(true)} pal={pal} />
         <Act icon="repeat" label="Répéter A-B" onPress={() => run('ab')} pal={pal} />
         <Act icon="refresh" label="Répéter ce verset" onPress={() => run('repeat')} pal={pal} />
         <Act icon="albums-outline" label="Ajouter à un zikr" onPress={() => run('zikr')} pal={pal} />
@@ -153,5 +154,7 @@ export function AyahActions({ target, onClose, onAction, pal }: { target: AyahTa
       />
       <Text style={{ color: pal.muted, fontSize: 11, marginTop: 8 }}>Marque-pages, notes et surlignages restent sur cet appareil.</Text>
     </Sheet>
+    <ShareCardSheet visible={imageOpen} draft={card} onClose={() => setImageOpen(false)} />
+    </>
   );
 }
