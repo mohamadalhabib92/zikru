@@ -6,7 +6,9 @@ L’app iOS, le bundle `com.vibecode.zikru-76mpdv`, le groupe `group.com.vibecod
 
 Le renderer a l’isolation de contexte, `nodeIntegration` à faux, et le bac à sable allumé. Le schéma `zikru` est enregistré comme privilégié (`standard`, `secure`) : `localStorage` fonctionne, vérifié avec Electron 45. `webSecurity` reste vraie. L’accélération matérielle reste allumée (`enable-gpu-rasterization`, canevas 2D, zero-copy). Elle n’est jamais désactivée.
 
-Le service worker s’enregistre seulement sur `https:` (GitHub Pages), pas dans cette app. Sur le protocole privé, Electron marque le worker `redundant` : l’installation ne finit pas, et l’attendre ralentirait le premier écran. Le worker de la PWA précache seulement la coquille statique. La récitation déjà téléchargée reste dans le cache `zikru-audio-v1`, servi aussi pour les requêtes Range de Safari. Le worker n’écrit pas dans `localStorage`. Dans l’app de bureau, le texte, les polices et l’arabe sont lus depuis le disque, donc hors ligne sans worker. L’écoute d’une récitation déjà téléchargée reste celle de la PWA installée.
+Le service worker s’enregistre seulement sur `https:` (GitHub Pages), pas dans cette app. Sur le protocole privé, Electron marque le worker `redundant` : l’installation ne finit pas. Le worker de la PWA précache seulement la coquille statique et sert la récitation du cache `zikru-audio-v1` (y compris les plages Range de Safari). Il n’écrit pas dans `localStorage`.
+
+Dans l’app de bureau, le texte, les polices et l’arabe sont lus depuis le disque. La récitation (everyayah.com et cdn.islamic.network) est lue par Electron : le réseau répond tout de suite, avec les plages, et une copie est gardée dans `~/Library/Application Support/Zikru/quran-audio`. Ce dossier n’est pas le `localStorage` `@zikru/` et n’est pas le groupe d’apps iOS. Le rejouer, ou une lecture après téléchargement, part de ce fichier.
 
 Electron 45 demande **macOS 13 (Ventura) ou plus récent**, sur Intel comme sur Apple Silicon. Le PWA (Safari → Ajouter au Dock, ou « Installer » dans Chrome) couvre les Mac qui n’installent pas ce binaire.
 

@@ -1,7 +1,9 @@
 const { app, BrowserWindow, Menu, dialog, net, protocol, screen, session, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { Readable } = require('stream');
 const { pathToFileURL } = require('url');
+const { audioHeaders, cacheFile, isRecitationUrl, parseByteRange } = require('./audio-cache');
 const { menuTemplate } = require('./menu');
 const {
   APP_SCHEME,
@@ -74,6 +76,120 @@ function saveState(win) {
 
 function serveFile(file) {
   return net.fetch(pathToFileURL(file).href, { bypassCustomProtocolHandlers: true });
+}
+
+/** Récitations déjà lues ou téléchargées. À part de window-state.json et des clés @zikru/. */
+function audioCacheDir() {
+  return path.join(app.getPath('userData'), 'quran-audio');
+}
+
+const audioWrites = new Map();
+
+function writeRecitation(body, file) {
+  const job = (async () => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = `${file}.part`;
+    const out = fs.createWriteStream(tmp);
+    const reader = body.getReader();
+    let bytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (!out.write(Buffer.from(value))) await new Promise((resolve) => out.once('drain', resolve));
+      }
+      await new Promise((resolve, reject) => out.end((error) => (error ? reject(error) : resolve())));
+      if (bytes < 512) {
+        fs.rmSync(tmp, { force: true });
+        return;
+      }
+      fs.renameSync(tmp, file);
+    } catch (error) {
+      out.destroy();
+      fs.rmSync(tmp, { force: true });
+      console.warn('Cache audio non écrit', error);
+    }
+  })();
+  return job;
+}
+
+/** Un seul téléchargement : le lecteur reçoit le flux, le disque garde la même copie. */
+function streamAndCache(url, file) {
+  if (audioWrites.has(url)) return null;
+  const job = (async () => {
+    const upstream = await net.fetch(url, { bypassCustomProtocolHandlers: true });
+    if (!upstream.ok || !upstream.body) return upstream;
+    const [forClient, forDisk] = upstream.body.tee();
+    void writeRecitation(forDisk, file).finally(() => audioWrites.delete(url));
+    const headers = new Headers(upstream.headers);
+    if (!headers.get('access-control-allow-origin')) headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Accept-Ranges', 'bytes');
+    return new Response(forClient, { status: upstream.status, headers });
+  })();
+  audioWrites.set(url, job);
+  return job;
+}
+
+function ensureRecitationCached(url, file) {
+  if (fs.existsSync(file) || audioWrites.has(url)) return audioWrites.get(url);
+  const job = net.fetch(url, { bypassCustomProtocolHandlers: true }).then((upstream) => {
+    if (!upstream.ok || !upstream.body) return;
+    return writeRecitation(upstream.body, file);
+  }).catch((error) => {
+    console.warn('Cache audio ignoré', error);
+  }).finally(() => audioWrites.delete(url));
+  audioWrites.set(url, job);
+  return job;
+}
+
+/** Fichier local, avec plage : le lecteur démarre sans attendre le fichier entier. */
+function serveCachedRecitation(file, request) {
+  const size = fs.statSync(file).size;
+  if (size < 512) return null;
+  const range = parseByteRange(request.headers.get('range'), size);
+  const described = audioHeaders(size, range);
+  if (request.method === 'HEAD' || described.status === 416) {
+    return new Response(null, { status: described.status, headers: described.headers });
+  }
+  const stream = fs.createReadStream(file, { start: described.start, end: described.end });
+  return new Response(Readable.toWeb(stream), { status: described.status, headers: described.headers });
+}
+
+/**
+ * https de la partition du bureau. Seules les récitations EveryAyah / Islamic Network
+ * sont servies depuis le disque. Tout le reste (Supabase, API) part tel quel.
+ * La lecture en cours n'attend pas l'écriture du cache : le réseau est renvoyé tout de suite.
+ */
+function handleHttps(request) {
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return net.fetch(request, { bypassCustomProtocolHandlers: true });
+  }
+  if ((request.method !== 'GET' && request.method !== 'HEAD') || !isRecitationUrl(url)) {
+    return net.fetch(request, { bypassCustomProtocolHandlers: true });
+  }
+  try {
+    const file = cacheFile(audioCacheDir(), url.href);
+    if (fs.existsSync(file)) {
+      const cached = serveCachedRecitation(file, request);
+      if (cached) return cached;
+      fs.rmSync(file, { force: true });
+    }
+    const range = request.headers.get('range');
+    const whole = request.method === 'GET' && (!range || /^bytes=0-$/i.test(range.trim()));
+    if (whole) {
+      const streamed = streamAndCache(url.href, file);
+      if (streamed) return streamed;
+    } else if (request.method === 'GET') {
+      ensureRecitationCached(url.href, file);
+    }
+  } catch (error) {
+    console.warn('Cache audio ignoré', error);
+  }
+  return net.fetch(request, { bypassCustomProtocolHandlers: true });
 }
 
 function handleRequest(request) {
@@ -263,6 +379,25 @@ function attachSmoke(win) {
           hasArabic: /[\\u0600-\\u06FF]/.test(text),
           text,
           rtl: getComputedStyle(document.documentElement).direction,
+          audio: await (async () => {
+            const src = 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3';
+            try {
+              const res = await fetch(src);
+              const buf = await res.arrayBuffer();
+              const again = await fetch(src, { headers: { Range: 'bytes=0-99' } });
+              const slice = await again.arrayBuffer();
+              return {
+                status: res.status,
+                type: res.headers.get('content-type'),
+                bytes: buf.byteLength,
+                cors: res.headers.get('access-control-allow-origin'),
+                range: again.status,
+                rangeLen: slice.byteLength,
+              };
+            } catch (error) {
+              return { error: String(error && error.message || error) };
+            }
+          })(),
         };
       })()`);
       report.logs = logs;
@@ -270,7 +405,10 @@ function attachSmoke(win) {
       console.log('SMOKE', JSON.stringify(report));
       const kept = report && typeof report.raw === 'string' && report.raw.includes('"n":99');
       const home = report && typeof report.href === 'string' && report.href.startsWith('zikru://app/zikru/');
-      app.exit(kept && home ? 0 : 2);
+      const audio = report && report.audio;
+      const audioOk = audio && audio.bytes > 512 && (audio.range === 206 || audio.range === 200) && audio.rangeLen > 0;
+      if (!audioOk) console.error('AUDIO', audio);
+      app.exit(kept && home && audioOk ? 0 : 2);
     };
     run().catch((error) => {
       console.error(error);
@@ -295,9 +433,11 @@ if (!gotLock) {
       copyright: 'Zikru',
       website: 'https://mohamadalhabib92.github.io/zikru/',
     });
-    // La fenêtre utilise une partition dédiée : le handler doit y être enregistré,
+    // La fenêtre utilise une partition dédiée : les handlers doivent y être enregistrés,
     // pas seulement sur la session par défaut.
-    session.fromPartition(DESKTOP_PARTITION).protocol.handle(APP_SCHEME, handleRequest);
+    const desktopSession = session.fromPartition(DESKTOP_PARTITION);
+    desktopSession.protocol.handle('https', handleHttps);
+    desktopSession.protocol.handle(APP_SCHEME, handleRequest);
     Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate()));
     createWindow();
     app.on('activate', () => {

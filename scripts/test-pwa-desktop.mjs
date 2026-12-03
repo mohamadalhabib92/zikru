@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 const shell = require('../desktop/src/shell-path.js');
+const audioCache = require('../desktop/src/audio-cache.js');
 const windowState = require('../desktop/src/window-state.js');
 const menu = require('../desktop/src/menu.js');
 const signing = require('../desktop/scripts/build-mac.js');
@@ -110,6 +111,29 @@ assert.match(main, /nodeIntegration:\s*false/);
 assert.match(main, /sandbox:\s*true/);
 assert.match(main, /enable-gpu-rasterization/);
 assert.match(main, /backgroundThrottling:\s*false/);
+assert.match(main, /protocol\.handle\('https', handleHttps\)/);
+assert.match(main, /bypassCustomProtocolHandlers:\s*true/);
+assert.match(main, /quran-audio/);
+assert.equal(audioCache.isRecitationUrl('https://everyayah.com/data/Alafasy_128kbps/001001.mp3'), true);
+assert.equal(audioCache.isRecitationUrl('https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3'), true);
+assert.equal(audioCache.isRecitationUrl('https://example.com/data/001001.mp3'), false);
+assert.equal(audioCache.isRecitationUrl('https://everyayah.com/data/note.txt'), false);
+assert.equal(audioCache.isRecitationUrl('http://everyayah.com/data/001001.mp3'), false);
+const cached = audioCache.cacheFile('/tmp/zikru-audio', 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3');
+assert.equal(cached.startsWith('/tmp/zikru-audio/'), true);
+assert.equal(cached.endsWith('.mp3'), true);
+assert.equal(audioCache.cacheFile('/tmp/zikru-audio', 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3'), cached);
+assert.equal(cached.includes('..'), false);
+assert.equal(audioCache.parseByteRange(null, 1000), null);
+assert.deepEqual(audioCache.parseByteRange('bytes=0-99', 1000), { start: 0, end: 99 });
+assert.deepEqual(audioCache.parseByteRange('bytes=500-', 1000), { start: 500, end: 999 });
+assert.deepEqual(audioCache.parseByteRange('bytes=-20', 1000), { start: 980, end: 999 });
+assert.equal(audioCache.parseByteRange('bytes=1000-1001', 1000), 'unsatisfiable');
+const partial = audioCache.audioHeaders(1000, { start: 0, end: 99 });
+assert.equal(partial.status, 206);
+assert.equal(partial.headers['Content-Range'], 'bytes 0-99/1000');
+assert.equal(partial.headers['Content-Type'], 'audio/mpeg');
+assert.equal(partial.headers['Access-Control-Allow-Origin'], '*');
 const roles = menu.menuTemplate().map((item) => item.role);
 assert.deepEqual(roles, ['appMenu', 'fileMenu', 'editMenu', 'viewMenu', 'windowMenu']);
 
@@ -189,6 +213,7 @@ assert.equal(eas.submit.production.ios.appleTeamId, 'Y9XF9RY2BU');
 assert.equal(eas.submit['production-tv'].ios.ascAppId, '6773032754');
 
 for (const file of [
+  'desktop/src/audio-cache.js',
   'desktop/src/main.js',
   'desktop/src/menu.js',
   'desktop/src/shell-path.js',
