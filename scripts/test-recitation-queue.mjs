@@ -332,8 +332,8 @@ function playThrough(queue, loop, pattern) {
   const heard = [];
   for (let guard = 0; guard < queue.length + 3; guard++) {
     heard.push(queue[pos].a);
-    const age = pattern === 'short' ? 1700 : 8000;
-    const sample = endSample(age, pattern === 'short' ? {} : { currentTime: 8, duration: 8 });
+    const age = pattern === 'ticks' ? 8000 : 1700;
+    const sample = endSample(age, pattern === 'reset' ? { currentTime: 0 } : pattern === 'short' ? {} : { currentTime: 8, duration: 8 });
     if (pattern === 'ticks') {
       const tick = Q.observePlayback(w, { didJustFinish: false, isLoaded: true, playingIntent: true, nativePlaying: true, currentTime: 0.4, duration: 8, waitingGap: false, loadAgeMs: 400 });
       assert.equal(tick.kind, 'ignore');
@@ -409,6 +409,205 @@ t('répétition hifz : verset, plage, sourate, puis Écouter n’en hérite pas'
   assert.equal(armed.owners.listen.finishConsumed, false, 'le verset suivant peut encore signaler sa fin');
   assert.equal(armed.owners.hifz.intent, 'ended');
   assert.notEqual(armed.activeId, 'hifz');
+});
+
+const stopped = (age, extra = {}) => ({
+  didJustFinish: false,
+  isLoaded: true,
+  playingIntent: true,
+  nativePlaying: false,
+  currentTime: 0,
+  duration: 0,
+  waitingGap: false,
+  loadAgeMs: age,
+  isBuffering: false,
+  ...extra,
+});
+
+t('verset court : didJustFinish remet la tête à 0, sans tic, une fois la durée écoulée', () => {
+  const w = Q.beginLoadWatch(null);
+  assert.equal(Q.observePlayback(w, endSample(50, { currentTime: 0 })).kind, 'ignore', 'trop tôt pour être طه');
+  const fin = Q.observePlayback(w, endSample(1700, { currentTime: 0 }));
+  assert.equal(fin.kind, 'finish', 'طه fini, tête remise à 0, aucun tic');
+  assert.equal(Q.observePlayback(fin.watch, endSample(1900, { currentTime: 0 })).kind, 'ignore', 'pas de second passage');
+  assert.equal(Q.observeHold(fin.watch, stopped(2000, { currentTime: 1.7, duration: 1.7 })).kind, 'ignore', 'le sondage ne redéclenche pas');
+});
+
+t('course de statuts : le drapeau puis la position, une seule fin', () => {
+  const w = Q.beginLoadWatch(null);
+  const flag = Q.observePlayback(w, endSample(1600, { currentTime: 0, duration: 0 }));
+  assert.equal(flag.kind, 'ignore', 'drapeau seul, durée encore inconnue');
+  assert.equal(flag.watch.sawFinishFlag, true);
+  const pos = Q.observePlayback(flag.watch, stopped(1650, { currentTime: 1.7, duration: 1.7 }));
+  assert.equal(pos.kind, 'finish', 'la position rattrape le drapeau');
+  assert.equal(Q.observePlayback(pos.watch, stopped(1700, { currentTime: 1.7, duration: 1.7 })).kind, 'ignore');
+});
+
+t('verset très court : le seul tic est déjà en fin de piste, puis silence', () => {
+  const w = Q.beginLoadWatch(null);
+  const tick = Q.observePlayback(w, {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0.35,
+    duration: 0.5,
+    waitingGap: false,
+    loadAgeMs: 350,
+    isBuffering: false,
+  });
+  assert.equal(tick.kind, 'ignore', 'encore en lecture');
+  assert.equal(tick.watch.live, true, 'la marge de fin arme quand même le verset');
+  assert.equal(tick.watch.sawNearEnd, true);
+  const held = Q.observeHold(tick.watch, stopped(700));
+  assert.equal(held.kind, 'finish', 'le lecteur s’est tu sans didJustFinish');
+  assert.equal(Q.observeHold(held.watch, stopped(900)).kind, 'ignore');
+  assert.equal(Q.observeHold(tick.watch, { ...stopped(500), waitingGap: true }).kind, 'ignore', 'silence méditatif');
+  assert.equal(Q.observeHold(tick.watch, { ...stopped(500), playingIntent: false }).kind, 'ignore', 'pause');
+});
+
+t('le sondage n’avance pas un appel au milieu, ni le replace tout neuf', () => {
+  let w = Q.beginLoadWatch(null);
+  w = Q.observePlayback(w, {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0.4,
+    duration: 8,
+    waitingGap: false,
+    loadAgeMs: 400,
+  }).watch;
+  assert.equal(Q.observeHold(w, stopped(2500, { currentTime: 3, duration: 8 })).kind, 'ignore', 'interruption au milieu');
+  const fresh = Q.beginLoadWatch(w);
+  assert.equal(Q.observeHold(fresh, stopped(20, { currentTime: 1.7, duration: 1.7 })).kind, 'ignore', 'position de l’ancien fichier');
+  assert.equal(Q.observeHold(fresh, stopped(500, { currentTime: 1.7, duration: 1.7 })).kind, 'ignore', 'toujours pas de lecture sur ce chargement');
+});
+
+t('web : lecture annoncée à 0, puis la tête est en fin sans didJustFinish', () => {
+  const w = Q.beginLoadWatch(null);
+  const play = Q.observePlayback(w, {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0,
+    duration: 1.7,
+    waitingGap: false,
+    loadAgeMs: 20,
+  });
+  assert.equal(play.kind, 'ignore');
+  assert.equal(play.watch.live, true);
+  assert.equal(play.watch.progressed, false, 'la position 0 n’est pas une progression');
+  const held = Q.observeHold(play.watch, stopped(1700, { currentTime: 1.7, duration: 1.7 }));
+  assert.equal(held.kind, 'finish');
+});
+
+t('Écouter : sourate 20, verset 1 tête à 0, puis silence au dernier verset', () => {
+  const q = buildQueue(Array.from({ length: 135 }, (_, i) => [20, i + 1]));
+  const head = playThrough(q.slice(0, 3), false, 'reset');
+  assert.deepEqual(head.heard, [1, 2, 3]);
+  let session = B.requestQuranPlay(B.mountQuranOwner(B.createQuranSession(), 'listen', 'normal'), 'listen').session;
+  let w = Q.beginLoadWatch(null);
+  const tick = Q.observePlayback(w, {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 1.2,
+    duration: 1.7,
+    waitingGap: false,
+    loadAgeMs: 1200,
+  });
+  assert.equal(tick.kind, 'ignore');
+  const held = Q.observeHold(tick.watch, stopped(1800, { currentTime: 1.7, duration: 1.7 }));
+  assert.equal(held.kind, 'finish', 'verset 135 tu, sans drapeau');
+  assert.equal(Q.observeHold(held.watch, stopped(2000, { currentTime: 1.7, duration: 1.7 })).kind, 'ignore');
+  const plan = Q.planVerseEnd({ queue: q, pos: 134, loop: false, mode: 'normal', normalDelayMs: 0 });
+  assert.equal(plan.type, 'end');
+  const done = B.onQuranVerseFinished(session, 'listen', plan);
+  assert.equal(done.decision.effect, 'end');
+  assert.equal(B.audibleOwner(done.session), null);
+});
+
+t('secours durée + statut : clip court arrêté, tête à 0, sans drapeau', () => {
+  assert.equal(Q.SHORT_CLIP_S, 2.5);
+  const tick = Q.observePlayback(Q.beginLoadWatch(null), {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0.4,
+    duration: 1.7,
+    waitingGap: false,
+    loadAgeMs: 400,
+  });
+  assert.equal(tick.kind, 'ignore');
+  assert.equal(tick.watch.progressed, true);
+  assert.equal(tick.watch.sawNearEnd, false, '0,4 s n’est pas encore la fin de طه');
+  const sample = stopped(1700, { currentTime: 0, duration: 1.7 });
+  assert.equal(Q.stoppedForDuration(tick.watch, sample), true);
+  const held = Q.observeHold(tick.watch, sample);
+  assert.equal(held.kind, 'finish');
+  assert.equal(Q.stoppedForDuration(held.watch, sample), false, 'déjà livré');
+  assert.equal(Q.observeHold(held.watch, sample).kind, 'ignore');
+  assert.equal(Q.observePlayback(held.watch, endSample(1900, { currentTime: 0 })).kind, 'ignore');
+  const long = Q.observePlayback(Q.beginLoadWatch(null), {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 1,
+    duration: 8,
+    waitingGap: false,
+    loadAgeMs: 1000,
+  }).watch;
+  assert.equal(Q.stoppedForDuration(long, stopped(9000, { currentTime: 0, duration: 8 })), false, 'verset long, tête remise à 0');
+  assert.equal(Q.observeHold(long, stopped(9000, { currentTime: 3, duration: 8 })).kind, 'ignore', 'tête encore au milieu');
+  const announced = Q.observePlayback(Q.beginLoadWatch(null), {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0,
+    duration: 1.7,
+    waitingGap: false,
+    loadAgeMs: 20,
+  }).watch;
+  assert.equal(Q.stoppedForDuration(announced, stopped(1700, { currentTime: 0, duration: 1.7 })), false, 'play à 0 sans audio entendu');
+});
+
+t('un seul passage au verset suivant, même si drapeau, durée et position arrivent tous', () => {
+  const q = buildQueue([[20, 1], [20, 2], [20, 135]]);
+  let w = Q.observePlayback(Q.beginLoadWatch(null), {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0.4,
+    duration: 1.7,
+    waitingGap: false,
+    loadAgeMs: 400,
+  }).watch;
+  const signals = [
+    stopped(1700, { currentTime: 0, duration: 1.7 }),
+    endSample(1750, { currentTime: 0 }),
+    stopped(1800, { currentTime: 1.7, duration: 1.7 }),
+  ];
+  let finishes = 0;
+  for (const s of signals) {
+    const byStatus = Q.observePlayback(w, s);
+    w = byStatus.watch;
+    if (byStatus.kind === 'finish') finishes += 1;
+    const byHold = Q.observeHold(w, s);
+    w = byHold.watch;
+    if (byHold.kind === 'finish') finishes += 1;
+  }
+  assert.equal(finishes, 1);
+  const plan = Q.planVerseEnd({ queue: q, pos: 0, loop: false, mode: 'normal', normalDelayMs: 0 });
+  assert.deepEqual(plan, { type: 'now', next: 1, same: false });
+  const end = Q.planVerseEnd({ queue: q, pos: 2, loop: false, mode: 'normal', normalDelayMs: 0 });
+  assert.equal(end.type, 'end');
 });
 
 console.log(`test-recitation-queue : ${n} groupes OK`);

@@ -21,7 +21,7 @@ import { Platform } from 'react-native';
 import { enableBackgroundAudio } from '@/components/PlayerBar';
 import { playableUrl, prefetchPlayback } from './audio-dl';
 import { ayahFallbackUrl, gapMs, reciterById, type Gap, type Step } from './recitation';
-import { beginLoadWatch, canAcceptFinish, createTokenGate, handoff, isStalled, nativePauseKind, nextLoadedToken, observePlayback, planVerseEnd, prefetchWindow, reachedTrackEnd, resumeAt, retryPlan, skipTarget, type PlaybackWatch, type ReadingMode } from './recitation-queue';
+import { beginLoadWatch, canAcceptFinish, createTokenGate, handoff, isStalled, nativePauseKind, nextLoadedToken, observeHold, observePlayback, planVerseEnd, prefetchWindow, reachedTrackEnd, resumeAt, retryPlan, skipTarget, type PlaybackWatch, type ReadingMode } from './recitation-queue';
 import { onQuranPreempted, quranApplyMode, quranArmVerse, quranFirePending, quranIsCurrent, quranMount, quranOnVerseFinished, quranRequestPlay, quranResume, quranResumeNext, quranUnmount, quranUserPause, quranUserStop } from './quran-playback';
 import { SURAHS } from './surahs';
 
@@ -60,6 +60,8 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
   const sawProgress = useRef(false);
   const watch = useRef<PlaybackWatch>(beginLoadWatch(null));
   const loadedAt = useRef(0);
+  /** Jeton du chargement en cours : le sondage de silence ne doit pas valider le jeton suivant. */
+  const loadToken = useRef(0);
   /** Le verset courant est déjà allé au bout : Lecture doit enchaîner, pas le rejouer. */
   const atEnd = useRef(false);
   const interrupted = useRef(false);
@@ -115,6 +117,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     watch.current = beginLoadWatch(watch.current);
     loadedAt.current = Date.now();
     atEnd.current = false;
+    loadToken.current = gate.current;
   };
   /** Échec (chargement trop long ou lecture figée au démarrage) : plan de reprise, puis message visible. */
   const fail = (pos: number) => {
@@ -336,6 +339,44 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
   useEffect(() => {
     const iv = setInterval(() => {
       const cur = S.current;
+      if (!cur.playing || timer.current || watch.current.used || loadToken.current <= 0) return;
+      let nativePlaying = false;
+      let currentTime = 0;
+      let duration = 0;
+      let isBuffering = false;
+      try {
+        const p = live();
+        nativePlaying = !!p.playing;
+        currentTime = p.currentTime || 0;
+        duration = p.duration || 0;
+        isBuffering = !!p.isBuffering;
+      } catch {
+        return;
+      }
+      const held = observeHold(watch.current, {
+        didJustFinish: false,
+        isLoaded: true,
+        playingIntent: true,
+        nativePlaying,
+        currentTime,
+        duration,
+        waitingGap: false,
+        loadAgeMs: Date.now() - loadedAt.current,
+        isBuffering,
+      });
+      watch.current = held.watch;
+      if (held.kind !== 'finish') return;
+      atEnd.current = true;
+      if (!gate.finish(loadToken.current)) return;
+      finishRef.current(duration || watch.current.knownDuration || 0);
+    }, 400);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const iv = setInterval(() => {
+      const cur = S.current;
       if (cur.pos < 0 || loadWatch.current) return;
       if (
         isStalled({
@@ -436,7 +477,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     clear();
     quranUserPause(ownerId);
     gate.begin();
-    loadedToken.current = gate.current;
+    loadedToken.current = loadToken.current = gate.current;
     sawProgress.current = false;
     try {
       live().pause();
@@ -455,7 +496,14 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       go(resumed.resumeNext.next, resumed.resumeNext.same);
       return;
     }
-    if (atEnd.current && S.current.pos >= 0) {
+    let sittingAtEnd = false;
+    try {
+      const p = live();
+      sittingAtEnd = reachedTrackEnd(p.currentTime || 0, p.duration || 0) || (watch.current.sawNearEnd && !p.playing);
+    } catch {
+      sittingAtEnd = false;
+    }
+    if ((atEnd.current || sittingAtEnd) && S.current.pos >= 0) {
       const cur = S.current;
       const again = resumeAt({ queue: cur.queue, pos: cur.pos, loop: cur.loop, atEnd: true });
       atEnd.current = false;
@@ -474,7 +522,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     if (S.current.pos < 0) return;
     if (live().isLoaded && !S.current.error) {
       gate.begin();
-      loadedToken.current = gate.current;
+      loadedToken.current = loadToken.current = gate.current;
       sawProgress.current = false;
       lastProgress.current = { t: -1, at: Date.now() };
       quranArmVerse(ownerId);
