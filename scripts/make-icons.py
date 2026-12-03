@@ -86,6 +86,7 @@ def main():
     save_rgb(src.resize((48, 48), Image.Resampling.LANCZOS), os.path.join(ROOT, "assets", "favicon.png"))
     save_rgb(src.resize((192, 192), Image.Resampling.LANCZOS), os.path.join(icons, "icon-192.png"))
     save_rgb(src.resize((512, 512), Image.Resampling.LANCZOS), os.path.join(icons, "icon-512.png"))
+    save_rgb(src, os.path.join(icons, "icon-1024.png"))
     save_rgb(src.resize((180, 180), Image.Resampling.LANCZOS), os.path.join(icons, "apple-touch-icon.png"))
     mask = fg.resize((512, 512), Image.Resampling.LANCZOS)
     plate = Image.new("RGBA", (512, 512), BG + (255,))

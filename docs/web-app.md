@@ -43,6 +43,7 @@ Pour un vrai paiement, plus tard, hors de ce dépôt :
 
 ## Hors du navigateur
 
+- **Mac (bureau)** : même export web, dans une enveloppe Electron universelle (`desktop/`, Intel et Apple Silicon). Protocole `zikru://app/zikru/`, partition `persist:zikru`, distincte du navigateur et de l’iPhone. Le groupe d’apps et le bundle iOS ne changent pas. Voir `desktop/README.md`.
 - **Apple Watch** : pas de WatchConnectivity. Le compteur de la montre reste dans l’app iPhone, gratuit. Le web le dit dans Réglages.
 - **Santé (HealthKit)** : ce dépôt n’a pas de module HealthKit. Le web le dit, et ne lit aucune donnée de santé.
 - **Bague** : facultative. Web Bluetooth seulement après un appui sur Rechercher, dans Chrome ou Edge. Safari et iOS dans le navigateur ne l’offrent pas. Pas de scan en arrière-plan. Les anneaux clavier restent écoutés seulement quand la page est au premier plan.
@@ -53,7 +54,7 @@ Pour un vrai paiement, plus tard, hors de ce dépôt :
 | Fonction | iPhone | Web | Pourquoi |
 | --- | --- | --- | --- |
 | Coran, défilement fluide (liste virtualisée, texte uthmani) | fait | fait | Même lecteur. `j` / `k` en plus sur une sourate. La colonne reste étroite pour ne pas fausser les hauteurs estimées. |
-| Coran hors ligne | fait | fait | Le texte uthmani est dans l’application. Le service worker du build précache les fichiers exportés. L’audio téléchargé a son propre cache. |
+| Coran hors ligne | fait | fait | Le texte uthmani est dans l’application. Le service worker précache la coquille statique (JS, polices, icônes). L’audio téléchargé reste dans son cache `zikru-audio-v1`. pdf.js et les paysages se chargent à la demande. |
 | Adhkar, duʿāʾ, tasbih, objectifs | fait | fait | Compteur au clic ou au clavier. |
 | Horaires, qibla, hégire | fait | fait | Calcul sur l’appareil. La boussole web dépend du capteur du navigateur. |
 | Adhan | fait | partiel | La voix choisie se joue avec le bouton. L’appel automatique peut être bloqué tant que la page n’a pas reçu un geste, ou si les notifications sont refusées. |

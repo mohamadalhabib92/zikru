@@ -14,7 +14,7 @@ npx tsc --noEmit        # vérification TypeScript
 ```bash
 npm run build:web       # expo export -p web + service worker, 404.html, .nojekyll → dist/
 ```
-L'app est servie sous `/zikru` (`experiments.baseUrl` dans `app.json`). Le workflow `.github/workflows/pages.yml` publie `dist/` sur GitHub Pages à chaque push sur `main` (activer *Settings → Pages → Source : GitHub Actions*). Installable sur iPhone (Safari → Partager → « Sur l'écran d'accueil ») et Android (Chrome → « Installer l'application »).
+L'app est servie sous `/zikru` (`experiments.baseUrl` dans `app.json`). Le workflow `.github/workflows/pages.yml` publie `dist/` sur GitHub Pages à chaque push sur `main` (activer *Settings → Pages → Source : GitHub Actions*). Installable sur iPhone (Safari → Partager → « Sur l'écran d'accueil ») et Android (Chrome → « Installer l'application »). Sur Mac : Safari → Ajouter au Dock, ou le binaire universel décrit dans `desktop/README.md` (`.github/workflows/build-macos-universal.yml`, déclenchement manuel, Intel et Apple Silicon).
 
 ## Configuration (optionnelle)
 Copier `.env.example` vers `.env` et remplacer les valeurs `YOUR_*` :
