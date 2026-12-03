@@ -176,8 +176,14 @@ export function canAcceptFinish(p: { didJustFinish: boolean; playingIntent: bool
  * `didJustFinish` sans qu’un tic de progression ait mis `sawProgress` à vrai.
  * `nextLoadedToken` refuse aussi d’adopter le jeton sur cet événement de fin.
  * La fin réelle est alors jetée : le lecteur natif s’arrête, le verset suivant ne part pas,
- * et Lecture rejoue le même verset. `observePlayback` accepte cette fin sans prendre
- * la fin périmée collée au `replace()` du verset suivant.
+ * et Lecture rejoue le même verset.
+ *
+ * Le drapeau et la position n’arrivent pas toujours ensemble. Sur un verset très court,
+ * le seul tic peut déjà être dans la marge de fin (il n’armait pas `live`), expo-audio
+ * peut remettre la tête à 0 en même temps que `didJustFinish`, et la fin peut ne plus
+ * produire aucun statut (le lecteur s’est juste arrêté). `observePlayback` retient ces
+ * signaux d’un échantillon à l’autre et n’avance qu’une fois. `observeHold` couvre le
+ * silence qui suit, sans prendre la fin périmée collée au `replace()` du verset suivant.
  */
 export const HANDOFF_GUARD_MS = 400;
 
@@ -185,14 +191,31 @@ export type PlaybackWatch = {
   token: number;
   /** Un statut de ce chargement est arrivé avant la fin (fichier prêt ou lecture commencée). */
   live: boolean;
-  /** La tête de lecture a quitté 0 : une fin restée à 0 n’est pas la fin du verset. */
+  /** La tête de lecture a quitté 0 : une fin restée à 0 n’est pas la fin du verset, sauf drapeau après la durée du clip. */
   progressed: boolean;
+  /** `didJustFinish` vu sur ce chargement, même si la position n’était pas encore la fin. */
+  sawFinishFlag: boolean;
+  /** La tête est entrée dans la marge de fin pendant que ce chargement jouait. */
+  sawNearEnd: boolean;
+  /** Plus loin où la tête a été vue sur ce chargement. */
+  maxTime: number;
+  /** Dernière durée connue (> 0,3 s). Un statut de fin peut arriver avec `duration` à 0. */
+  knownDuration: number;
   /** Cette fin a déjà été livrée. */
   used: boolean;
 };
 
 export function beginLoadWatch(prev: PlaybackWatch | null): PlaybackWatch {
-  return { token: (prev?.token ?? 0) + 1, live: false, progressed: false, used: false };
+  return {
+    token: (prev?.token ?? 0) + 1,
+    live: false,
+    progressed: false,
+    sawFinishFlag: false,
+    sawNearEnd: false,
+    maxTime: 0,
+    knownDuration: 0,
+    used: false,
+  };
 }
 
 /** Fin de piste (même marge que la pause native, qui ne doit pas la confondre avec un appel). */
@@ -213,28 +236,78 @@ export type PlaybackSample = {
   isBuffering?: boolean;
 };
 
+function durationOf(w: PlaybackWatch, s: PlaybackSample): number {
+  return s.duration > 0.3 ? s.duration : w.knownDuration;
+}
+
+/** Le clip a eu le temps d’aller au bout (marge pour un statut un peu en avance sur l’horloge). */
+function clipHadTime(loadAgeMs: number, duration: number): boolean {
+  return duration > 0.3 && loadAgeMs + 200 >= duration * 1000;
+}
+
+function remember(w: PlaybackWatch, s: PlaybackSample): PlaybackWatch {
+  return {
+    ...w,
+    maxTime: Math.max(w.maxTime, Number.isFinite(s.currentTime) ? s.currentTime : 0),
+    knownDuration: s.duration > 0.3 ? s.duration : w.knownDuration,
+  };
+}
+
 /**
  * Décide si cet échantillon termine le verset en cours.
  * - pause, trou méditatif, mise en mémoire : on n’avance pas ;
- * - fin dans les 400 ms après un nouveau chargement, sans vie propre : c’est l’ancien fichier ;
- * - fin à la position 0 sans progression : pas une fin ;
- * - `didJustFinish` en fin de piste, même sans tic préalable, ou la piste arrêtée en fin après un vrai départ : on avance une fois.
+ * - fin dans les 400 ms après un nouveau chargement, sans vie propre et avant la durée du clip : c’est l’ancien fichier ;
+ * - `didJustFinish` et la position peuvent se suivre sur deux statuts : on retient le drapeau, puis la tête ;
+ * - un tic déjà dans la marge de fin compte comme une vraie lecture (verset plus court que l’intervalle) ;
+ * - `didJustFinish` en fin de piste, tête remise à 0 après la durée du clip, ou piste arrêtée en fin : on avance une fois.
  */
 export function observePlayback(w: PlaybackWatch, s: PlaybackSample): { kind: 'ignore' | 'finish'; watch: PlaybackWatch } {
   if (!s.playingIntent || s.waitingGap) return { kind: 'ignore', watch: w };
-  const end = reachedTrackEnd(s.currentTime, s.duration);
-  let watch = w;
+  let watch = remember(w, s);
+  const duration = durationOf(w, s);
+  const end = reachedTrackEnd(s.currentTime, duration);
+  const blind = !watch.live && s.loadAgeMs < HANDOFF_GUARD_MS;
+  if (s.didJustFinish && !blind) watch = { ...watch, sawFinishFlag: true };
+  if (!end && s.currentTime > 0.05 && duration > 0.3) watch = { ...watch, sawNearEnd: false };
   // « prêt » à la position 0 ne compte pas : c’est souvent encore l’instant du replace().
-  if (!s.didJustFinish && s.isLoaded && !end && !s.isBuffering && (s.nativePlaying || s.currentTime > 0.05)) {
-    watch = { ...watch, live: true, progressed: true };
+  // Un tic déjà dans la marge de fin compte : sinon un verset très court n’arme jamais `live`.
+  const parkedAtZero = s.currentTime <= 0.05 && !s.nativePlaying;
+  if (!s.didJustFinish && s.isLoaded && !s.isBuffering && !parkedAtZero && (s.nativePlaying || s.currentTime > 0.05)) {
+    watch = { ...watch, live: true, progressed: watch.progressed || s.currentTime > 0.05, sawNearEnd: watch.sawNearEnd || end };
+  } else if (end && s.currentTime > 0.05 && !blind) {
+    watch = { ...watch, sawNearEnd: true };
   }
   if (watch.used) return { kind: 'ignore', watch };
-  // iOS remet parfois la tête à 0 en même temps que didJustFinish, après une vraie lecture.
-  const resetAfterPlay = s.didJustFinish && watch.progressed && !s.nativePlaying && s.currentTime <= 0.05;
-  const finishLike = (s.didJustFinish && (end || resetAfterPlay)) || (!s.nativePlaying && end && watch.live && !s.isBuffering);
+  // iOS remet parfois la tête à 0 en même temps que didJustFinish, après une vraie lecture
+  // ou, sans aucun tic, une fois que la durée du clip s’est écoulée.
+  const resetAfterPlay = s.didJustFinish && watch.progressed && !s.nativePlaying && !s.isBuffering && s.currentTime <= 0.05;
+  const resetAfterShort =
+    s.didJustFinish && !s.nativePlaying && !s.isBuffering && s.currentTime <= 0.05 && clipHadTime(s.loadAgeMs, duration) && s.loadAgeMs >= HANDOFF_GUARD_MS;
+  const finishLike =
+    (s.didJustFinish && (end || resetAfterPlay || resetAfterShort)) || (!s.nativePlaying && end && (watch.live || watch.sawFinishFlag) && !s.isBuffering);
   if (!finishLike) return { kind: 'ignore', watch };
-  if (!watch.live && s.loadAgeMs < HANDOFF_GUARD_MS) return { kind: 'ignore', watch };
-  return { kind: 'finish', watch: { ...watch, used: true } };
+  const timedOut = s.didJustFinish && !s.nativePlaying && !s.isBuffering && (end || s.currentTime <= 0.05) && clipHadTime(s.loadAgeMs, duration);
+  if (!watch.live && s.loadAgeMs < HANDOFF_GUARD_MS && !timedOut) return { kind: 'ignore', watch };
+  return { kind: 'finish', watch: { ...watch, used: true, sawNearEnd: true } };
+}
+
+/**
+ * Le lecteur s’est tu sans nouvel événement (fin iOS/tvOS sans `didJustFinish`, ou `ended` web non émis).
+ * On n’avance que si CE chargement a vraiment joué et que la tête est en fin de piste (ou l’a été).
+ * La position encore affichée juste après un `replace()` ne compte pas.
+ */
+export function observeHold(w: PlaybackWatch, s: PlaybackSample): { kind: 'ignore' | 'finish'; watch: PlaybackWatch } {
+  if (!s.playingIntent || s.waitingGap || s.isBuffering || s.nativePlaying || w.used) return { kind: 'ignore', watch: w };
+  if (!w.live && !w.sawNearEnd && !w.sawFinishFlag) return { kind: 'ignore', watch: w };
+  const duration = durationOf(w, s);
+  const endNow = reachedTrackEnd(s.currentTime, duration);
+  const endLatched = w.sawNearEnd || reachedTrackEnd(w.maxTime, w.knownDuration);
+  const resetHead = s.currentTime <= 0.05;
+  const proven =
+    endNow || endLatched || (w.sawFinishFlag && resetHead && clipHadTime(s.loadAgeMs, duration) && s.loadAgeMs >= HANDOFF_GUARD_MS);
+  if (!proven) return { kind: 'ignore', watch: w };
+  if (!w.live && s.loadAgeMs < HANDOFF_GUARD_MS) return { kind: 'ignore', watch: w };
+  return { kind: 'finish', watch: { ...w, used: true, sawNearEnd: true } };
 }
 
 /**
