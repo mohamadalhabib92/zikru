@@ -29,7 +29,7 @@ Météo indisponible hors ligne	Weather unavailable offline	الطقس غير م
 Régler mon lieu	Set my location	تحديد موقعي
 Pour des horaires et une qibla exacts.	For accurate prayer times and qibla.	لمواقيت صلاة واتجاه قبلة دقيقين.
 Boussole et distance à la Ka‘ba	Compass and distance to the Ka‘ba	البوصلة والمسافة إلى الكعبة
-Bague / compteur connecté	Ring / connected counter	خاتم / عدّاد متصل
+Compteurs Bluetooth compatibles	Compatible Bluetooth counters	عدّادات بلوتوث متوافقة
 Mashriqi & Maghribi	Mashriqi & Maghribi	المشرقي والمغربي
 Tariqa Tijaniyya	Tijani Tariqa	الطريقة التجانية
 Wird, wazifa, haylala	Wird, wazifa, haylala	الورد، الوظيفة، الهيللة
@@ -123,7 +123,7 @@ Choisi manuellement.	Set manually.	مُختار يدويًا.
 Suit l’école choisie ci-dessus.	Follows the school chosen above.	يتبع المذهب المختار أعلاه.
 Set manually.	Set manually.	مُختار يدويًا.
 Follows the school above.	Follows the school above.	يتبع المذهب المختار أعلاه.
-Tasbih électronique, anneau de dhikr, télécommande	Electronic tasbih, dhikr ring, remote	مسبحة إلكترونية، خاتم ذكر، جهاز تحكم
+Tasbih électronique, compteur de dhikr Bluetooth, télécommande	Electronic tasbih, Bluetooth dhikr counter, remote	مسبحة إلكترونية، عدّاد ذكر بالبلوتوث، جهاز تحكم
 Synchronisation (Supabase)	Sync (Supabase)	المزامنة (Supabase)
 Configuré	Configured	مُهيّأ
 Validation savante	Scholarly review	المراجعة العلمية
@@ -153,7 +153,7 @@ Web Bluetooth	Web Bluetooth	بلوتوث الويب
 État adaptateur	Adapter state	حالة المحوّل
 (sans nom)	(no name)	(بلا اسم)
 Erreur affichée	Displayed error	الخطأ المعروض
-Pour comprendre une connexion qui échoue : lancez un scan, connectez l’appareil depuis l’écran Compteur Bluetooth, puis copiez le journal et joignez-le à votre demande d’aide. Aucune donnée n’est envoyée automatiquement.	To understand a failing connection: start a scan, connect the device from the Bluetooth counter screen, then copy the log and attach it to your help request. No data is sent automatically.	لفهم سبب فشل الاتصال: ابدأ البحث، ثم صِل الجهاز من شاشة عدّاد البلوتوث، ثم انسخ السجل وأرفقه بطلب المساعدة. لا تُرسل أي بيانات تلقائيًا.
+Pour comprendre une connexion qui échoue : lancez un scan, connectez l’appareil depuis l’écran Compteurs Bluetooth compatibles, puis copiez le journal et joignez-le à votre demande d’aide. Aucune donnée n’est envoyée automatiquement.	To understand a failing connection: start a scan, connect the device from the Compatible Bluetooth counters screen, then copy the log and attach it to your help request. No data is sent automatically.	لفهم سبب فشل الاتصال: ابدأ البحث، ثم صِل الجهاز من شاشة عدّادات بلوتوث المتوافقة، ثم انسخ السجل وأرفقه بطلب المساعدة. لا تُرسل أي بيانات تلقائيًا.
 État	Status	الحالة
 Actualiser	Refresh	تحديث
 Copier le journal	Copy the log	نسخ السجل
@@ -166,7 +166,7 @@ Scanner (sans filtre)	Scan (no filter)	بحث (دون تصفية)
 Scanner (services connus)	Scan (known services)	بحث (الخدمات المعروفة)
 Arrêter	Stop	إيقاف
 Afficher tous les appareils	Show all devices	عرض جميع الأجهزة
-Dépannage uniquement, non mémorisé. Par défaut, Zikru ignore tout ce qui n’est ni un compteur de dhikr (tasbih, bague ZKR-R1…) ni des écouteurs, et ne s’y connecte jamais automatiquement.	Troubleshooting only, not remembered. By default, Zikru ignores anything that is neither a dhikr counter (tasbih, ZKR-R1 ring…) nor earphones, and never connects to it automatically.	للتشخيص فقط، ولا يُحفظ. افتراضيًا يتجاهل ذِكرو كل ما ليس عدّاد ذكر (مسبحة، خاتم ZKR-R1…) ولا سماعات، ولا يتصل به تلقائيًا أبدًا.
+Dépannage uniquement, non mémorisé. Par défaut, Zikru ignore tout ce qui n’est ni un compteur de dhikr (tasbih, iQibla, BW…) ni des écouteurs, et ne s’y connecte jamais automatiquement.	Troubleshooting only, not remembered. By default, Zikru ignores anything that is neither a dhikr counter (tasbih, iQibla, BW…) nor earphones, and never connects to it automatically.	للتشخيص فقط، ولا يُحفظ. افتراضيًا يتجاهل ذِكرو كل ما ليس عدّاد ذكر (مسبحة، iQibla، ‏BW…) ولا سماعات، ولا يتصل به تلقائيًا أبدًا.
 Aucun appareil vu pour l’instant.	No device seen yet.	لم يُرصد أي جهاز بعد.
 appareil(s) non reconnu(s) masqué(s) (ni compteur, ni écouteurs).	unrecognised device(s) hidden (neither counter nor earphones).	جهاز (أجهزة) غير معروفة مخفيّة (ليست عدّادًا ولا سماعات).
 écouteurs	earphones	سماعات
@@ -183,7 +183,7 @@ Recherche automatique du compteur (il se reconnecte dès qu’il est allumé et 
 Aucun appareil connecté.	No device connected.	لا يوجد جهاز متصل.
 Problème de connexion.	Connection problem.	مشكلة في الاتصال.
 Diagnostic	Diagnostics	التشخيص
-Tasbih électronique, anneau de dhikr ou télécommande : chaque appui ajoute +1 au compteur de session (	Electronic tasbih, dhikr ring or remote: each press adds +1 to the session counter (	مسبحة إلكترونية أو خاتم ذكر أو جهاز تحكم: كل ضغطة تضيف ‎+1 إلى عدّاد الجلسة (
+Tasbih électronique, compteur de dhikr Bluetooth ou télécommande : chaque appui ajoute +1 au compteur de session (	Electronic tasbih, Bluetooth dhikr counter or remote: each press adds +1 to the session counter (	مسبحة إلكترونية أو عدّاد ذكر بالبلوتوث أو جهاز تحكم: كل ضغطة تضيف ‎+1 إلى عدّاد الجلسة (
 Appuis faits pendant que l’appareil était déconnecté, ajoutés une seule fois à la session et à l’historique.	Presses made while the device was disconnected, added once to the session and history.	ضغطات تمت أثناء انقطاع الجهاز، أُضيفت مرة واحدة إلى الجلسة والسجل.
 Appareil sans nom	Unnamed device	جهاز بلا اسم
 C’est le mien	It’s mine	إنه جهازي
@@ -220,7 +220,7 @@ Rechercher	Search	بحث
 Reconnecter	Reconnect	إعادة الاتصال
 Arrêter la recherche	Stop searching	إيقاف البحث
 Appareils à proximité	Nearby devices	الأجهزة القريبة
-Seuls les compteurs de dhikr (tasbih, zikr, iQibla, BW…, bague ZKR-R1) et les écouteurs sont listés ; les autres appareils Bluetooth sont ignorés. Appuyez une fois sur le bouton du compteur pour le réveiller.	Only dhikr counters (tasbih, zikr, iQibla, BW…, ZKR-R1 ring) and earphones are listed; other Bluetooth devices are ignored. Press the counter’s button once to wake it up.	تُعرض عدّادات الذكر فقط (مسبحة، ذكر، iQibla، ‏BW…، خاتم ZKR-R1) والسماعات؛ وتُتجاهل أجهزة البلوتوث الأخرى. اضغط زر العدّاد مرة واحدة لإيقاظه.
+Seuls les compteurs de dhikr (tasbih, zikr, iQibla, BW…) et les écouteurs sont listés ; les autres appareils Bluetooth sont ignorés. Appuyez une fois sur le bouton du compteur pour le réveiller.	Only dhikr counters (tasbih, zikr, iQibla, BW…) and earphones are listed; other Bluetooth devices are ignored. Press the counter’s button once to wake it up.	تُعرض عدّادات الذكر فقط (مسبحة، ذكر، iQibla، ‏BW…) والسماعات؛ وتُتجاهل أجهزة البلوتوث الأخرى. اضغط زر العدّاد مرة واحدة لإيقاظه.
 Écouteurs	Earphones	السماعات
 Sans nom	Unnamed	بلا اسم
 Hors liste (mode diagnostic) ·	Not listed (diagnostic mode) ·	خارج القائمة (وضع التشخيص) ·
@@ -247,8 +247,8 @@ Nombre d’appuis	Number of presses	عدد الضغطات
 Démarrer l’apprentissage	Start learning	بدء التعلّم
 Connectez d’abord l’appareil.	Connect the device first.	صِل الجهاز أولًا.
 Apprentissage non concluant	Learning inconclusive	لم ينجح التعلّم
-Télécommande / anneau clavier (HID)	Remote / keyboard ring (HID)	جهاز تحكم / خاتم لوحة مفاتيح (HID)
-Associez d’abord l’anneau-télécommande ou le clavier dans Réglages › Bluetooth. Puis touchez la zone ci-dessous : tant qu’elle est active, chaque touche Entrée / Espace / flèche reçue ajoute +1.	First pair the remote ring or keyboard in Settings › Bluetooth. Then tap the area below: while it is active, each Enter / Space / arrow key received adds +1.	اقرن أولًا خاتم التحكم أو لوحة المفاتيح من الإعدادات › البلوتوث. ثم المس المنطقة أدناه: ما دامت نشطة، يضيف كل ضغط على Enter أو المسافة أو الأسهم ‎+1.
+Télécommande / compteur clavier (HID)	Remote / keyboard counter (HID)	جهاز تحكم / عدّاد لوحة مفاتيح (HID)
+Associez d’abord la télécommande ou le clavier dans Réglages › Bluetooth. Puis touchez la zone ci-dessous : tant qu’elle est active, chaque touche Entrée / Espace / flèche reçue ajoute +1.	First pair the remote or keyboard in Settings › Bluetooth. Then tap the area below: while it is active, each Enter / Space / arrow key received adds +1.	اقرن أولًا جهاز التحكم أو لوحة المفاتيح من الإعدادات › البلوتوث. ثم المس المنطقة أدناه: ما دامت نشطة، يضيف كل ضغط على Enter أو المسافة أو الأسهم ‎+1.
 Compter les touches du clavier / de la télécommande	Count keyboard / remote keys	عدّ ضغطات لوحة المفاتيح / جهاز التحكم
 Zone de capture : touchez ici, puis utilisez la télécommande	Capture area: tap here, then use the remote	منطقة الالتقاط: المس هنا ثم استخدم جهاز التحكم
 Touches :	Keys:	الضغطات:
@@ -257,7 +257,7 @@ Appuyez sur la télécommande…	Press the remote…	اضغط على جهاز ا
 Apprendre une touche	Learn a key	تعلّم مفتاح
 Touches par défaut	Default keys	المفاتيح الافتراضية
 iOS ne transmet pas les touches de volume aux apps : réglez la télécommande en mode Entrée/flèches si possible.	iOS does not pass volume keys to apps: set the remote to Enter/arrow mode if possible.	لا يمرّر iOS مفاتيح الصوت إلى التطبيقات: اضبط جهاز التحكم على وضع Enter/الأسهم إن أمكن.
-Beaucoup d’anneaux-télécommandes et de cliqueurs se connectent comme un clavier (via les réglages Bluetooth du système, pas ici). Le Bluetooth web ne peut pas les lire directement : Zikru écoute donc leurs touches quand l’app est au premier plan.	Many remote rings and clickers connect as a keyboard (through the system’s Bluetooth settings, not here). Web Bluetooth cannot read them directly, so Zikru listens to their keys while the app is in the foreground.	كثير من خواتم التحكم والنقّارات تتصل كلوحة مفاتيح (عبر إعدادات البلوتوث في النظام، لا من هنا). لا يستطيع بلوتوث الويب قراءتها مباشرة، لذا يستمع ذِكرو إلى مفاتيحها ما دام التطبيق في الواجهة.
+Beaucoup de télécommandes et de cliqueurs se connectent comme un clavier (via les réglages Bluetooth du système, pas ici). Le Bluetooth web ne peut pas les lire directement : Zikru écoute donc leurs touches quand l’app est au premier plan.	Many remotes and clickers connect as a keyboard (through the system’s Bluetooth settings, not here). Web Bluetooth cannot read them directly, so Zikru listens to their keys while the app is in the foreground.	كثير من أجهزة التحكم والنقّارات تتصل كلوحة مفاتيح (عبر إعدادات البلوتوث في النظام، لا من هنا). لا يستطيع بلوتوث الويب قراءتها مباشرة، لذا يستمع ذِكرو إلى مفاتيحها ما دام التطبيق في الواجهة.
 Les touches de volume ne sont pas transmises aux pages web par tous les navigateurs mobiles.	Not all mobile browsers pass volume keys to web pages.	لا تمرّر جميع متصفحات الهاتف مفاتيح الصوت إلى صفحات الويب.
 Retour à chaque appui	Feedback on each press	تنبيه عند كل ضغطة
 Vibration	Vibration	اهتزاز
@@ -375,5 +375,100 @@ Lecture des données locales impossible	Unable to read local data	تعذّرت �
 Vos appuis sont gardés en mémoire et seront enregistrés dès que possible (nouvel essai automatique). Si le stockage du téléphone est plein, libérez de la place. Ne fermez pas l’app tant que ce message est affiché.	Your presses are kept in memory and will be saved as soon as possible (automatic retry). If the phone’s storage is full, free up some space. Don’t close the app while this message is shown.	ضغطاتك محفوظة في الذاكرة وستُسجَّل في أقرب وقت (إعادة محاولة تلقائية). إن كانت ذاكرة الهاتف ممتلئة فأفرغ بعض المساحة. لا تغلق التطبيق ما دامت هذه الرسالة ظاهرة.
 Compris	Got it	حسنًا
 Zikru a rencontré une erreur	Zikru ran into an error	واجه ذِكرو خطأً
-Vos données restent sur l'appareil. Touchez « Réessayer » ; si l'erreur persiste, faites une capture de cet écran.	Your data stays on the device. Tap “Retry”; if the error persists, take a screenshot of this screen.	بياناتك باقية على الجهاز. المس «إعادة المحاولة»؛ وإن استمر الخطأ فالتقط صورة لهذه الشاشة.
+Vos données restent sur l’appareil. Touchez « Réessayer » ; si l’erreur persiste, faites une capture de cet écran.	Your data stays on the device. Tap “Retry”; if the error persists, take a screenshot of this screen.	بياناتك باقية على الجهاز. المس «إعادة المحاولة»؛ وإن استمر الخطأ فالتقط صورة لهذه الشاشة.
 Chargement	Loading	جارٍ التحميل
+Récitation hors ligne	Offline recitation	تلاوة دون اتصال
+Le récitateur choisi se télécharge tout seul, en Wi-Fi. La sourate ouverte passe en premier. Les fichiers ne vont pas dans iCloud.	The chosen reciter downloads by itself, on Wi-Fi. The open surah goes first. The files are not copied to iCloud.	يُنزَّل القارئ المختار وحده عبر Wi-Fi. السورة المفتوحة أولًا. الملفات لا تُنسخ إلى iCloud.
+{c}/114 sourates · {name}	{c}/114 surahs · {name}	{c}/114 سورة · {name}
+Autoriser le réseau mobile	Allow mobile data	السماح بشبكة الجوال
+En attente du Wi-Fi	Waiting for Wi-Fi	في انتظار Wi-Fi
+Hors ligne : le téléchargement reprendra	Offline: the download will resume	دون اتصال: سيتابع التنزيل
+Pas assez d’espace libre (200 Mo à garder)	Not enough free space (keep 200 MB)	لا توجد مساحة كافية (يُترك 200 م.ب)
+{name} · sourate {s}	{name} · surah {s}	{name} · سورة {s}
+Calendrier de régularité	Regularity calendar	تقويم الانتظام
+{n} dhikr	{n} dhikr	{n} ذكر
+{a}/{b} jours d’objectifs	{a}/{b} goal days	{a}/{b} أيام أهداف
+Constance	Steadiness	الاستمرار
+Privé, sur cet appareil. Aucune comparaison.	Private, on this device. No comparison.	خاص، على هذا الجهاز. دون أي مقارنة.
+Série de dhikr	Dhikr streak	سلسلة الذكر
+{n} jours	{n} days	{n} أيام
+Meilleure série : {n} jours	Best streak: {n} days	أفضل سلسلة: {n} أيام
+Un jour manqué par semaine est une grâce : il ne casse pas la série. Un deuxième jour manqué la même semaine l’arrête. Un jour en dispense ne compte pas. Aujourd’hui ne casse rien tant qu’il n’est pas fini.	One missed day per week is a grace: it does not break the streak. A second missed day the same week ends it. A dispensed day does not count. Today breaks nothing until it is finished.	يوم فائت في الأسبوع رحمة: لا يقطع السلسلة. واليوم الفائت الثاني في الأسبوع نفسه يوقفها. ويوم العذر لا يُحتسب. واليوم الحالي لا يقطع شيئًا قبل انتهائه.
+Grâce restante cette semaine : {n}	Grace left this week: {n}	الرحمة المتبقية هذا الأسبوع: {n}
+Série d’objectifs	Goal streak	سلسلة الأهداف
+Ce n’est pas le nombre de dhikr : seulement les jours où chaque objectif actif a été atteint.	This is not the dhikr count: only the days when every active goal was met.	هذا ليس عدد الذكر: فقط الأيام التي تحقق فيها كل هدف نشط.
+Douze semaines	Twelve weeks	اثنا عشر أسبوعًا
+La teinte suit le volume de dhikr. Le liseré doré marque un jour d’objectifs atteints. Les deux ne s’additionnent pas.	The shade follows the dhikr volume. The gold edge marks a day when goals were met. The two are never added together.	تتبّع الدرجة حجم الذكر. والحاشية الذهبية تعلّم يوم تحقق الأهداف. ولا يُجمع الاثنان.
+Calendrier de douze semaines	Twelve-week calendar	تقويم اثني عشر أسبوعًا
+{day} : {n} dhikr, {p} pages	{day}: {n} dhikr, {p} pages	{day}: {n} ذكر، {p} صفحات
+objectifs atteints	goals met	أهداف تحققت
+Dhikr par semaine	Dhikr per week	الذكر في الأسبوع
+Jours d’objectifs par semaine	Goal days per week	أيام الأهداف في الأسبوع
+Pages terminées par jour. Un jour de lecture est noté à part : le nombre de versets n’est pas enregistré, nous ne l’inventons pas.	Finished pages per day. A reading day is noted separately: the verse count is not stored, and we do not invent it.	الصفحات المكتملة في اليوم. ويُذكر يوم القراءة على حدة: عدد الآيات غير محفوظ، ولا نخترعه.
+{n} pages	{n} pages	{n} صفحات
+Aucune lecture notée sur cette période.	No reading noted in this period.	لا قراءة مسجّلة في هذه الفترة.
+Jalons	Milestones	معالم
+Des repères discrets, pas une compétition. Al-ḥamdu li-llāh.	Quiet markers, not a contest. Al-ḥamdu li-llāh.	علامات هادئة، ليست مسابقة. الحمد لله.
+{n} jours de présence	{n} days of presence	{n} أيام حضور
+L’année	The year	السنة
+Calendrier de l’année	Year calendar	تقويم السنة
+Dhikr par mois	Dhikr per month	الذكر في الشهر
+L’année complète	The full year	السنة الكاملة
+La série et les douze semaines restent gratuites. L’historique d’un an est dans Premium.	The streak and the twelve weeks stay free. A year of history is part of Premium.	السلسلة والاثنا عشر أسبوعًا تبقى مجانية. وسجل السنة ضمن بريميوم.
+Voir Premium	See Premium	عرض بريميوم
+Objectifs du jour	Today’s goals	أهداف اليوم
+Texte source	Source text	النص المصدر
+Passage incertain : {t}	Uncertain passage: {t}	موضع غير مؤكد: {t}
+Formule {n}	Formula {n}	الصيغة {n}
+Nombre de répétitions de la formule {n}	Repetitions of formula {n}	عدد تكرار الصيغة {n}
+À confirmer	To confirm	للتأكيد
+Recette comprise	Recipe understood	الوصفة مفهومة
+Source : {t}	Source: {t}	المصدر: {t}
+But : {t}	Aim: {t}	الغاية: {t}
+Variante : {t}	Variant: {t}	رواية: {t}
+Total des répétitions des étapes : {n}	Total repetitions of the steps: {n}	مجموع تكرار الخطوات: {n}
+Le texte annonce {n}.	The text states {n}.	النص يذكر {n}.
+Vérifiez chaque formule, son nombre et sa dédicace. Rien n’est enregistré avant votre confirmation. Cela reste privé.	Check each formula, its count and its dedication. Nothing is saved before you confirm. It stays private.	تحقّق من كل صيغة وعددها وإهدائها. لا يُحفظ شيء قبل تأكيدك. يبقى هذا خاصًا.
+Confiance {n} pour cent	Confidence {n} percent	الثقة {n} في المئة
+Confiance {n} %	Confidence {n}%	الثقة {n} ٪
+Dédicace	Dedication	الإهداء
+Aucune dédicace lue	No dedication read	لم يُقرأ إهداء
+Dédicace de l’étape {n}	Dedication of step {n}	إهداء الخطوة {n}
+Cette étape ne sera pas enregistrée.	This step will not be saved.	لن تُحفظ هذه الخطوة.
+Retirer cette étape	Remove this step	إزالة هذه الخطوة
+Dédicace : {t}	Dedication: {t}	الإهداء: {t}
+Prérequis : vous pouvez passer cette étape.	Prerequisite: you may skip this step.	شرط سابق: يمكنك تجاوز هذه الخطوة.
+Prérequis optionnel	Optional prerequisite	شرط سابق اختياري
+Étape	Step	خطوة
+Invocation finale	Final invocation	الدعاء الختامي
+Inclure ce prérequis	Include this prerequisite	تضمين هذا الشرط
+Prérequis laissé de côté	Prerequisite left aside	شرط سابق متروك
+Istikhraj	Istikhraj	استخراج
+Calcul des lettres, sans promesse d’effet	A sum of letters, with no promised effect	حساب حروف، دون وعد بأثر
+Alif madda (آ)	Alif madda (آ)	ألف مد (آ)
+1 · un alif	1 · one alif	1 · ألف واحد
+2 · alif et madd	2 · alif and madd	2 · ألف ومد
+Shadda	Shadda	شدة
+Alif waslah (ٱ)	Alif waslah (ٱ)	ألف وصل (ٱ)
+1 · comme alif	1 · as alif	1 · كالألف
+0 · ignoré	0 · ignored	0 · يُتجاهل
+Les voyelles, le sukūn, l’alif suscrit et le tatwīl sont ignorés. La shadda compte une fois, sauf si vous demandez deux. آ compte 1, sauf si vous demandez 2. Un texte sans sens connu se calcule quand même : ce n’est qu’une somme de lettres.	Vowels, sukūn, the superscript alif and the tatwīl are ignored. A shadda counts once, unless you ask for twice. آ counts as 1, unless you ask for 2. A text with no known meaning is still calculated: it is only a sum of letters.	تُتجاهل الحركات والسكون والألف الخنجرية والتطويل. الشدة تُحسب مرة، إلا إذا طلبتم مرتين. آ تُحسب 1، إلا إذا طلبتم 2. والنص بلا معنى معروف يُحسب أيضًا: هو مجموع حروف فحسب.
+Réduction : {n}	Digit sum: {n}	جمع الأرقام: {n}
+Abjad saghir : {n}	Abjad saghir: {n}	الأبجد الصغير: {n}
+Créer un compteur de {n}	Create a counter of {n}	إنشاء عدّاد من {n}
+Le nombre devient l’objectif du compteur. Le texte reste celui que vous avez saisi, même s’il n’a pas de sens connu.	The number becomes the counter’s goal. The text stays what you entered, even if it has no known meaning.	يصير العدد هدف العدّاد. ويبقى النص كما أدخلتموه، حتى إن لم يكن له معنى معروف.
+NOMS DE CETTE VALEUR	NAMES OF THIS VALUE	أسماء بهذه القيمة
+Chercher un nombre	Look up a number	ابحث عن عدد
+Par exemple 66	For example 66	مثلاً 66
+Nombre à chercher parmi les 99 Noms	Number to look up among the 99 Names	عدد يُبحث عنه في الأسماء التسعة والتسعين
+Seuls les 99 Noms de la liste de l’app (Tirmidhī 3507, énumération faible) sont proposés, sans l’article. Aucun effet n’est affirmé.	Only the 99 Names in the app’s list (Tirmidhī 3507, a weak enumeration) are offered, without the article. No effect is claimed.	لا تُقترح إلا الأسماء التسعة والتسعون من قائمة التطبيق (الترمذي 3507، سرد ضعيف)، دون أداة التعريف. لا يُدّعى أي أثر.
+Ordre maghribi vérifié : ص 60, ض 90, س 300, ظ 800, غ 900, ش 1000. Source : G. S. Colin, « Abjad », Encyclopaedia of Islam, 2e éd.	Maghribi order checked: ص 60, ض 90, س 300, ظ 800, غ 900, ش 1000. Source: G. S. Colin, “Abjad”, Encyclopaedia of Islam, 2nd ed.	الترتيب المغربي المتحقق: ص 60، ض 90، س 300، ظ 800، غ 900، ش 1000. المصدر: كولين، موسوعة الإسلام، الطبعة الثانية، «أبجد».
+Aucun des 99 Noms de cette liste ne vaut {n}.	None of the 99 Names in this list equals {n}.	لا يساوي أي اسم من هذه القائمة {n}.
+La note « 50 » de la recette additionne trois mots, pas un seul Nom : {a} {x} + {b} {y} + {c} {z}. الأحد n’est pas dans la liste de Tirmidhī utilisée ici.	The recipe’s note “50” adds three words, not one Name: {a} {x} + {b} {y} + {c} {z}. Al-Aḥad is not in the Tirmidhī list used here.	ملاحظة «50» في الوصفة تجمع ثلاث كلمات، لا اسمًا واحدًا: {a} {x} + {b} {y} + {c} {z}. و«الأحد» ليس في قائمة الترمذي المستعملة هنا.
+Noms de cette valeur : {t}	Names of this value: {t}	أسماء بهذه القيمة: {t}
+Abjad, mashriqi et maghribi	Abjad, mashriqi and maghribi	أبجد، مشرقي ومغربي
+Une fois	Once	مرة واحدة
+Deux fois	Twice	مرتان
+La note « 50 » additionne trois mots, pas un seul Nom.	The note “50” adds three words, not one Name.	ملاحظة «50» تجمع ثلاث كلمات، لا اسمًا واحدًا.
+الأحد n’est pas dans la liste de Tirmidhī utilisée ici.	Al-Aḥad is not in the Tirmidhī list used here.	«الأحد» ليس في قائمة الترمذي المستعملة هنا.
+Ce nom n’est pas dans la liste de Tirmidhī utilisée ici.	This name is not in the Tirmidhī list used here.	هذا الاسم ليس في قائمة الترمذي المستعملة هنا.

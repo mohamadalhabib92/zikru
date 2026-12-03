@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, TextInput, View } from 'react-native';
+import { TVPressable as Pressable } from '@/ui/tv-pressable';
+import { KbInput } from '@/ui/keyboard-done';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { computeAbjad } from '@/lib/abjad';
@@ -16,6 +18,7 @@ import { SURAHS } from '@/lib/surahs';
 import { useZikrs } from '@/lib/zikrs';
 import { Ionicons } from '@/ui/kit';
 import { Arabic, LMuted, Pill } from '@/ui/light';
+import { VerrePanel } from '@/ui/verre';
 import { brand as b } from '@/ui/theme';
 import { ImportText } from './ImportText';
 import { AbjadBadge, LBtn, nameItem, type DraftItem } from './parts';
@@ -48,19 +51,12 @@ const input = {
 
 function Row({ title, sub, ar, abjadAr, onAdd }: { title: string; sub?: string; ar: string; abjadAr?: string; onAdd: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
+    <VerrePanel
       accessibilityLabel={L('Ajouter {x}', { x: L(title) })}
       onPress={onAdd}
-      style={({ pressed }) => ({
-        backgroundColor: b.paper,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: b.line,
-        padding: 12,
-        marginBottom: 8,
-        opacity: pressed ? 0.8 : 1,
-      })}
+      radius={14}
+      padding={12}
+      containerStyle={{ marginBottom: 8 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <View style={{ flex: 1 }}>
@@ -75,7 +71,7 @@ function Row({ title, sub, ar, abjadAr, onAdd }: { title: string; sub?: string; 
       <View style={{ marginTop: 6 }}>
         <AbjadBadge ar={abjadAr ?? ar} compact />
       </View>
-    </Pressable>
+    </VerrePanel>
   );
 }
 
@@ -84,21 +80,21 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
   const [n, setN] = useState<number | null>(null);
   const [from, setFrom] = useState('1');
   const [to, setTo] = useState('');
-  const [data, setData] = useState<SurahText | null>(null);
-  const [err, setErr] = useState(false);
+  const [slot, setSlot] = useState<{ n: number; data: SurahText | null; err: boolean } | null>(null);
+  const data = slot && slot.n === n ? slot.data : null;
+  const err = !!(slot && slot.n === n && slot.err);
   const fr = translationFor('fr');
   useEffect(() => {
     if (!n) return;
     let alive = true;
-    setData(null);
-    setErr(false);
-    getSurah(n, fr.id)
-      .then((d) => alive && setData(d))
-      .catch(() => alive && setErr(true));
+    const id = n;
+    getSurah(id, fr.id)
+      .then((d) => alive && setSlot({ n: id, data: d, err: false }))
+      .catch(() => alive && setSlot({ n: id, data: null, err: true }));
     return () => {
       alive = false;
     };
-  }, [n]);
+  }, [n, fr.id]);
   const surahs = useMemo(() => {
     const q = norm(sq.trim());
     if (!q) return SURAHS;
@@ -107,16 +103,18 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
   }, [sq]);
   // Recherche de versets hors-ligne (arabe sans diacritiques, « 2:255 », ou traduction si téléchargée).
   const [vh, setVh] = useState<VerseHit[]>([]);
+  const qTrim = sq.trim();
+  const verseHits = qTrim.length < 3 || /^\d+$/.test(qTrim) ? [] : vh;
   useEffect(() => {
     const q = sq.trim();
-    if (q.length < 3 || /^\d+$/.test(q)) return setVh([]);
+    if (q.length < 3 || /^\d+$/.test(q)) return;
     let alive = true;
     const h = setTimeout(() => searchVerses(q, fr.id, 12).then((r) => alive && setVh(r.hits)).catch(() => {}), 200);
     return () => {
       alive = false;
       clearTimeout(h);
     };
-  }, [sq]);
+  }, [sq, fr.id]);
   const pick = (v: VerseHit) => {
     setN(v.s);
     setFrom(String(v.a));
@@ -126,10 +124,10 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
     return (
       <View>
         <TextInput value={sq} onChangeText={setSq} placeholder={L("Sourate, verset (2:255) ou mots en arabe")} placeholderTextColor={b.inkMuted} style={input} accessibilityLabel={L("Rechercher une sourate ou un verset")} autoCorrect={false} />
-        {vh.length ? (
+        {verseHits.length ? (
           <View style={{ marginTop: 8 }}>
             <LMuted style={{ fontSize: 12, fontWeight: '700' }}>Versets (hors-ligne)</LMuted>
-            {vh.map((v) => (
+            {verseHits.map((v) => (
               <Pressable
                 key={`${v.s}:${v.a}`}
                 accessibilityRole="button"
@@ -203,24 +201,15 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
         }}
       >
         <LMuted>Verset</LMuted>
-        <TextInput value={from} onChangeText={setFrom} keyboardType="number-pad" style={[input, { width: 70 }]} accessibilityLabel={L("Premier verset")} />
+        <KbInput value={from} onChangeText={setFrom} keyboardType="number-pad" style={[input, { width: 70 }]} accessibilityLabel={L("Premier verset")} />
         <LMuted>à</LMuted>
-        <TextInput value={to} onChangeText={setTo} keyboardType="number-pad" placeholder={String(a)} placeholderTextColor={b.inkMuted} style={[input, { width: 70 }]} accessibilityLabel={L("Dernier verset (facultatif)")} />
+        <KbInput value={to} onChangeText={setTo} keyboardType="number-pad" placeholder={String(a)} placeholderTextColor={b.inkMuted} style={[input, { width: 70 }]} accessibilityLabel={L("Dernier verset (facultatif)")} />
       </View>
       <LMuted style={{ fontSize: 11, marginTop: 4 }}>Jusqu’à 20 versets consécutifs.</LMuted>
       {!data ? (
         <View style={{ padding: 20, alignItems: 'center' }}>{err ? <LMuted>Impossible de charger la sourate (connexion requise la première fois).</LMuted> : <ActivityIndicator color={b.green} />}</View>
       ) : (
-        <View
-          style={{
-            backgroundColor: b.paper,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: b.line,
-            padding: 12,
-            marginTop: 10,
-          }}
-        >
+        <VerrePanel radius={14} padding={12} containerStyle={{ marginTop: 10 }}>
           <Text style={{ color: b.green, fontWeight: '800' }}>{L('Coran {r}', { r: ref })}</Text>
           <Arabic size={21} style={{ marginTop: 6 }}>
             {ar}
@@ -247,7 +236,7 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
             />
           </View>
           <LMuted style={{ fontSize: 11, marginTop: 6 }}>{L('Texte : Tanzil / api.alquran.cloud · traduction {t}', { t: fr.label })}</LMuted>
-        </View>
+        </VerrePanel>
       )}
     </View>
   );
@@ -349,7 +338,7 @@ export function ItemPicker({ visible, onAdd, onClose }: { visible: boolean; onAd
             hitSlop={8}
             style={{
               paddingHorizontal: 12,
-              minHeight: 36,
+              minHeight: 44,
               borderRadius: 18,
               backgroundColor: b.gold,
               justifyContent: 'center',

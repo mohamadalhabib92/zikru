@@ -2,9 +2,12 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { Text } from '@/ui/Text';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
 import { LBtn, fmt, shareZikr } from '@/components/zikr/parts';
+import { dhikrCardDraft } from '@/lib/share-card';
 import { PatternBg } from '@/components/zikru/Pattern';
 import { compositionTotals, dayKey, exportText, type Zikr } from '@/lib/zikr';
+import { usePremium } from '@/lib/premium';
 import { useZikrs } from '@/lib/zikrs';
 import { Ionicons, Screen } from '@/ui/kit';
 import { Arabic, LCard, LMuted, LText } from '@/ui/light';
@@ -25,7 +28,9 @@ function confirm(msg: string, ok: () => void) {
 export default function Zikrs() {
   const router = useRouter();
   const { zikrs, create, remove, systems, opts, ready } = useZikrs();
+  const premium = usePremium();
   const [msg, setMsg] = useState<string | null>(null);
+  const [cardId, setCardId] = useState<string | null>(null);
   const today = dayKey();
   const flash = (m: string) => {
     setMsg(m);
@@ -67,10 +72,16 @@ export default function Zikrs() {
           label="Nouvelle composition"
           solid
           onPress={() => {
+            if (!premium.ready) return;
+            if (!premium.canCreate) {
+              router.push('/premium');
+              return;
+            }
             const z = create('Mon zikr');
             router.push({ pathname: '/zikrs/edit', params: { id: z.id } });
           }}
         />
+        <LBtn icon="document-text-outline" label="Importer un programme (photo, PDF, texte)" onPress={() => router.push('/zikrs/import')} />
         {msg ? <Text style={{ color: b.green, fontWeight: '700', textAlign: 'center' }}>{msg}</Text> : null}
         {ready && !zikrs.length ? (
           <LCard>
@@ -192,6 +203,7 @@ export default function Zikrs() {
                   }
                 />
                 <LBtn icon="share-outline" label="Partager" onPress={() => void share(z)} />
+                <LBtn icon="image-outline" label="Partager en image" disabled={!z.items.length} onPress={() => setCardId(z.id)} />
                 <LBtn icon="trash-outline" label="Supprimer" color="#B3261E" onPress={() => confirm(L('Supprimer « {x} » ?', { x: z.name }), () => remove(z.id))} />
               </View>
             </LCard>
@@ -199,6 +211,18 @@ export default function Zikrs() {
         })}
         <LMuted style={{ fontSize: 12 }}>Vos compositions sont enregistrées sur cet appareil. Les sessions pratiquées apparaissent dans l’historique du tasbih.</LMuted>
       </View>
+      <ShareCardSheet
+        visible={!!cardId}
+        draft={(() => {
+          const z = zikrs.find((x) => x.id === cardId);
+          if (!z) return null;
+          return dhikrCardDraft(
+            z.name,
+            z.items.map((it) => ({ ar: it.ar, tr: it.tr, fr: it.fr, unverified: it.unverified })),
+          );
+        })()}
+        onClose={() => setCardId(null)}
+      />
     </Screen>
   );
 }

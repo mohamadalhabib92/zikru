@@ -1,9 +1,13 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, TextInput, View } from 'react-native';
+import { Image, TextInput, View } from 'react-native';
+import { TVPressable as Pressable } from '@/ui/tv-pressable';
+import { KbInput } from '@/ui/keyboard-done';
 import { Text } from '@/ui/Text';
 import { ItemPicker } from '@/components/zikr/Picker';
+import { ShareCardSheet } from '@/components/share/ShareCardSheet';
 import { LBtn, fmt, shareZikr } from '@/components/zikr/parts';
+import { dhikrCardDraft } from '@/lib/share-card';
 import type { AbjadSystem } from '@/lib/abjad';
 import { uid } from '@/lib/storage';
 import { KIND_LABEL, MOMENTS, abjadAsReps, clampReps, compositionTotals, duplicateItem, exportText, itemAbjad, moveItem, removeItem, type ZikrItem } from '@/lib/zikr';
@@ -61,7 +65,7 @@ function RepsInput({ value, onChange }: { value: number; onChange: (n: number) =
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Icon icon="remove" label="Moins une répétition" onPress={() => onChange(clampReps(value - 1))} disabled={value <= 1} />
-      <TextInput
+      <KbInput
         value={txt ?? String(value)}
         onChangeText={setTxt}
         onBlur={() => {
@@ -91,6 +95,7 @@ export default function EditZikr() {
   const [picker, setPicker] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [photoOpen, setPhotoOpen] = useState<string | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
   // Photos d’origine (locales) : supprime à l’ouverture celles qui ne servent plus à aucun élément.
   useEffect(() => {
     if (ready) prunePhotos(zikrs.flatMap((x) => x.items.map((i) => i.photo).filter((u): u is string => !!u)));
@@ -204,7 +209,7 @@ export default function EditZikr() {
                   justifyContent: 'center',
                 }}
               >
-                <Text style={{ color: '#fff', fontWeight: '900' }}>{i + 1}</Text>
+                <Text style={{ color: b.onGreen, fontWeight: '900' }}>{i + 1}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text
@@ -225,7 +230,13 @@ export default function EditZikr() {
                 ) : it.ref ? (
                   <LMuted style={{ fontSize: 11 }}>{it.ref}</LMuted>
                 ) : null}
-                {it.via && !it.unverified ? <LMuted style={{ fontSize: 11 }}>{it.via === 'photo' ? 'Importé d’une photo · vérifié dans le Coran' : 'Collé · vérifié dans le Coran'}</LMuted> : null}
+                {it.via && !it.unverified ? (
+                  <LMuted style={{ fontSize: 11 }}>
+                    {it.kind === 'verse'
+                      ? it.via === 'photo' ? 'Importé d’une photo · vérifié dans le Coran' : it.via === 'pdf' ? 'Importé d’un PDF · vérifié dans le Coran' : 'Collé · vérifié dans le Coran'
+                      : it.via === 'photo' ? 'Importé d’une photo · reconnu dans le catalogue Zikru' : it.via === 'pdf' ? 'Importé d’un PDF · reconnu dans le catalogue Zikru' : 'Collé · reconnu dans le catalogue Zikru'}
+                  </LMuted>
+                ) : null}
               </View>
               {it.photo ? (
                 <Pressable accessibilityRole="imagebutton" accessibilityLabel={L(photoOpen === it.id ? 'Réduire la photo d’origine' : 'Agrandir la photo d’origine')} onPress={() => setPhotoOpen((x) => (x === it.id ? null : it.id))} hitSlop={6}>
@@ -337,11 +348,20 @@ export default function EditZikr() {
       >
         <LBtn icon="play" label="Pratiquer" solid color={b.green} disabled={!z.items.length} onPress={() => router.push({ pathname: '/zikrs/practice', params: { id: z.id } })} />
         <LBtn icon="share-outline" label="Partager / exporter" onPress={() => void share()} />
+        <LBtn icon="image-outline" label="Partager en image" disabled={!z.items.length} onPress={() => setCardOpen(true)} />
         <LBtn icon="checkmark" label="Terminé" onPress={() => (router.canGoBack() ? router.back() : router.replace('/zikrs'))} />
       </View>
       {msg ? <Text style={{ color: b.green, fontWeight: '700', marginTop: 8 }}>{msg}</Text> : null}
       <LMuted style={{ marginTop: 10, fontSize: 11 }}>Enregistrement automatique. Les options abjad (ة, hamza) se règlent dans l’écran Abjad.</LMuted>
       <ItemPicker visible={picker} onClose={() => setPicker(false)} onAdd={(d) => setItems((l) => [...l, { ...d, id: uid('i') }])} />
+      <ShareCardSheet
+        visible={cardOpen}
+        draft={dhikrCardDraft(
+          z.name,
+          z.items.map((it) => ({ ar: it.ar, tr: it.tr, fr: it.fr, unverified: it.unverified })),
+        )}
+        onClose={() => setCardOpen(false)}
+      />
     </Screen>
   );
 }

@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { AudioBar } from '@/components/quran/AudioBar';
 import { HideText } from '@/components/quran/HideText';
@@ -17,8 +18,10 @@ import { useShared } from '@/lib/shared-state';
 import { cardStatus, dailyQueue, type Grade } from '@/lib/srs';
 import { SURAHS } from '@/lib/surahs';
 import { useRecitation } from '@/lib/use-recitation';
+import { ReaderChrome } from '@/ui/verre';
 import { alpha, fonts } from '@/ui/theme';
 import { L } from '@/lib/l10n';
+import { arLang } from '@/ui/ar-lang';
 
 const HIDES: { label: string; value: HideMode; a11y: string }[] = [
   { label: 'Texte', value: 'none', a11y: 'Texte visible' },
@@ -113,13 +116,15 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
   return (
     <>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 150, gap: 14, maxWidth: 820, width: '100%', alignSelf: 'center' }}>
-        <View style={{ backgroundColor: pal.card, borderRadius: 20, borderWidth: 1, borderColor: pal.line, padding: 16, gap: 12 }}>
+        <ReaderChrome pal={pal} radius={20}>
+        <View style={{ padding: 16, gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: pal.ink, fontWeight: '900', fontSize: 18 }}>{`${meta[2]} · ${from}–${to}`}</Text>
               <Text style={{ color: pal.muted, fontSize: 13 }}>{L('{r} · {e}× chaque verset · {p}', { r: reciterById(reciter).name, e: hp.each, p: hp.times ? L('{n}× la plage', { n: hp.times }) : L('en boucle') })}</Text>
             </View>
             <QBtn icon="options-outline" onPress={() => setSettings(true)} pal={pal} a11y="Réglages de répétition" small />
+            <QBtn icon="repeat" a11y="Répéter la récitation" onPress={() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(s), scope: 'range', from: String(from), to: String(to) } })} pal={pal} small />
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
             <View style={{ gap: 4 }}>
@@ -138,6 +143,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
             {hp.hide !== 'none' ? <QBtn icon={reveal ? 'eye-off-outline' : 'eye-outline'} label={reveal ? 'Masquer' : 'Révéler'} onPress={() => setReveal((v) => !v)} pal={pal} active={reveal} /> : null}
           </View>
         </View>
+        </ReaderChrome>
 
         {!all ? (
           <ActivityIndicator color={pal.accent} style={{ marginTop: 30 }} />
@@ -159,6 +165,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
                   {st !== 'none' ? <Text style={{ color: pal.muted, fontSize: 12 }}>{st === 'memorised' ? '· mémorisé' : st === 'review' ? '· à réviser' : '· en cours'}</Text> : null}
                   <View style={{ flex: 1 }} />
                   {playing ? <Text style={{ color: pal.accent, fontSize: 12, fontWeight: '800' }}>{`${step!.rep}/${hp.each}`}</Text> : null}
+                  <QBtn icon="repeat" a11y="Répéter ce verset" small onPress={() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(s), scope: 'verse', a: String(a) } })} pal={pal} />
                 </View>
                 <HideText text={all[k]} mode={hp.hide} revealAll={reveal} size={size} lineH={rp.lineH} color={pal.ink} suffix={`۝${arNum(a)}`} />
                 <GradeRow small pal={pal} onGrade={(g) => { startHifz(k, k + 1); gradeVerses([k], g); }} />
@@ -167,7 +174,8 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
           })
         )}
 
-        <View style={{ backgroundColor: pal.card, borderRadius: 20, borderWidth: 1, borderColor: pal.line, padding: 16, gap: 10 }}>
+        <ReaderChrome pal={pal} radius={20}>
+        <View style={{ padding: 16, gap: 10 }}>
           <Text style={{ color: pal.ink, fontWeight: '900', fontSize: 16 }}>Comment s’est passée la récitation de mémoire ?</Text>
           <Text style={{ color: pal.muted, fontSize: 13 }}>Masquez tout, récitez, puis évaluez-vous honnêtement : la date de révision est calculée pour chaque verset (SM-2).</Text>
           <GradeRow pal={pal} onGrade={gradeAll} />
@@ -177,10 +185,12 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                 {to < meta[4] ? <QBtn icon="arrow-forward" label="Versets suivants" onPress={() => { const n = Math.min(meta[4], to + 1 + (to - from)); setFrom(to + 1); setTo(n); setGraded(null); started.current = false; }} pal={pal} solid /> : null}
                 <QBtn icon="grid-outline" label="Mémorisation" onPress={() => router.back()} pal={pal} />
+                <QBtn icon="help-circle-outline" label={L('Rappel actif')} onPress={() => router.push({ pathname: '/quran/hifz-recall', params: { keys: verses.map((a) => gIndex(s, a)).join(',') } })} pal={pal} />
               </View>
             </View>
           ) : null}
         </View>
+        </ReaderChrome>
       </ScrollView>
       <AudioBar rec={rec} pal={pal} extra={info} />
       <Sheet visible={settings} onClose={() => setSettings(false)} title="Répétitions" subtitle="Appliquées à la prochaine lecture" pal={pal}>
@@ -215,11 +225,10 @@ function Review({ pal }: { pal: Pal }) {
   const [i, setI] = useState(0);
   const [reveal, setReveal] = useState(false);
   const [tally, setTally] = useState<Record<Grade, number>>({ easy: 0, medium: 0, hard: 0 });
-  useEffect(() => {
-    if (!ready || items) return;
+  if (ready && items === null) {
     const q = dailyQueue(cards, dayKey());
     setItems([...q.sabaq.map((k) => ({ k, part: 'Sabaq · leçon du jour' })), ...q.sabqi.map((k) => ({ k, part: 'Sabqi · révision récente' })), ...q.manzil.map((k) => ({ k, part: 'Manzil · révision ancienne' }))]);
-  }, [ready, cards, items]);
+  }
   const mode: HideMode = hp.hide === 'none' ? 'all' : hp.hide;
   if (!items || !all) return <ActivityIndicator color={pal.accent} style={{ marginTop: 60 }} />;
   const done = i >= items.length;
@@ -235,6 +244,7 @@ function Review({ pal }: { pal: Pal }) {
           {items.length ? L('{n} verset(s) : {e} facile, {m} moyen, {h} difficile. Qu’Allah vous facilite la préservation de Son Livre.', { n: items.length, e: tally.easy, m: tally.medium, h: tally.hard }) : 'Commencez une nouvelle leçon pour alimenter la révision.'}
         </Text>
         <QBtn icon="grid-outline" label="Retour à la mémorisation" onPress={() => router.back()} pal={pal} solid />
+        {items.length ? <QBtn icon="help-circle-outline" label={L('Rappel actif')} onPress={() => router.push({ pathname: '/quran/hifz-recall', params: { keys: items.map((it) => it.k).join(',') } })} pal={pal} /> : null}
       </View>
     );
   const it = items[i];
@@ -264,7 +274,7 @@ function Review({ pal }: { pal: Pal }) {
           {prev ? (
             <View style={{ gap: 4 }}>
               <Text style={{ color: pal.muted, fontSize: 12 }}>Verset précédent (indice)</Text>
-              <Text style={{ color: pal.muted, fontFamily: fonts.quran, fontSize: size - 8, lineHeight: (size - 8) * 2, textAlign: 'right', writingDirection: 'rtl' }}>{`${prev} ۝${arNum(a - 1)}`}</Text>
+              <Text {...arLang} style={{ color: pal.muted, fontFamily: fonts.quran, fontSize: size - 8, lineHeight: (size - 8) * 2, textAlign: 'right', writingDirection: 'rtl' }}>{`${prev} ۝${arNum(a - 1)}`}</Text>
             </View>
           ) : null}
           <HideText key={it.k} text={all[it.k]} mode={mode} revealAll={reveal} size={size} lineH={rp.lineH} color={pal.ink} suffix={`۝${arNum(a)}`} />

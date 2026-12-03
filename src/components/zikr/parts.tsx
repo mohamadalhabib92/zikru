@@ -1,16 +1,22 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
+import { Modal, Platform, ScrollView, Share, TextInput, View } from 'react-native';
+import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { computeAbjad } from '@/lib/abjad';
 import { nameBare, nameCall, nameCallTr, type AllahName } from '@/lib/names';
 import type { ZikrItem } from '@/lib/zikr';
+import { usePremium } from '@/lib/premium';
 import { useZikrs } from '@/lib/zikrs';
 import { Ionicons, type IconName } from '@/ui/kit';
 import { LMuted } from '@/ui/light';
-import { brand as b } from '@/ui/theme';
-import { L } from '@/lib/l10n';
+import { useVisualEffects } from '@/ui/effects';
+import { raisedShadow } from '@/ui/glass';
+import { VerrePanel } from '@/ui/verre';
+import { brand as b, glassHairline, glassSolidColor, isGlass, onColor } from '@/ui/theme';
+import { uiLang, L } from '@/lib/l10n';
+import { formatCount } from '@/lib/locale-format';
 
 const SYSC = {
   get mashriqi() {
@@ -20,11 +26,13 @@ const SYSC = {
     return b.goldDeep;
   },
 };
-export const fmt = (n: number) => n.toLocaleString('fr-CH');
+export const fmt = (n: number) => formatCount(n, uiLang());
 
 /** Bouton clair (thème crème). */
 export function LBtn({ icon, label, onPress, active, color = b.green, solid, disabled }: { icon?: IconName; label: string; onPress: () => void; active?: boolean; color?: string; solid?: boolean; disabled?: boolean }) {
-  const fg = solid ? '#fff' : active ? color : b.ink;
+  const fg = solid ? onColor(color) : active ? color : b.ink; // passe 6 : encre choisie pour ≥ 4,5:1 (blanc sur vert sombre = 3,3)
+  const glass = isGlass() && !solid;
+  const fx = useVisualEffects();
   return (
     <Pressable
       accessibilityRole="button"
@@ -37,13 +45,14 @@ export function LBtn({ icon, label, onPress, active, color = b.green, solid, dis
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
-        minHeight: 38,
+        minHeight: 44,
         paddingHorizontal: 12,
         borderRadius: 19,
         borderWidth: 1,
-        borderColor: solid ? color : active ? color : b.line,
-        backgroundColor: solid ? color : active ? color + '18' : b.paper,
+        borderColor: solid ? color : active ? color : glass ? glassHairline() : b.line,
+        backgroundColor: solid ? color : active ? color + '18' : glass ? glassSolidColor() : b.paper,
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+        ...(glass && !fx.tv ? raisedShadow(!!pressed, fx.motion) : null),
       })}
     >
       {icon ? <Ionicons name={icon} size={16} color={solid ? '#fff' : active ? color : b.inkMuted} /> : null}
@@ -150,6 +159,7 @@ export async function shareZikr(text: string, title: string): Promise<'shared' |
 /** Feuille « Ajouter à un zikr » : choisir une composition existante ou en créer une. */
 export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onClose: () => void }) {
   const { zikrs, addItem, create } = useZikrs();
+  const premium = usePremium();
   const router = useRouter();
   const [name, setName] = useState('');
   const [done, setDone] = useState<string | null>(null);
@@ -182,12 +192,12 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
             width: '100%',
             maxWidth: 560,
             maxHeight: '80%',
-            backgroundColor: b.cream,
             borderTopLeftRadius: 22,
             borderTopRightRadius: 22,
-            padding: 18,
+            overflow: 'hidden',
           }}
         >
+          <VerrePanel radius={22} padding={18} style={{ maxHeight: '100%' }}>
           <Text style={{ color: b.ink, fontWeight: '800', fontSize: 18 }}>Ajouter à un zikr</Text>
           <LMuted style={{ marginTop: 2 }}>{`${L(item.label)} — × ${item.reps}`}</LMuted>
           {doneId ? (
@@ -275,6 +285,12 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
                   label="Créer"
                   solid
                   onPress={() => {
+                    if (!premium.ready) return;
+                    if (!premium.canCreate) {
+                      onClose();
+                      router.push('/premium');
+                      return;
+                    }
                     const z = create(name.trim() || 'Mon zikr');
                     pick(z.id, z.name);
                   }}
@@ -282,6 +298,7 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
               </View>
             </ScrollView>
           )}
+          </VerrePanel>
         </Pressable>
       </Pressable>
     </Modal>

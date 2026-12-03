@@ -58,7 +58,7 @@ export const transport: BleTransport = {
         ok: false,
         kind: 'unsupported',
         reason: isIos()
-          ? 'Safari et tous les navigateurs iOS/iPadOS ne prennent pas en charge le Bluetooth web. Utilisez l’app Zikru installée (build natif), ou un anneau-télécommande en mode clavier.'
+          ? 'Safari et tous les navigateurs iOS/iPadOS ne prennent pas en charge le Bluetooth web. Utilisez l’app Zikru installée (build natif), ou une télécommande en mode clavier.'
           : 'Ce navigateur ne prend pas en charge le Bluetooth web (Safari, Firefox). Utilisez Chrome ou Edge sur ordinateur ou Android, ou l’app native.',
       };
     }
@@ -88,7 +88,7 @@ export const transport: BleTransport = {
   onStateChange(cb) {
     const b = bt();
     if (!b?.addEventListener) return () => {};
-    const h = (e: Event) => cb(!!(e as Event & { value?: boolean }).value);
+    const h = (e: Event) => cb((e as Event & { value?: boolean }).value ? 'on' : 'off');
     b.addEventListener('availabilitychanged', h);
     return () => b.removeEventListener('availabilitychanged', h);
   },

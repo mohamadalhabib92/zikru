@@ -41,9 +41,16 @@ export default function BleDiagScreen() {
     await bleCounter.refreshAvailability();
   };
   useEffect(() => {
-    void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let alive = true;
+    void (async () => {
+      const next = transport.rawState ? await transport.rawState().catch((e: unknown) => String(e)) : web ? 'Web Bluetooth' : '—';
+      if (alive) setRaw(next);
+      await bleCounter.refreshAvailability();
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [web]);
 
   const header = {
     App: `Zikru ${version}`,
@@ -67,7 +74,7 @@ export default function BleDiagScreen() {
 
   return (
     <Screen>
-      <Muted>Pour comprendre une connexion qui échoue : lancez un scan, connectez l’appareil depuis l’écran Compteur Bluetooth, puis copiez le journal et joignez-le à votre demande d’aide. Aucune donnée n’est envoyée automatiquement.</Muted>
+      <Muted>Pour comprendre une connexion qui échoue : lancez un scan, connectez l’appareil depuis l’écran Compteurs Bluetooth compatibles, puis copiez le journal et joignez-le à votre demande d’aide. Aucune donnée n’est envoyée automatiquement.</Muted>
       <Spacer />
       <Card>
         <Eyebrow>État</Eyebrow>
@@ -97,7 +104,7 @@ export default function BleDiagScreen() {
         <Muted>Web : le navigateur affiche son propre sélecteur (pas de RSSI) ; les appareils choisis apparaissent ci-dessous.</Muted>
       ) : (
         <>
-          <Muted>{L('Sans filtre : tous les appareils BLE (recommandé, la plupart des anneaux n’annoncent pas leur service). Avec filtre : seulement les services connus ({k}).', { k: known.map(shortUuid).join(', ') })}</Muted>
+          <Muted>{L('Sans filtre : tous les appareils BLE (recommandé, la plupart des compteurs n’annoncent pas leur service). Avec filtre : seulement les services connus ({k}).', { k: known.map(shortUuid).join(', ') })}</Muted>
           <Spacer h={8} />
           <Row wrap>
             <Button
@@ -128,7 +135,7 @@ export default function BleDiagScreen() {
       <Spacer h={8} />
       <Toggle
         label="Afficher tous les appareils"
-        hint="Dépannage uniquement, non mémorisé. Par défaut, Zikru ignore tout ce qui n’est ni un compteur de dhikr (tasbih, bague ZKR-R1…) ni des écouteurs, et ne s’y connecte jamais automatiquement."
+        hint="Dépannage uniquement, non mémorisé. Par défaut, Zikru ignore tout ce qui n’est ni un compteur de dhikr (tasbih, iQibla, BW…) ni des écouteurs, et ne s’y connecte jamais automatiquement."
         value={s.showAllDevices}
         onChange={(v) => bleCounter.setShowAllDevices(v)}
       />

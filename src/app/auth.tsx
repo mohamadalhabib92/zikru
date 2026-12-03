@@ -1,7 +1,11 @@
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
+import { afterLoginRoute } from '@/lib/community/api';
+import { EMAIL_OTP_MAX, emailOtpAccepted, emailOtpDigits } from '@/lib/join-codes';
+import { routeAfterAuth } from '@/lib/tv-surface';
 import { useAuth } from '@/lib/community/auth';
 import { useConsent } from '@/lib/consent';
 import { privacyText } from '@/lib/privacy-text';
@@ -26,7 +30,7 @@ export default function AuthScreen() {
   const [err, setErr] = useState<string | null>(null);
   const [cool, setCool] = useState(0);
   useEffect(() => {
-    if (auth.session) router.replace('/community');
+    if (auth.session) void afterLoginRoute().then((r) => router.replace(routeAfterAuth(Platform.isTV, r) as '/community'));
   }, [auth.session]);
   useEffect(() => {
     if (cool <= 0) return;
@@ -83,7 +87,7 @@ export default function AuthScreen() {
         <Pressable
           testID="account-consent"
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: agreed }}
+          accessibilityState={{ checked: agreed }} aria-checked={agreed}
           onPress={() => choose('account', !agreed)}
           style={{ flexDirection: s.lang === 'ar' ? 'row-reverse' : 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 10 }}
         >
@@ -102,27 +106,27 @@ export default function AuthScreen() {
           <Button title="Recevoir un code" icon="mail-outline" disabled={!valid || !agreed} loading={busy} onPress={send} />
         ) : (
           <>
-            <Notice tone="success" title="E-mail envoyé" text="Saisissez ici le code à 6 chiffres de l’e-mail : c’est le plus sûr. Le lien marche aussi, s’il est ouvert sur cet appareil dans l’heure. Pensez aux indésirables." />
+            <Notice tone="success" title="E-mail envoyé" text="Saisissez le code reçu par e-mail : c’est le plus sûr. Le lien marche aussi, s’il est ouvert sur cet appareil dans l’heure. Pensez aux indésirables." />
             <Spacer h={8} />
             <Field
-              label="Code à 6 chiffres"
+              label="Code reçu par e-mail"
               keyboardType="number-pad"
               autoComplete="one-time-code"
               textContentType="oneTimeCode"
-              maxLength={10}
+              maxLength={EMAIL_OTP_MAX}
               value={code}
-              onChangeText={setCode}
+              onChangeText={(v) => setCode(emailOtpDigits(v))}
             />
             <Button
               title="Valider"
               icon="checkmark"
-              disabled={!agreed || code.replace(/\D/g, '').length < 6}
+              disabled={!agreed || !emailOtpAccepted(code)}
               loading={busy}
               onPress={async () => {
                 setBusy(true);
                 setErr(null);
                 try {
-                  await auth.verifyCode(email, code);
+                  await auth.verifyCode(email, emailOtpDigits(code));
                 } catch (e) {
                   setErr((e as Error).message);
                 } finally {
