@@ -245,6 +245,12 @@ function clipHadTime(loadAgeMs: number, duration: number): boolean {
   return duration > 0.3 && loadAgeMs + 200 >= duration * 1000;
 }
 
+/**
+ * Au-delà, une tête revenue à 0 n’est plus traitée comme « le clip est fini » :
+ * un appel peut remettre la position à 0 sur un verset long.
+ */
+export const SHORT_CLIP_S = 2.5;
+
 function remember(w: PlaybackWatch, s: PlaybackSample): PlaybackWatch {
   return {
     ...w,
@@ -292,21 +298,44 @@ export function observePlayback(w: PlaybackWatch, s: PlaybackSample): { kind: 'i
 }
 
 /**
+ * Secours durée + statut du lecteur, quand ni `didJustFinish` ni une position de fin ne sont arrivés.
+ * Le lecteur est arrêté, ce chargement a joué, et le temps écoulé couvre la durée du clip.
+ * - tête en fin de piste, ou déjà vue là : on avance ;
+ * - tête revenue à 0 sur un clip court (≤ 2,5 s) : le verset a fini et iOS a remis la position à 0 ;
+ * - tête encore au milieu : appel ou pause native, on ne saute pas.
+ * `used` rend l’appel idempotent : un second sondage ne réavance pas.
+ */
+export function stoppedForDuration(w: PlaybackWatch, s: PlaybackSample): boolean {
+  if (!s.playingIntent || s.waitingGap || s.isBuffering || s.nativePlaying || w.used) return false;
+  const duration = durationOf(w, s);
+  if (!clipHadTime(s.loadAgeMs, duration) || s.loadAgeMs < HANDOFF_GUARD_MS) return false;
+  // « play » à la position 0 ne prouve pas que le clip a été entendu.
+  if (!w.progressed && w.maxTime <= 0.05 && !w.sawNearEnd && !w.sawFinishFlag) return false;
+  if (reachedTrackEnd(s.currentTime, duration) || w.sawNearEnd || reachedTrackEnd(w.maxTime, w.knownDuration)) return true;
+  // Tête revenue à 0 : seulement pour un clip court, sinon un appel qui remet la tête à 0 sauterait un long verset.
+  return duration <= SHORT_CLIP_S && s.currentTime <= 0.05 && (w.progressed || w.maxTime > 0.05);
+}
+
+/**
  * Le lecteur s’est tu sans nouvel événement (fin iOS/tvOS sans `didJustFinish`, ou `ended` web non émis).
- * On n’avance que si CE chargement a vraiment joué et que la tête est en fin de piste (ou l’a été).
- * La position encore affichée juste après un `replace()` ne compte pas.
+ * On n’avance que si CE chargement a vraiment joué et que la tête est en fin de piste (ou l’a été),
+ * ou que le secours durée + statut s’applique. La position encore affichée juste après un `replace()` ne compte pas.
+ * Une seule fois par chargement.
  */
 export function observeHold(w: PlaybackWatch, s: PlaybackSample): { kind: 'ignore' | 'finish'; watch: PlaybackWatch } {
   if (!s.playingIntent || s.waitingGap || s.isBuffering || s.nativePlaying || w.used) return { kind: 'ignore', watch: w };
-  if (!w.live && !w.sawNearEnd && !w.sawFinishFlag) return { kind: 'ignore', watch: w };
+  if (!w.live && !w.sawNearEnd && !w.sawFinishFlag && w.maxTime <= 0.05) return { kind: 'ignore', watch: w };
   const duration = durationOf(w, s);
   const endNow = reachedTrackEnd(s.currentTime, duration);
   const endLatched = w.sawNearEnd || reachedTrackEnd(w.maxTime, w.knownDuration);
   const resetHead = s.currentTime <= 0.05;
   const proven =
-    endNow || endLatched || (w.sawFinishFlag && resetHead && clipHadTime(s.loadAgeMs, duration) && s.loadAgeMs >= HANDOFF_GUARD_MS);
+    endNow ||
+    endLatched ||
+    (w.sawFinishFlag && resetHead && clipHadTime(s.loadAgeMs, duration) && s.loadAgeMs >= HANDOFF_GUARD_MS) ||
+    stoppedForDuration(w, s);
   if (!proven) return { kind: 'ignore', watch: w };
-  if (!w.live && s.loadAgeMs < HANDOFF_GUARD_MS) return { kind: 'ignore', watch: w };
+  if (!w.live && !w.sawFinishFlag && s.loadAgeMs < HANDOFF_GUARD_MS) return { kind: 'ignore', watch: w };
   return { kind: 'finish', watch: { ...w, used: true, sawNearEnd: true } };
 }
 

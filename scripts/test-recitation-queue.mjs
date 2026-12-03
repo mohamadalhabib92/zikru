@@ -530,4 +530,84 @@ t('Écouter : sourate 20, verset 1 tête à 0, puis silence au dernier verset', 
   assert.equal(B.audibleOwner(done.session), null);
 });
 
+t('secours durée + statut : clip court arrêté, tête à 0, sans drapeau', () => {
+  assert.equal(Q.SHORT_CLIP_S, 2.5);
+  const tick = Q.observePlayback(Q.beginLoadWatch(null), {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0.4,
+    duration: 1.7,
+    waitingGap: false,
+    loadAgeMs: 400,
+  });
+  assert.equal(tick.kind, 'ignore');
+  assert.equal(tick.watch.progressed, true);
+  assert.equal(tick.watch.sawNearEnd, false, '0,4 s n’est pas encore la fin de طه');
+  const sample = stopped(1700, { currentTime: 0, duration: 1.7 });
+  assert.equal(Q.stoppedForDuration(tick.watch, sample), true);
+  const held = Q.observeHold(tick.watch, sample);
+  assert.equal(held.kind, 'finish');
+  assert.equal(Q.stoppedForDuration(held.watch, sample), false, 'déjà livré');
+  assert.equal(Q.observeHold(held.watch, sample).kind, 'ignore');
+  assert.equal(Q.observePlayback(held.watch, endSample(1900, { currentTime: 0 })).kind, 'ignore');
+  const long = Q.observePlayback(Q.beginLoadWatch(null), {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 1,
+    duration: 8,
+    waitingGap: false,
+    loadAgeMs: 1000,
+  }).watch;
+  assert.equal(Q.stoppedForDuration(long, stopped(9000, { currentTime: 0, duration: 8 })), false, 'verset long, tête remise à 0');
+  assert.equal(Q.observeHold(long, stopped(9000, { currentTime: 3, duration: 8 })).kind, 'ignore', 'tête encore au milieu');
+  const announced = Q.observePlayback(Q.beginLoadWatch(null), {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0,
+    duration: 1.7,
+    waitingGap: false,
+    loadAgeMs: 20,
+  }).watch;
+  assert.equal(Q.stoppedForDuration(announced, stopped(1700, { currentTime: 0, duration: 1.7 })), false, 'play à 0 sans audio entendu');
+});
+
+t('un seul passage au verset suivant, même si drapeau, durée et position arrivent tous', () => {
+  const q = buildQueue([[20, 1], [20, 2], [20, 135]]);
+  let w = Q.observePlayback(Q.beginLoadWatch(null), {
+    didJustFinish: false,
+    isLoaded: true,
+    playingIntent: true,
+    nativePlaying: true,
+    currentTime: 0.4,
+    duration: 1.7,
+    waitingGap: false,
+    loadAgeMs: 400,
+  }).watch;
+  const signals = [
+    stopped(1700, { currentTime: 0, duration: 1.7 }),
+    endSample(1750, { currentTime: 0 }),
+    stopped(1800, { currentTime: 1.7, duration: 1.7 }),
+  ];
+  let finishes = 0;
+  for (const s of signals) {
+    const byStatus = Q.observePlayback(w, s);
+    w = byStatus.watch;
+    if (byStatus.kind === 'finish') finishes += 1;
+    const byHold = Q.observeHold(w, s);
+    w = byHold.watch;
+    if (byHold.kind === 'finish') finishes += 1;
+  }
+  assert.equal(finishes, 1);
+  const plan = Q.planVerseEnd({ queue: q, pos: 0, loop: false, mode: 'normal', normalDelayMs: 0 });
+  assert.deepEqual(plan, { type: 'now', next: 1, same: false });
+  const end = Q.planVerseEnd({ queue: q, pos: 2, loop: false, mode: 'normal', normalDelayMs: 0 });
+  assert.equal(end.type, 'end');
+});
+
 console.log(`test-recitation-queue : ${n} groupes OK`);
