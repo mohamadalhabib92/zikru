@@ -577,6 +577,38 @@ t('secours durée + statut : clip court arrêté, tête à 0, sans drapeau', () 
   assert.equal(Q.stoppedForDuration(announced, stopped(1700, { currentTime: 0, duration: 1.7 })), false, 'play à 0 sans audio entendu');
 });
 
+t('Écouter : trempage طه 1–5 et chaînes de versets courts', () => {
+  const taha = Array.from({ length: 5 }, (_, i) => [20, i + 1]);
+  for (const pattern of ['short', 'ticks', 'reset']) {
+    const run = playThrough(buildQueue(taha), false, pattern);
+    assert.deepEqual(run.heard, [1, 2, 3, 4, 5], pattern);
+    assert.equal(B.audibleOwner(run.session), null, pattern);
+  }
+  const chains = [
+    [103, 3],
+    [108, 3],
+    [110, 3],
+    [112, 4],
+    [113, 5],
+    [114, 6],
+  ];
+  const all = [];
+  for (const [s, nAyah] of chains) {
+    const pairs = Array.from({ length: nAyah }, (_, i) => [s, i + 1]);
+    const alone = playThrough(buildQueue(pairs), false, 'short');
+    assert.deepEqual(alone.heard, pairs.map(([, a]) => a), `sourate ${s}`);
+    assert.equal(B.audibleOwner(alone.session), null);
+    all.push(...pairs);
+  }
+  for (let pass = 0; pass < 12; pass++) {
+    const pattern = pass % 3 === 0 ? 'short' : pass % 3 === 1 ? 'reset' : 'ticks';
+    const run = playThrough(buildQueue(all), false, pattern);
+    assert.deepEqual(run.heard, all.map(([, a]) => a), `passe ${pass}`);
+    assert.equal(run.heard.length, 3 + 3 + 3 + 4 + 5 + 6);
+    assert.equal(B.audibleOwner(run.session), null);
+  }
+});
+
 t('un seul passage au verset suivant, même si drapeau, durée et position arrivent tous', () => {
   const q = buildQueue([[20, 1], [20, 2], [20, 135]]);
   let w = Q.observePlayback(Q.beginLoadWatch(null), {
@@ -608,6 +640,38 @@ t('un seul passage au verset suivant, même si drapeau, durée et position arriv
   assert.deepEqual(plan, { type: 'now', next: 1, same: false });
   const end = Q.planVerseEnd({ queue: q, pos: 2, loop: false, mode: 'normal', normalDelayMs: 0 });
   assert.equal(end.type, 'end');
+});
+
+t('Écouter : trempage طه 1–5 et chaînes de versets courts', () => {
+  const taha = Array.from({ length: 5 }, (_, i) => [20, i + 1]);
+  for (const pattern of ['short', 'ticks', 'reset']) {
+    const run = playThrough(buildQueue(taha), false, pattern);
+    assert.deepEqual(run.heard, [1, 2, 3, 4, 5], pattern);
+    assert.equal(B.audibleOwner(run.session), null, pattern);
+  }
+  const chains = [
+    [103, 3],
+    [108, 3],
+    [110, 3],
+    [112, 4],
+    [113, 5],
+    [114, 6],
+  ];
+  const all = [];
+  for (const [s, nAyah] of chains) {
+    const pairs = Array.from({ length: nAyah }, (_, i) => [s, i + 1]);
+    const alone = playThrough(buildQueue(pairs), false, 'short');
+    assert.deepEqual(alone.heard, pairs.map(([, a]) => a), `sourate ${s}`);
+    assert.equal(B.audibleOwner(alone.session), null);
+    all.push(...pairs);
+  }
+  for (let pass = 0; pass < 12; pass++) {
+    const pattern = pass % 3 === 0 ? 'short' : pass % 3 === 1 ? 'reset' : 'ticks';
+    const run = playThrough(buildQueue(all), false, pattern);
+    assert.deepEqual(run.heard, all.map(([, a]) => a), `passe ${pass}`);
+    assert.equal(run.heard.length, 3 + 3 + 3 + 4 + 5 + 6);
+    assert.equal(B.audibleOwner(run.session), null);
+  }
 });
 
 console.log(`test-recitation-queue : ${n} groupes OK`);
