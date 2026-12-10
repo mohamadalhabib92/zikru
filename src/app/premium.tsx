@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { Text } from '@/ui/Text';
+import { MANAGE_SUBSCRIPTION_URL } from '@/lib/premium-logic';
 import { usePremium } from '@/lib/premium';
 import { L } from '@/lib/l10n';
 import { webCheckoutStatus } from '@/lib/web-checkout';
@@ -22,17 +23,21 @@ export default function PremiumScreen() {
           : p.phase === 'offline'
             ? L('L’achat n’a pas abouti. Réessayez quand la connexion sera revenue. Votre droit déjà vérifié reste en place hors ligne.')
             : null;
+  const grace = p.record.store?.inGrace || p.record.store?.billingRetry;
+  const annualTitle = p.prices.annual ? `${L('S’abonner pour un an')} · ${p.prices.annual}` : L('S’abonner pour un an');
+  const lifeTitle = p.prices.lifetime ? `${L('Acheter à vie')} · ${p.prices.lifetime}` : L('Acheter à vie');
   return (
     <Screen>
       <H1>{L('Zikru Premium')}</H1>
-      <Muted>{L('Zikru Premium : 15 CHF, achat unique à vie. Ce n’est pas un abonnement.')}</Muted>
-      <Muted>{L('Achat unique à vie. Ce n’est pas un abonnement : un seul paiement, sans renouvellement.')}</Muted>
+      <Muted>{L('Un abonnement d’un an, ou un achat unique à vie. Le prix affiché vient de l’App Store.')}</Muted>
       <Spacer />
       {p.canCreate ? <Notice tone="success" title={L('Zikru Premium')} text={L('Premium est actif sur cet appareil.')} /> : null}
+      {grace ? <Muted>{p.record.store?.billingRetry ? L('Facturation en cours. L’accès reste ouvert le temps qu’Apple termine.') : L('Période de grâce. L’accès reste ouvert.')}</Muted> : null}
       <Card>
         <Text style={{ fontWeight: '800' }}>{L('Ce qui est inclus')}</Text>
         <Muted>{L('Créer vos propres zikrs, avec vos objectifs et vos répétitions.')}</Muted>
         <Muted>{L('Créer des groupes : familles, cercles et programmes de groupe. Vous en êtes l’administrateur.')}</Muted>
+        <Muted>{L('Les appels, l’enseignement, le texte de leçon partagé et l’import par reconnaissance de texte, pour chaque participant.')}</Muted>
       </Card>
       <Spacer />
       <Card>
@@ -53,7 +58,7 @@ export default function PremiumScreen() {
           }
         />
       ) : p.payments ? (
-        <Muted>{p.price ? p.price : L('15 CHF, achat unique à vie. L’App Store confirme ce prix dans votre devise. Pas d’abonnement.')}</Muted>
+        <Muted>{L('Le prix s’affiche quand l’App Store répond. Aucun montant n’est écrit dans l’application.')}</Muted>
       ) : (
         <Notice tone="info" title={L('Zikru Premium')} text={L('Premium s’achète dans l’application iOS. Aucun paiement n’est proposé sur le web.')} />
       )}
@@ -62,7 +67,10 @@ export default function PremiumScreen() {
       {restored === false && p.phase !== 'offline' ? <Muted>{L('Aucun achat Premium à restaurer pour ce compte Apple.')}</Muted> : null}
       <Spacer />
       {p.payments && !p.canCreate ? (
-        <Button title={p.price ? `${L('Acheter Premium')} · ${p.price}` : L('Acheter Premium')} icon="card-outline" loading={p.phase === 'pending'} onPress={() => void p.buy()} />
+        <>
+          <Button title={annualTitle} icon="card-outline" loading={p.phase === 'pending'} onPress={() => void p.buy('annual')} />
+          <Button variant="secondary" title={lifeTitle} icon="infinite-outline" loading={p.phase === 'pending'} onPress={() => void p.buy('lifetime')} />
+        </>
       ) : null}
       {p.payments ? (
         <Button
@@ -72,6 +80,13 @@ export default function PremiumScreen() {
           onPress={() => void p.restore().then(setRestored)}
         />
       ) : null}
+      {p.payments && Platform.OS === 'ios' ? (
+        <Button variant="ghost" title={L('Gérer l’abonnement')} icon="settings-outline" onPress={() => void Linking.openURL(MANAGE_SUBSCRIPTION_URL)} />
+      ) : null}
+      <Spacer />
+      <Muted>
+        {L('Le paiement est débité sur votre compte Apple à la confirmation. L’abonnement se renouvelle tout seul, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Le renouvellement est débité dans les 24 heures qui précèdent la fin. Vous pouvez gérer ou annuler dans les réglages de votre compte App Store. Un achat à vie déjà fait reste valable, sans renouvellement.')}
+      </Muted>
       <Spacer />
       <View style={{ gap: 8 }}>
         <Button variant="ghost" title={L('Politique de confidentialité')} icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />

@@ -428,7 +428,7 @@ export function TvPremiumGate({ feature, children }: { feature: TvFeatureId; chi
     <TvScroll>
       <TvTitle>{L('Zikru Premium')}</TvTitle>
       <TvMuted>
-        {L('Zikru Premium : 15 CHF, achat unique à vie. Ce n’est pas un abonnement.')}
+        {L('Un abonnement d’un an, ou un achat unique à vie. Le prix affiché vient de l’App Store.')}
         {' — '}
         {L('Il débloque seulement la création de zikrs personnels et la création de groupes. Le reste de l’application reste gratuit.')}
       </TvMuted>

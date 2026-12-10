@@ -12,6 +12,8 @@ import { useShared } from './shared-state';
 import { liveActivityAvailable, pushRamadanWidget, pushWidgets, syncLiveActivity, syncRamadanLiveActivity, widgetsAvailable } from './widget-bridge';
 import { dhikrProps, liveActivityFor, prayerTimeline, tasbihProps, type WidgetLang } from './widget-data';
 import { widgetPrefs } from './widget-store';
+import { usePremium } from './premium';
+import { premiumShareFlag } from './premium-logic';
 
 /**
  * Tient les widgets à jour depuis l’app (aucun réseau, aucun serveur) :
@@ -23,6 +25,7 @@ export function useWidgetSync() {
   const { content, tasbih, ready: dataReady } = useData();
   const { pausedToday } = useDispense();
   const [prefs, , prefsReady] = useShared(widgetPrefs);
+  const premium = usePremium();
   const { st: rst, prefs: rp } = useRamadan();
   const ram = { active: rst.active, imsakMin: rp.imsakMin, prefs: rp };
   const lang: WidgetLang = s.lang === 'ar' || s.lang === 'en' ? s.lang : s.lang === 'de' || s.lang === 'de-CH' ? 'de' : 'fr';
@@ -88,8 +91,8 @@ export function useWidgetSync() {
     if (!widgetsAvailable || !dataReady) return;
     const id = setTimeout(() => {
       const c = latest.current.content.find((x) => x.id === tasbih.dhikrId);
-      pushWidgets({ tasbih: tasbihProps(tasbih, c?.transliteration ?? '', latest.current.tr.w_tasbih) });
+      pushWidgets({ tasbih: { ...tasbihProps(tasbih, c?.transliteration ?? '', latest.current.tr.w_tasbih), premium: premiumShareFlag(premium.record) } });
     }, 1500);
     return () => clearTimeout(id);
-  }, [tasbih, dataReady, s.lang]);
+  }, [tasbih, dataReady, s.lang, premium.record]);
 }

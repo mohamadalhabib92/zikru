@@ -111,7 +111,7 @@ Pourquoi pas 16+ ni 18+ : pas de violence, pas de contenu sexuel, pas de jeux d�
 
 Guideline 1.2 : filtre, signalement, blocage et contact publié (mohamadalhabib@live.com) sont décrits dans la politique 1.0.30 et présents dans l’app. Ça ne change pas le 13+.
 
-Google Play → IARC : « Users can interact » = **Yes** ; « Shares location with other users » = No ; « Digital purchases » = **Yes** (`ch.mohamadba.zikru.premium.lifetime`, produit Play pas encore créé).
+Google Play → IARC : « Users can interact » = **Yes** ; « Shares location with other users » = No ; « Digital purchases » = **Yes** (`ch.mohamadba.zikru.premium.annual` et `ch.mohamadba.zikru.premium.lifetime`, produits Play pas encore créés).
 
 ## 4. Montre, télé, Mac
 

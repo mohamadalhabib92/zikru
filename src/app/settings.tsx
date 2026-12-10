@@ -224,7 +224,7 @@ export default function SettingsScreen() {
       <Card>
         <ListItem
           title={L('Zikru Premium')}
-          subtitle={premium.canCreate ? L('Premium est actif sur cet appareil.') : L('Achat unique à vie')}
+          subtitle={premium.canCreate ? L('Premium est actif sur cet appareil.') : L('Zikru Premium')}
           icon="star-outline"
           onPress={() => router.push('/premium')}
         />
