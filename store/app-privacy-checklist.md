@@ -15,9 +15,8 @@ Faits techniques qui fondent les réponses :
 - Contenus et CDN, seulement quand la personne ouvre la fonction. Aucun identifiant de compte :
   - `api.alquran.cloud` — traductions encore proposées (Hamidullah) et tafsirs encore proposés (Jalalayn, as-Sa‘di).
   - `api.quran.com` — tafsir as-Sa‘di.
-  - `quranenc.com` — **non contacté** dans le build App Store (`EXPO_PUBLIC_STORE_RELEASE=1`) tant que la licence n’est pas confirmée.
-  - `everyayah.com`, secours `cdn.islamic.network` — récitation verset par verset, après l’ouverture, Wi-Fi sauf réglage contraire. Pas dans la sauvegarde iCloud.
-  - `cdn.mp3quran.net` — audio de la sourate al-Kahf, cité, lu à la demande.
+  - Quran Foundation (`verses.quran.foundation`, via le relais Supabase) — traductions, tafsir as-Sa‘di, récitation. Cache appareil, rafraîchi au plus tous les 7 jours. Pas dans iCloud.
+  - `quranenc.com`, `everyayah.com`, `cdn.islamic.network`, `mp3quran.net`, `api.alquran.cloud`, `api.quran.com` — **non contactés** dans le build App Store (`EXPO_PUBLIC_STORE_RELEASE=1`).
   - `upload.wikimedia.org` — voix d’adhan qui ne sont pas déjà dans l’app. L’écran verrouillé n’utilise que le son court embarqué.
   - GitHub Pages (GitHub Inc., États-Unis) — site et PWA, journaux techniques dont l’adresse IP.
 - Apple Watch : WatchConnectivity avec l’iPhone. Compteurs et libellés restent sur les appareils. Pas de serveur de plus.

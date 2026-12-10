@@ -3,7 +3,7 @@ import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { ADHAN_CUE, LOCAL_ADHAN_SLOTS, assembleAdhanVoices, licenseBlockReason } from '@/lib/adhan-voices';
 import { L } from '@/lib/l10n';
-import { RECITERS } from '@/lib/recitation';
+import { listedReciters } from '@/lib/recitation';
 import { Card, H1, H2, Muted, Screen, Spacer } from '@/ui/kit';
 import { theme as t } from '@/ui/theme';
 
@@ -54,15 +54,14 @@ export default function SoundCredits() {
       ))}
       <Spacer />
       <H2>{L('Récitations')}</H2>
-      <Muted>{L('Doute : pas une licence ouverte vérifiée. Les fichiers restent chez EveryAyah et Islamic Network, et l’écoute n’est pas réservée au Premium.')}</Muted>
-      <Muted>{L('Conditions d’Al Quran Cloud du 14 juin 2026 : redistribution décrite comme non commerciale, droits restant au récitateur, qui peut demander le retrait. EveryAyah.com ne publie pas de licence pour l’ensemble du site.')}</Muted>
-      {RECITERS.map((r) => (
+      <Muted>{L('Quran Foundation, conditions du 20 novembre 2026 : un achat intégré est permis si le contenu n’est pas revendu. L’écoute n’est pas réservée au Premium. Copie privée supprimable.')}</Muted>
+      {listedReciters().map((r) => (
         <Card key={r.id}>
           <Text style={{ color: t.text, fontWeight: '800' }}>{r.name}</Text>
           <Muted>{r.style}</Muted>
           <Muted>{L(r.license)}</Muted>
-          <LinkLine url={r.pageUrl} label="everyayah.com" />
-          <LinkLine url={r.licenseUrl} label="alquran.cloud" />
+          <LinkLine url={r.pageUrl} label="quran.com" />
+          <LinkLine url={r.licenseUrl} label={L('Conditions Quran Foundation')} />
         </Card>
       ))}
     </Screen>

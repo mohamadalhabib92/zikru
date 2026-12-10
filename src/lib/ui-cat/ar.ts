@@ -2450,5 +2450,13 @@ export const CAT: Record<string, string> = {
   "✨ Silence de la nuit": "✨ سكون الليل",
   "🌅 Lumière de l’aube": "🌅 نور الفجر",
   "🌙 Quiétude du soir": "🌙 سكينة المساء",
+  '114 sourates · sens via Quran Foundation': '١١٤ سورة · المعنى عبر Quran Foundation',
+  'Votre récitateur Warsh n’est plus dans cette version. La lecture continue avec Mishary Alafasy. Les fichiers déjà téléchargés restent sur l’appareil.': 'قارئ ورش لم يعد في هذه النسخة. تستمر التلاوة مع مشاري العفاسي. الملفات المنزَّلة تبقى على الجهاز.',
+  'J’ai compris': 'فهمت',
+  'droits de tiers en attente': 'حقوق طرف ثالث قيد الانتظار',
+  'Quran Foundation, conditions du 20 novembre 2026 : un achat intégré est permis si le contenu n’est pas revendu. L’écoute n’est pas réservée au Premium. Copie privée supprimable.': 'مؤسسة القرآن، شروط 20 نوفمبر 2026: الشراء داخل التطبيق مسموح إذا لم يُعَد بيع المحتوى. الاستماع ليس حصراً على بريميوم. النسخة الخاصة قابلة للحذف.',
+  'Audio : Mishary Rashid Alafasy, Quran Foundation. Verset par verset, ou copie privée supprimable.': 'الصوت: مشاري راشد العفاسي، Quran Foundation. آية بآية، أو نسخة خاصة قابلة للحذف.',
+  'Texte arabe : Tanzil (uthmani, CC BY 3.0). Sens : Rachid Maash et Saheeh International, Quran Foundation, en cache sur l’appareil.': 'النص العربي: تنزيل (عثماني، CC BY 3.0). المعنى: رشيد معاش وسحيح إنترناشونال، Quran Foundation، محفوظ على الجهاز.',
+  'Conditions Quran Foundation': 'شروط Quran Foundation',
   "🌤️ Pause de l’après-midi": "🌤️ استراحة العصر",
 };

@@ -32,7 +32,7 @@ import { L } from '@/lib/l10n';
 import { usePremium } from '@/lib/premium';
 import { isPremiumActive } from '@/lib/premium-logic';
 import { readerPrefs } from '@/lib/quran-store';
-import { RECITERS, applyReciterChoice } from '@/lib/recitation';
+import { applyReciterChoice, listedReciters } from '@/lib/recitation';
 import { useShared } from '@/lib/shared-state';
 import { hijriCalendar } from '@/lib/hijri';
 import { ramadanStatus } from '@/lib/ramadan';
@@ -210,9 +210,11 @@ export default function SettingsScreen() {
 
       <H2>{L('Récitateur du Coran')}</H2>
       <Muted>{L('Le téléchargement automatique ne concerne que ce récitateur, en Wi-Fi, en laissant au moins 200 Mo libres. Les fichiers déjà téléchargés restent.')}</Muted>
+      {rp.warshNotice ? <Muted>{L('Votre récitateur Warsh n’est plus dans cette version. La lecture continue avec Mishary Alafasy. Les fichiers déjà téléchargés restent sur l’appareil.')}</Muted> : null}
+      {rp.warshNotice ? <Button title={L('J’ai compris')} variant="secondary" onPress={() => setRp((p) => ({ ...p, warshNotice: false }))} /> : null}
       <Spacer h={8} />
       <Row wrap>
-        {RECITERS.map((r) => (
+        {listedReciters().map((r) => (
           <Chip key={r.id} label={r.name} active={rp.reciter === r.id} onPress={() => setRp((p) => ({ ...p, reciter: applyReciterChoice(null, p.reciter, r.id).selected }))} />
         ))}
       </Row>

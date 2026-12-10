@@ -146,6 +146,19 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
 
   const load = useCallback(
     (pos: number, queue = S.current.queue, useFallback = false) => {
+      void (async () => {
+      const step0 = queue[pos];
+      if (step0 && !useFallback) {
+        const rec = reciterById(O.current.reciter);
+        if (rec.qfId) {
+          try {
+            const { ensureQfChapterAudio } = await import('./qf-client');
+            await ensureQfChapterAudio(rec.id, rec.qfId, step0.s);
+          } catch {
+            /* le cache déjà là suffit hors ligne */
+          }
+        }
+      }
       clear();
       const step = queue[pos];
       if (!step) return;
@@ -173,6 +186,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       loadWatch.current = setTimeout(() => {
         if (gate.isCurrent(token) && loadedToken.current !== token && S.current.playing && !interrupted.current) fail(pos);
       }, 9000);
+      })();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [playerA, playerB, ownerId],
@@ -186,6 +200,10 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     update({ holding: false });
     const step = S.current.queue[next];
     const nextUrl = step ? playableUrl(O.current.reciter, step.s, step.a) : '';
+    if (step && !nextUrl) {
+      load(next);
+      return;
+    }
     if (!same && step && handoff(readyUrl.current, nextUrl) === 'swap') {
       active.current = 1 - active.current;
       readyUrl.current = null;

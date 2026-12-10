@@ -2444,6 +2444,14 @@ export const CAT: Record<string, string> = {
   "✨ Silence de la nuit": "✨ Stille der Nacht",
   "🌅 Lumière de l’aube": "🌅 Licht der Morgendämmerung",
   "🌙 Quiétude du soir": "🌙 Ruhe am Abend",
+  '114 sourates · sens via Quran Foundation': '114 Suren · Bedeutung über Quran Foundation',
+  'Votre récitateur Warsh n’est plus dans cette version. La lecture continue avec Mishary Alafasy. Les fichiers déjà téléchargés restent sur l’appareil.': 'Ihr Warsch-Rezitator ist in dieser Version nicht mehr dabei. Das Hören geht mit Mischary Alafasy weiter. Bereits geladene Dateien bleiben auf dem Gerät.',
+  'J’ai compris': 'Verstanden',
+  'droits de tiers en attente': 'Rechte Dritter ausstehend',
+  'Quran Foundation, conditions du 20 novembre 2026 : un achat intégré est permis si le contenu n’est pas revendu. L’écoute n’est pas réservée au Premium. Copie privée supprimable.': 'Quran Foundation, Bedingungen vom 20. November 2026: ein In-App-Kauf ist erlaubt, wenn der Inhalt nicht weiterverkauft wird. Das Hören ist nicht Premium vorbehalten. Eine private Kopie kann gelöscht werden.',
+  'Audio : Mishary Rashid Alafasy, Quran Foundation. Verset par verset, ou copie privée supprimable.': 'Audio: Mischary Raschid Alafasy, Quran Foundation. Vers für Vers, oder eine löschbare private Kopie.',
+  'Texte arabe : Tanzil (uthmani, CC BY 3.0). Sens : Rachid Maash et Saheeh International, Quran Foundation, en cache sur l’appareil.': 'Arabischer Text: Tanzil (Uthmani, CC BY 3.0). Bedeutung: Raschid Maasch und Saheeh International, Quran Foundation, im Cache des Geräts.',
+  'Conditions Quran Foundation': 'Bedingungen der Quran Foundation',
   "🌤️ Pause de l’après-midi": "🌤️ Pause am Nachmittag",
 };
 /** Même catalogue, nom attendu par `ui-cat/index.ts` (repli des langues `review`). */

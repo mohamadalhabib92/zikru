@@ -133,11 +133,14 @@ export default function Search() {
   const searchOnline = async () => {
     setBusy(true);
     try {
-      const r = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(q.trim())}/all/${ed.id}`);
-      const j = await r.json();
-      const m = (j?.data?.matches ?? []) as { text: string; surah: { number: number; englishName: string }; numberInSurah: number }[];
+      if (ed.channel !== 'alquran') {
+        setOnlineFor(nq);
+        setOnline([]);
+        return;
+      }
+      const { searchAlquran } = await import('@/lib/legacy-sources');
       setOnlineFor(nq);
-      setOnline(m.slice(0, 30).map((x) => ({ n: x.surah.number, ref: `${x.surah.englishName} ${x.surah.number}:${x.numberInSurah}`, text: x.text })));
+      setOnline(await searchAlquran(q.trim(), ed.id));
     } catch {
       setOnlineFor(nq);
       setOnline([]);

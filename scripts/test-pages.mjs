@@ -9,7 +9,7 @@ const load = (name) => {
   const src = readFileSync(new URL(`../src/lib/${name}.ts`, import.meta.url), 'utf8').replace(/from '\.\/(\w[\w-]*)'/g, "from './$1.mjs'");
   writeFileSync(join(dir, name + '.mjs'), ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText);
 };
-for (const n of ['surahs', 'quran-meta', 'quran-nav', 'quran-uthmani', 'recitation']) load(n);
+for (const n of ['surahs', 'quran-meta', 'quran-nav', 'quran-uthmani', 'release-content', 'qf-policy', 'qf-catalog', 'qf-audio', 'legacy-sources', 'recitation']) load(n);
 const N = await import(join(dir, 'quran-nav.mjs'));
 const U = await import(join(dir, 'quran-uthmani.mjs'));
 const R = await import(join(dir, 'recitation.mjs'));

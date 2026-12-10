@@ -31,18 +31,38 @@ export function fontFamilyAllowed(family: string | null | undefined, release = s
   return !KFGQPC_FONT.test(family);
 }
 
-/** Édition de sens ou de translittération que le réseau et le cache peuvent encore montrer. */
+const STORE_BLOCKED_EDITIONS = new Set([
+  'fr.hamidullah',
+  'en.pickthall',
+  'en.transliteration',
+  'ar.muyassar',
+  'ar.jalalayn',
+  'de.bubenheim',
+  'qf:none',
+]);
+
+/**
+ * Édition de sens que le réseau peut encore demander.
+ * Build App Store : uniquement un identifiant Quran Foundation `qf:<nombre>`.
+ * Pulaar (`qe:`) et Hamidullah restent possibles hors de ce drapeau.
+ */
 export function editionFetchAllowed(edition: string, release = storeRelease()): boolean {
+  if (edition === 'en.transliteration' || edition === 'ar.muyassar' || edition === 'qf:none') return false;
   if (!release) return true;
-  if (edition.startsWith('qe:')) return false;
-  if (edition === 'ar.muyassar' || edition === 'en.transliteration') return false;
-  return true;
+  if (edition.startsWith('qe:') || STORE_BLOCKED_EDITIONS.has(edition)) return false;
+  return /^qf:\d+$/.test(edition);
 }
 
-/** Tafsir encore proposé. Muyassar = Complexe du Roi Fahd. ibnkathir = abrégé anglais. */
+/** Tafsir encore proposé. Store : as-Sa‘di (Quran Foundation 91) seulement. */
 export function tafsirAllowed(id: string, release = storeRelease()): boolean {
-  if (!release) return true;
+  if (release) return id === 'saadi';
   return id !== 'muyassar' && id !== 'ibnkathir';
+}
+
+/** Récitateur Warsh : audio de développement seulement. */
+export function reciterListed(riwaya: string, qfId: number | null, release = storeRelease()): boolean {
+  if (!release) return true;
+  return riwaya === 'Hafs' && qfId != null;
 }
 
 /** La source QUL / QPC Hafs ne s’affiche pas dans la version App Store. */
