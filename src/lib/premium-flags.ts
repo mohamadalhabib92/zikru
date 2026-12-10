@@ -52,7 +52,7 @@ export function planOf(raw: unknown): string | null {
  */
 export function serverGrantsPremium(raw: unknown): boolean {
   const plan = planOf(raw);
-  if (plan === 'premium' || plan === 'lifetime') return true;
+  if (plan === 'premium' || plan === 'lifetime' || plan === 'annual') return true;
   const limits = limitsOf(raw);
   return glassThemeAllowed(limits) || tijaniGuideAllowed(limits);
 }

@@ -1,15 +1,27 @@
 /**
  * Zikru Premium — logique pure (aucun StoreKit, aucun réseau).
- * Achat unique à vie. Le prix n’est jamais écrit ici : il vient du store.
+ * Deux produits : abonnement d’un an, ou achat unique à vie.
+ * Le prix n’est jamais écrit ici : il vient du store.
+ *
+ * L’app n’a pas encore été vendue. On réutilise le même identifiant à vie :
+ * un achat sandbox ou TestFlight de ce produit reste ouvert, sans migration.
  *
  * Antériorité : au premier passage de cette version, les zikrs et groupes
- * déjà créés débloquent Premium à vie sur l’appareil. On n’efface ni ne
+ * déjà créés débloquent Premium sur l’appareil. On n’efface ni ne
  * réécrit ces données. On ajoute seulement un enregistrement local.
  * Les zikrs déjà présents restent modifiables même sans cet enregistrement.
  */
 
-/** Identifiant App Store et Play. Lettres, chiffres, underscores et points seulement : App Store Connect refuse le trait d’union. Le bundle iOS reste com.vibecode.zikru-76mpdv. */
-export const PREMIUM_PRODUCT_ID = 'ch.mohamadba.zikru.premium.lifetime';
+/** Identifiants App Store et Play. Lettres, chiffres, underscores et points seulement. Le bundle iOS reste com.vibecode.zikru-76mpdv. */
+export const PREMIUM_LIFETIME_ID = 'ch.mohamadba.zikru.premium.lifetime';
+export const PREMIUM_ANNUAL_ID = 'ch.mohamadba.zikru.premium.annual';
+/** Nom historique : le produit à vie. Les acheteurs déjà enregistrés s’y reconnaissent. */
+export const PREMIUM_PRODUCT_ID = PREMIUM_LIFETIME_ID;
+export const PREMIUM_PRODUCT_IDS = [PREMIUM_ANNUAL_ID, PREMIUM_LIFETIME_ID] as const;
+/** Réglages d’abonnement Apple. N’ouvre pas un paiement. */
+export const MANAGE_SUBSCRIPTION_URL = 'https://apps.apple.com/account/subscriptions';
+
+export type PremiumKind = 'lifetime' | 'annual';
 
 /** Groupe local livré avec l’app. Il ne compte pas comme une création de l’utilisateur. */
 export const SEEDED_LOCAL_GROUP_ID = 'g-allahu-akbar';
@@ -17,10 +29,17 @@ export const SEEDED_LOCAL_GROUP_ID = 'g-allahu-akbar';
 export type StorePlatform = 'ios' | 'android';
 
 export type PremiumStore = {
-  productId: typeof PREMIUM_PRODUCT_ID;
+  productId: typeof PREMIUM_LIFETIME_ID | typeof PREMIUM_ANNUAL_ID;
   transactionId: string;
   platform: StorePlatform;
   verifiedAt: number;
+  kind: PremiumKind;
+  /** Fin de l’année payée (ms). Null pour un achat à vie. */
+  expiresAt: number | null;
+  /** Apple laisse l’accès ouvert pendant un problème de paiement. */
+  inGrace: boolean;
+  /** Apple retente le paiement. L’accès reste ouvert. */
+  billingRetry: boolean;
 };
 
 export type PremiumRecord = {
@@ -36,11 +55,16 @@ export type PremiumRecord = {
 
 export type StoreCheck = {
   online: boolean;
-  /** true = détenu, false = le store a répondu et le produit n’y est pas, null = inconnu (hors ligne, attente, erreur). */
+  /** true = détenu, false = le store a répondu et aucun produit actif n’y est, null = inconnu (hors ligne, attente, erreur). */
   owned: boolean | null;
   transactionId?: string | null;
   platform: StorePlatform;
   now: number;
+  /** Absent : un achat confirmé est traité comme le produit à vie (anciens appels). */
+  productId?: typeof PREMIUM_LIFETIME_ID | typeof PREMIUM_ANNUAL_ID | null;
+  expiresAt?: number | null;
+  inGrace?: boolean;
+  billingRetry?: boolean;
 };
 
 export type PurchasePhase = 'idle' | 'pending' | 'cancelled' | 'failed' | 'offline' | 'success';
@@ -64,17 +88,22 @@ export function parsePremiumRecord(raw: unknown): PremiumRecord {
   let store: PremiumStore | null = null;
   if (r.store && typeof r.store === 'object') {
     const s = r.store as Record<string, unknown>;
+    const kind = productKind(typeof s.productId === 'string' ? s.productId : '');
     if (
-      s.productId === PREMIUM_PRODUCT_ID &&
+      kind &&
       typeof s.transactionId === 'string' &&
       s.transactionId.length > 0 &&
       (s.platform === 'ios' || s.platform === 'android')
     ) {
       store = {
-        productId: PREMIUM_PRODUCT_ID,
+        productId: kind === 'lifetime' ? PREMIUM_LIFETIME_ID : PREMIUM_ANNUAL_ID,
         transactionId: s.transactionId,
         platform: s.platform,
         verifiedAt: typeof s.verifiedAt === 'number' && Number.isFinite(s.verifiedAt) ? s.verifiedAt : 0,
+        kind: s.kind === 'annual' || s.kind === 'lifetime' ? s.kind : kind,
+        expiresAt: kind === 'lifetime' ? null : typeof s.expiresAt === 'number' && Number.isFinite(s.expiresAt) ? s.expiresAt : null,
+        inGrace: kind === 'annual' && s.inGrace === true,
+        billingRetry: kind === 'annual' && s.billingRetry === true,
       };
     }
   }
@@ -93,12 +122,48 @@ export function isUserCreatedLocalGroup(g: { id: string; createdAt?: number }): 
   return g.id !== SEEDED_LOCAL_GROUP_ID || (typeof g.createdAt === 'number' && g.createdAt > 0);
 }
 
-export function hasStorePremium(r: PremiumRecord | null): boolean {
-  return !!r?.store && r.store.productId === PREMIUM_PRODUCT_ID && r.store.transactionId.length > 0;
+export function productKind(id: string): PremiumKind | null {
+  if (id === PREMIUM_LIFETIME_ID) return 'lifetime';
+  if (id === PREMIUM_ANNUAL_ID) return 'annual';
+  return null;
 }
 
-export function isPremiumActive(r: PremiumRecord | null): boolean {
-  return !!r && (r.grandfather || hasStorePremium(r));
+/**
+ * Année ouverte si la date de fin est dans le futur, si Apple est en grâce
+ * ou retente le paiement, ou si l’achat est confirmé mais sans date encore
+ * (reçu sandbox / TestFlight incomplet). Une date passée ferme l’accès.
+ */
+export function annualGrantsAccess(s: Pick<PremiumStore, 'expiresAt' | 'inGrace' | 'billingRetry'>, now: number): boolean {
+  if (s.inGrace || s.billingRetry) return true;
+  if (s.expiresAt == null) return true;
+  return s.expiresAt > now;
+}
+
+/** À vie : toujours. Annuel : tant que la période, la grâce ou la nouvelle tentative tient. */
+export function storeGrants(s: PremiumStore | null, now: number): boolean {
+  if (!s || s.transactionId.length === 0) return false;
+  if (s.kind === 'lifetime' || s.productId === PREMIUM_LIFETIME_ID) return true;
+  if (s.kind === 'annual' || s.productId === PREMIUM_ANNUAL_ID) return annualGrantsAccess(s, now);
+  return false;
+}
+
+export function hasStorePremium(r: PremiumRecord | null, now = Date.now()): boolean {
+  return storeGrants(r?.store ?? null, now);
+}
+
+/** Premium si antériorité, achat à vie, ou abonnement encore ouvert. */
+export function isPremiumActive(r: PremiumRecord | null, now = Date.now()): boolean {
+  return !!r && (r.grandfather || storeGrants(r.store, now));
+}
+
+/** Appel, leçon partagée : chaque personne doit avoir ce même droit. */
+export function callPremiumOk(r: PremiumRecord | null, now = Date.now()): boolean {
+  return isPremiumActive(r, now);
+}
+
+/** Instantané pour la montre, la télé et le Mac. Le groupe d’apps n’est pas recréé ici. */
+export function premiumShareFlag(r: PremiumRecord | null, now = Date.now()): boolean {
+  return isPremiumActive(r, now);
 }
 
 /** Créer un zikr ou un groupe. Tant que le constat n’est pas fait, on refuse (on ne grand-père pas une création de cette session). */
@@ -155,13 +220,20 @@ export const STORE_REVOKE_GRACE_MS = 60_000;
  */
 export function applyStoreCheck(prev: PremiumRecord, check: StoreCheck): PremiumRecord {
   if (check.owned === true && check.transactionId) {
+    const kind = check.productId ? productKind(check.productId) : 'lifetime';
+    if (!kind) return prev;
+    if (prev.store?.kind === 'lifetime' && kind === 'annual') return prev;
     return {
       ...prev,
       store: {
-        productId: PREMIUM_PRODUCT_ID,
+        productId: kind === 'lifetime' ? PREMIUM_LIFETIME_ID : PREMIUM_ANNUAL_ID,
         transactionId: check.transactionId,
         platform: check.platform,
         verifiedAt: check.now,
+        kind,
+        expiresAt: kind === 'lifetime' ? null : typeof check.expiresAt === 'number' ? check.expiresAt : null,
+        inGrace: kind === 'annual' && check.inGrace === true,
+        billingRetry: kind === 'annual' && check.billingRetry === true,
       },
     };
   }

@@ -35,7 +35,7 @@ Créer un zikr ou un groupe reste Premium, comme sur l’iPhone. La discussion, 
 
 Pour un vrai paiement, plus tard, hors de ce dépôt :
 
-1. Produit Stripe « paiement unique », même promesse que `ch.mohamadba.zikru.premium.lifetime` (à vie, pas un abonnement).
+1. Produit Stripe aligné sur `docs/pricing.md` : l’année `ch.mohamadba.zikru.premium.annual` et le non consommable `ch.mohamadba.zikru.premium.lifetime`. Pas encore branché.
 2. Checkout côté serveur (Edge Function ou équivalent), clé secrète seulement là, jamais dans l’app ni dans git.
 3. Webhook signé qui écrit le droit déjà prévu (le cache local `premium-entitlement-v1` ne doit pas être inventé par le client).
 4. Clé publiable `pk_` seulement, via la variable ci-dessus, après revue. Pas de clé live dans le dépôt.

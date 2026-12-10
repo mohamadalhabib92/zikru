@@ -44,7 +44,9 @@ assert.equal(premiumLogic.PREMIUM_PRODUCT_ID, 'ch.mohamadba.zikru.premium.lifeti
 assert.equal(tv.TV_PRODUCT_ID, premiumLogic.PREMIUM_PRODUCT_ID);
 assert.notEqual(tv.TV_PRODUCT_ID, 'com.vibecode.zikru-76mpdv.premium.lifetime');
 const src = readFileSync(new URL('../src/lib/premium-logic.ts', import.meta.url), 'utf8');
-assert.match(src, /PREMIUM_PRODUCT_ID = 'ch\.mohamadba\.zikru\.premium\.lifetime'/);
+assert.match(src, /PREMIUM_LIFETIME_ID = 'ch\.mohamadba\.zikru\.premium\.lifetime'/);
+assert.match(src, /PREMIUM_PRODUCT_ID = PREMIUM_LIFETIME_ID/);
+assert.match(src, /PREMIUM_ANNUAL_ID = 'ch\.mohamadba\.zikru\.premium\.annual'/);
 assert.equal(src.includes('com.vibecode.zikru-76mpdv.premium.lifetime'), false);
 
 const short = tv.tvAyahType('الله');

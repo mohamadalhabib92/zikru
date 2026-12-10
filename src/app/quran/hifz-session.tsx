@@ -12,6 +12,10 @@ import { readerPalette, type Pal } from '@/components/quran/palette';
 import { RATES } from '@/components/quran/ReaderSettings';
 import { dayKey } from '@/lib/dates';
 import { arNum, fromIndex, gIndex } from '@/lib/quran-nav';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
+import { canMemorizeSurah } from '@/lib/hifz-access';
+import { isPremiumActive } from '@/lib/premium-logic';
+import { usePremium } from '@/lib/premium';
 import { gradeVerses, hifzCards, hifzPrefs, readerPrefs, startHifz, type HideMode } from '@/lib/quran-store';
 import { buildQueue, RECITERS, reciterById, type Gap } from '@/lib/recitation';
 import { useShared } from '@/lib/shared-state';
@@ -82,6 +86,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
   const all = useUthmani();
   const reciter = hp.reciter ?? rp.reciter;
   const rec = useRecitation({ reciter, rate: hp.rate, gap: hp.gap });
+  const lock = useHifzLock(s);
   const [reveal, setReveal] = useState(false);
   const [settings, setSettings] = useState(false);
   const [graded, setGraded] = useState<string | null>(null);
@@ -90,6 +95,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
   const today = dayKey();
   const set = (patch: Partial<typeof hp>) => setHp((v) => ({ ...v, ...patch }));
   const begin = (at = 0) => {
+    if (!lock.guard(() => {})) return;
     if (!started.current) {
       startHifz(gIndex(s, from), gIndex(s, to) + 1);
       started.current = true;
@@ -104,6 +110,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to]);
   const gradeAll = (g: Grade) => {
+    if (!lock.guard(() => {})) return;
     startHifz(gIndex(s, from), gIndex(s, to) + 1);
     gradeVerses(verses.map((a) => gIndex(s, a)), g);
     setGraded(GRADES.find((x) => x.g === g)!.label);
@@ -139,7 +146,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
           <QLabel pal={pal}>Masquer le texte</QLabel>
           <QChoice options={HIDES} value={hp.hide} onChange={(v) => { set({ hide: v }); setReveal(false); }} pal={pal} />
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            {rec.playing ? <QBtn icon="pause" label="Pause" onPress={rec.pause} pal={pal} solid /> : <QBtn icon="play" label={rec.pos >= 0 ? 'Reprendre' : 'Écouter et répéter'} onPress={() => (rec.pos >= 0 ? rec.resume() : begin())} pal={pal} solid />}
+            {rec.playing ? <QBtn icon="pause" label="Pause" onPress={rec.pause} pal={pal} solid /> : <QBtn icon={lock.locked ? 'lock-closed-outline' : 'play'} label={lock.locked ? L('Lecture seule pour l’instant.') : rec.pos >= 0 ? 'Reprendre' : 'Écouter et répéter'} onPress={() => lock.guard(() => (rec.pos >= 0 ? rec.resume() : begin()))} pal={pal} solid />}
             {hp.hide !== 'none' ? <QBtn icon={reveal ? 'eye-off-outline' : 'eye-outline'} label={reveal ? 'Masquer' : 'Révéler'} onPress={() => setReveal((v) => !v)} pal={pal} active={reveal} /> : null}
           </View>
         </View>
@@ -168,7 +175,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
                   <QBtn icon="repeat" a11y="Répéter ce verset" small onPress={() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(s), scope: 'verse', a: String(a) } })} pal={pal} />
                 </View>
                 <HideText text={all[k]} mode={hp.hide} revealAll={reveal} size={size} lineH={rp.lineH} color={pal.ink} suffix={`۝${arNum(a)}`} />
-                <GradeRow small pal={pal} onGrade={(g) => { startHifz(k, k + 1); gradeVerses([k], g); }} />
+                {lock.locked ? <Text style={{ color: pal.muted }}>{L('Lecture seule pour l’instant.')}</Text> : <GradeRow small pal={pal} onGrade={(g) => { if (!lock.guard(() => {})) return; startHifz(k, k + 1); gradeVerses([k], g); }} />}
               </Pressable>
             );
           })
@@ -178,7 +185,8 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
         <View style={{ padding: 16, gap: 10 }}>
           <Text style={{ color: pal.ink, fontWeight: '900', fontSize: 16 }}>Comment s’est passée la récitation de mémoire ?</Text>
           <Text style={{ color: pal.muted, fontSize: 13 }}>Masquez tout, récitez, puis évaluez-vous honnêtement : la date de révision est calculée pour chaque verset (SM-2).</Text>
-          <GradeRow pal={pal} onGrade={gradeAll} />
+          {lock.locked ? <Text style={{ color: pal.muted }}>{L('Lecture seule pour l’instant.')}</Text> : <GradeRow pal={pal} onGrade={gradeAll} />}
+          <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
           {graded ? (
             <View style={{ gap: 8 }}>
               <Text accessibilityLiveRegion="polite" style={{ color: pal.accent, fontWeight: '800' }}>{L('Enregistré ({g}). Les versets rejoignent votre révision.', { g: L(graded) })}</Text>
@@ -216,6 +224,8 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
 
 function Review({ pal }: { pal: Pal }) {
   const router = useRouter();
+  const prem = usePremium();
+  const [lockOpen, setLockOpen] = useState(false);
   const [cards, , ready] = useShared(hifzCards);
   const [hp, setHp] = useShared(hifzPrefs);
   const [rp] = useShared(readerPrefs);
@@ -250,7 +260,12 @@ function Review({ pal }: { pal: Pal }) {
   const it = items[i];
   const [s, a] = fromIndex(it.k);
   const prev = a > 1 ? all[it.k - 1] : null;
+  const verseLocked = prem.ready && !canMemorizeSurah(s, isPremiumActive(prem.record));
   const grade = (g: Grade) => {
+    if (verseLocked) {
+      setLockOpen(true);
+      return;
+    }
     gradeVerses([it.k], g);
     setTally((t) => ({ ...t, [g]: t[g] + 1 }));
     setReveal(false);
@@ -284,10 +299,11 @@ function Review({ pal }: { pal: Pal }) {
             <QBtn icon="swap-horizontal" label={mode === 'blur' ? 'Flou' : mode === 'first' ? '1er mot' : mode === 'alt' ? '1 sur 2' : 'Masqué'} a11y="Changer le masquage" onPress={() => setHp((v) => ({ ...v, hide: mode === 'all' ? 'first' : mode === 'first' ? 'alt' : mode === 'alt' ? 'blur' : 'all' }))} pal={pal} />
           </View>
         </View>
-        <Text style={{ color: pal.muted, textAlign: 'center' }}>Récitez le verset de mémoire, révélez pour vérifier, puis évaluez-vous.</Text>
-        <GradeRow pal={pal} onGrade={grade} />
+        <Text style={{ color: pal.muted, textAlign: 'center' }}>{verseLocked ? L('Lecture seule pour l’instant.') : 'Récitez le verset de mémoire, révélez pour vérifier, puis évaluez-vous.'}</Text>
+        {verseLocked ? <QBtn icon="lock-closed-outline" label={L('Cette sourate se mémorise avec Zikru Premium.')} onPress={() => setLockOpen(true)} pal={pal} /> : <GradeRow pal={pal} onGrade={grade} />}
       </ScrollView>
       <AudioBar rec={rec} pal={pal} />
+      <HifzLockSheet visible={lockOpen} onClose={() => setLockOpen(false)} />
     </>
   );
 }

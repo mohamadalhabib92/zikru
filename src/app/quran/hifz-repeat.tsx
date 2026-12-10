@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { FlatList, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
 import { QBtn, QChoice, QLabel, QStepper } from '@/components/quran/Sheet';
 import { useSurahUthmani } from '@/components/quran/data';
 import { useReaderKeepAwake } from '@/components/quran/keep-awake';
@@ -30,6 +31,7 @@ export default function HifzRepeatRoute() {
 function HifzRepeat() {
   const params = useLocalSearchParams<{ s?: string; scope?: string; a?: string; from?: string; to?: string }>();
   const session = useRepeatSession(params);
+  const lock = useHifzLock(session.surah);
   const [rp] = useShared(readerPrefs);
   const pal = readerPalette(rp.theme);
   useReaderKeepAwake(rp.keepAwake, 'hifz-repeat');
@@ -115,6 +117,7 @@ function HifzRepeat() {
 
   return (
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
+      <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
       <Stack.Screen options={{ title: L('Répéter la récitation'), headerStyle: { backgroundColor: pal.bg }, headerTintColor: pal.ink, headerTitleStyle: { color: pal.ink } }} />
       <View style={{ flex: 1, width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center', flexDirection: wide ? 'row' : 'column' }}>
         <ScrollView style={{ flex: wide ? 1 : undefined, maxHeight: wide ? undefined : 420, minWidth: wide ? 340 : undefined }} contentContainerStyle={{ padding: 16, paddingBottom: 8 }}>
@@ -135,7 +138,7 @@ function HifzRepeat() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={L('Verset {a}. Toucher pour écouter à partir d’ici', { a: item.a })}
-                onPress={() => playAt(index)}
+                onPress={() => lock.guard(() => playAt(index))}
                 style={{ backgroundColor: on ? alpha(pal.accent, 0.12) : pal.card, borderRadius: 16, borderWidth: on ? 2 : 1, borderColor: on ? pal.accent : pal.line, padding: 12, gap: 6 }}
               >
                 <Text style={{ color: on ? pal.accent : pal.muted, fontWeight: '900' }}>{`${item.s}:${item.a}`}</Text>
@@ -158,11 +161,11 @@ function HifzRepeat() {
           {rec.playing ? (
             <QBtn icon="pause" label="Pause" onPress={rec.pause} pal={pal} solid />
           ) : (
-            <QBtn icon="play" label={rec.pos >= 0 ? 'Reprendre' : 'Écouter et répéter'} onPress={() => (rec.pos >= 0 ? rec.resume() : playAt(0))} pal={pal} solid />
+            <QBtn icon={lock.locked ? 'lock-closed-outline' : 'play'} label={lock.locked ? L('Lecture seule pour l’instant.') : rec.pos >= 0 ? 'Reprendre' : 'Écouter et répéter'} onPress={() => lock.guard(() => (rec.pos >= 0 ? rec.resume() : playAt(0)))} pal={pal} solid />
           )}
           <QBtn icon="play-skip-forward" a11y="Verset suivant" onPress={() => jump(1)} pal={pal} />
           <QBtn icon="stop" a11y="Arrêter la récitation" onPress={rec.stop} pal={pal} />
-          {rec.error ? <QBtn icon="refresh" label="Réessayer" onPress={() => playAt(0)} pal={pal} /> : null}
+          {rec.error ? <QBtn icon="refresh" label="Réessayer" onPress={() => lock.guard(() => playAt(0))} pal={pal} /> : null}
         </View>
       </View>
       </ReaderChrome>

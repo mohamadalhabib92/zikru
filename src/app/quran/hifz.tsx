@@ -6,6 +6,8 @@ import { Text } from '@/ui/Text';
 import { Sheet, QStepper } from '@/components/quran/Sheet';
 import { readerPalette } from '@/components/quran/palette';
 import { dayKey } from '@/lib/dates';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
+import { isMemorizationFree } from '@/lib/hifz-access';
 import { hifzPlan, hifzStreak } from '@/lib/hifz-wave-store';
 import { deadlineIn, lessonIndexes, markKnownRange, nextLesson, notePractice, practiceCounts, shownStreak } from '@/lib/hifz-wave';
 import { gIndex, juzOfIndex, juzRange, OFFSETS, pageOf, pageRange, fromIndex } from '@/lib/quran-nav';
@@ -57,6 +59,7 @@ export default function HifzHub() {
   const [perDay, setPerDay] = useState<3 | 4 | 5>(5);
   const [horizon, setHorizon] = useState<0 | 30 | 90>(0);
   const pal = readerPalette('auto');
+  const lock = useHifzLock(s);
   const proposed = nextLesson(cards, plan, today, s);
   const planSig = plan ? `${plan.perDay}|${plan.deadline ?? ''}|${proposed.surah}:${proposed.from}:${proposed.to}` : '';
   const [sawPlan, setSawPlan] = useState('');
@@ -171,7 +174,7 @@ export default function HifzHub() {
             <Text style={{ color: b.inkMuted, fontSize: 13 }}>{days > 0 ? L('{n} jours, sans compte public.', { n: days }) : L('Une pratique aujourd’hui ouvre la série. Un jour manqué ne la casse pas.')}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>
-                <Button title={L('Rappel actif')} icon="help-circle-outline" onPress={() => router.push({ pathname: '/quran/hifz-recall', params: { keys: span.join(',') } })} />
+                <Button title={L('Rappel actif')} icon={lock.locked ? 'lock-closed-outline' : 'help-circle-outline'} onPress={() => lock.guard(() => router.push({ pathname: '/quran/hifz-recall', params: { keys: span.join(',') } }))} />
               </View>
               <NktubButton onPress={() => router.push({ pathname: '/quran/hifz-nktub', params: { s: String(s), from: String(from), to: String(to) } })} />
             </View>
@@ -225,13 +228,13 @@ export default function HifzHub() {
             {ask ? <Text style={{ color: b.ink }}>{ask === 'forget' ? L('Retirer ces versets du suivi ? Les autres cartes restent.') : L('Marquer cette plage comme déjà mémorisée ? Seuls ces versets passent à 21 jours. Aucun historique inventé.')}</Text> : null}
             {ask ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Button title={L('Confirmer')} onPress={() => { if (ask === 'forget') forgetHifz(lo, hi); else setCards((c) => markKnownRange(c, lo, hi, today)); setAsk(null); }} />
+                <Button title={L('Confirmer')} onPress={() => { if (!lock.guard(() => {})) { setAsk(null); return; } if (ask === 'forget') forgetHifz(lo, hi); else setCards((c) => markKnownRange(c, lo, hi, today)); setAsk(null); }} />
                 <Button title={L('Annuler')} variant="secondary" onPress={() => setAsk(null)} />
               </View>
             ) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <Button title={L('Retirer du suivi')} variant="secondary" onPress={() => setAsk('forget')} />
-                <Button title={L('Marquer comme déjà mémorisé')} variant="secondary" onPress={() => setAsk('known')} />
+                <Button title={L('Retirer du suivi')} variant="secondary" icon={lock.locked ? 'lock-closed-outline' : undefined} onPress={() => (lock.locked ? lock.setOpen(true) : setAsk('forget'))} />
+                <Button title={L('Marquer comme déjà mémorisé')} variant="secondary" icon={lock.locked ? 'lock-closed-outline' : undefined} onPress={() => (lock.locked ? lock.setOpen(true) : setAsk('known'))} />
               </View>
             )}
           </VerrePanel>
@@ -243,7 +246,7 @@ export default function HifzHub() {
             <Pressable accessibilityRole="button" accessibilityLabel={L('Sourate : {s}. Changer', { s: meta[2] })} onPress={() => setPick(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: b.cream, borderRadius: 14, padding: 12 }}>
               <Text style={{ color: b.green, fontWeight: '900', width: 30, textAlign: 'center' }}>{s}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: b.ink, fontWeight: '800', fontSize: 16 }}>{meta[2]}</Text>
+                <Text style={{ color: b.ink, fontWeight: '800', fontSize: 16 }}>{meta[2]}{lock.locked ? ` · ${L('Lecture seule pour l’instant.')}` : ''}</Text>
                 <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('{m} · {n} versets', { m: meta[3], n: meta[4] })}</Text>
               </View>
               <Text {...arLang} style={{ color: b.green, fontFamily: fonts.quran, fontSize: 18, lineHeight: 36 }}>{meta[1].replace(/^سُورَةُ\s*/, '')}</Text>
@@ -266,12 +269,12 @@ export default function HifzHub() {
                 </Pressable>
               ))}
             </View>
-            <Button title={L('Commencer · {s} {a}–{b}', { s: meta[2], a: from, b: to })} icon="play" onPress={() => router.push({ pathname: '/quran/hifz-session', params: { s: String(s), from: String(from), to: String(to) } })} />
+            <Button title={L('Commencer · {s} {a}–{b}', { s: meta[2], a: from, b: to })} icon={lock.locked ? 'lock-closed-outline' : 'play'} onPress={() => lock.guard(() => router.push({ pathname: '/quran/hifz-session', params: { s: String(s), from: String(from), to: String(to) } }))} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>
-                <Button title={L('Répéter la récitation')} icon="repeat" variant="secondary" onPress={() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(s), scope: 'range', from: String(from), to: String(to) } })} />
+                <Button title={L('Répéter la récitation')} icon={lock.locked ? 'lock-closed-outline' : 'repeat'} variant="secondary" onPress={() => lock.guard(() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(s), scope: 'range', from: String(from), to: String(to) } }))} />
               </View>
-              <NktubButton onPress={() => router.push({ pathname: '/quran/hifz-nktub', params: { s: String(s), from: String(from), to: String(to) } })} />
+              <NktubButton onPress={() => lock.guard(() => router.push({ pathname: '/quran/hifz-nktub', params: { s: String(s), from: String(from), to: String(to) } }))} />
             </View>
             {nktubAvailable() ? <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('Écrire les versets de mémoire, au crayon ou au doigt.')}</Text> : null}
             <Text style={{ color: b.inkMuted, fontSize: 12 }}>Conseil : 3 à 5 versets par jour, récitateur « Al-Husary (Mu‘allim) », puis masquez progressivement le texte.</Text>
@@ -299,6 +302,7 @@ export default function HifzHub() {
                   style={{ width: size, height: size, borderRadius: 10, backgroundColor: col ? alpha(col, 0.18 + 0.6 * (rs.known / rs.total)) : b.paper, borderWidth: 1, borderColor: col ?? b.line, alignItems: 'center', justifyContent: 'center' }}
                 >
                   <Text style={{ color: b.ink, fontWeight: '800', fontSize: view === 'surah' ? 12 : 14 }}>{t.n}</Text>
+                  {view === 'surah' && !isMemorizationFree(t.n) ? <Ionicons name="lock-closed" size={10} color={b.inkMuted} /> : null}
                   {view === 'juz' && rs.known ? <Text style={{ color: b.ink, fontSize: 10 }}>{`${pct} %`}</Text> : null}
                 </Pressable>
               );
@@ -316,6 +320,7 @@ export default function HifzHub() {
         </View>
       </Container>
 
+      <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
       <Sheet visible={pick} onClose={() => setPick(false)} title="Choisir une sourate" pal={pal}>
         {SURAHS.map((x) => {
           const rs = rangeStatus(cards, OFFSETS[x[0] - 1], OFFSETS[x[0] - 1] + x[4], today);

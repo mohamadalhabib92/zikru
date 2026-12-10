@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { HideText } from '@/components/quran/HideText';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
 import { TvBack, TvButton, TvMuted, TvPremiumGate, TvRow, useTvFrame } from '@/components/tv/ui';
 import { L } from '@/lib/l10n';
 import { fromIndex, gIndex } from '@/lib/quran-nav';
@@ -50,6 +51,7 @@ function Body() {
   const k = keys[i] ?? 0;
   const [surah, ayah] = keys.length && !done ? fromIndex(k) : [1, 1];
   const meta = SURAHS[surah - 1];
+  const lock = useHifzLock(surah);
   const hide = (hp.hide === 'blur' ? 'all' : hp.hide) as HideMode;
   const reveal = revealFor === k;
   const current = load && load.surah === surah && load.ayah === ayah ? load : null;
@@ -72,17 +74,20 @@ function Body() {
   }, [surah, ayah, done]);
 
   const grade = (g: 'hard' | 'medium' | 'easy') => {
+    if (!lock.guard(() => {})) return;
     startHifz(k, k + 1);
     gradeVerses([k], g);
     setI((n) => n + 1);
   };
   const repeat = () => {
     if (!current?.text) return;
+    if (!lock.guard(() => {})) return;
     void rec.start(buildQueue([[surah, ayah]], hp.each || 1, 1), 0, false);
   };
 
   return (
     <View style={{ flex: 1, width: frame.width, height: frame.height, backgroundColor: '#10211C', paddingHorizontal: 90, paddingTop: 28 }}>
+      <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
       <Text style={{ color: TV_ON_CARD, fontSize: 40, fontWeight: '800', height: 52 }}>
         {done ? L('Mémorisation') : `${meta[2]} · ${ayah}`}
       </Text>
@@ -106,7 +111,7 @@ function Body() {
             <TvButton preferred label={reveal ? L('Masquer') : L('Révéler')} onPress={() => setRevealFor(reveal ? null : k)} />
             <TvButton label={L(hide === 'none' ? 'Texte' : hide === 'first' ? '1er mot' : hide === 'alt' ? '1 sur 2' : 'Masqué')} onPress={() => setHp((v) => ({ ...v, hide: nextTvHide(v.hide as TvHide) }))} />
             <TvButton label={rec.playing ? L('Pause') : L('Répéter')} onPress={() => (rec.playing ? rec.pause() : repeat())} />
-            <TvButton label={L('Répéter la récitation')} onPress={() => router.push({ pathname: '/tv/hifz/repeat', params: { s: String(surah), scope: 'verse', a: String(ayah) } })} />
+            <TvButton label={L('Répéter la récitation')} onPress={() => lock.guard(() => router.push({ pathname: '/tv/hifz/repeat', params: { s: String(surah), scope: 'verse', a: String(ayah) } }))} />
             <TvButton label={L('Précédent')} onPress={() => setI((n) => Math.max(0, n - 1))} />
             <TvButton label={L('Suivant')} onPress={() => setI((n) => Math.min(keys.length, n + 1))} />
             <TvBack />

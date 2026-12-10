@@ -1,0 +1,126 @@
+{
+  "identifier" : "ZikruPremium",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "29.00",
+      "familyShareable" : false,
+      "internalID" : "LIFETIME",
+      "localizations" : [
+        {
+          "description" : "Achat unique à vie. Créer ses zikrs et ses groupes. Le reste de Zikru reste gratuit.",
+          "displayName" : "Zikru Premium à vie",
+          "locale" : "fr_CH"
+        },
+        {
+          "description" : "One-time lifetime purchase. Create your zikrs and groups. The rest of Zikru stays free.",
+          "displayName" : "Zikru Premium lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "ch.mohamadba.zikru.premium.lifetime",
+      "referenceName" : "Zikru Premium lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "ZIKRU_PREMIUM",
+      "localizations" : [
+
+      ],
+      "name" : "Zikru Premium",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "12.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "ANNUAL",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Abonnement d’un an, renouvelé sauf annulation. La mémorisation reste gratuite.",
+              "displayName" : "Zikru Premium un an",
+              "locale" : "fr_CH"
+            },
+            {
+              "description" : "One-year subscription, renews unless cancelled. Memorisation stays free.",
+              "displayName" : "Zikru Premium yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "ch.mohamadba.zikru.premium.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Zikru Premium annual",
+          "subscriptionGroupID" : "ZIKRU_PREMIUM",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

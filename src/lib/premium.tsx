@@ -36,10 +36,10 @@ type PremiumCtx = {
   ready: boolean;
   record: PremiumRecord;
   canCreate: boolean;
-  price: string | null;
+  prices: { annual: string | null; lifetime: string | null };
   phase: PurchasePhase;
   payments: boolean;
-  buy: () => Promise<void>;
+  buy: (kind: 'annual' | 'lifetime') => Promise<void>;
   restore: () => Promise<boolean>;
 };
 
@@ -50,7 +50,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const [record, setRecord] = useState<PremiumRecord>(emptyPremiumRecord);
   const [ready, setReady] = useState(false);
-  const [price, setPrice] = useState<string | null>(null);
+  const [prices, setPrices] = useState<{ annual: string | null; lifetime: string | null }>({ annual: null, lifetime: null });
   const [phase, setPhase] = useState<PurchasePhase>('idle');
   const recordRef = useLatest(record);
   const snapped = useRef(false);
@@ -148,7 +148,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
         tvStoreBoot.current = true;
         void restore();
       } else void reverify();
-      void premiumStore.loadPrice().then(setPrice);
+      void premiumStore.loadPrices().then(setPrices);
     });
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active' && armed) void reverify();
@@ -159,11 +159,11 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     };
   }, [ready, reverify, restore, recordRef]);
 
-  const buy = useCallback(async () => {
+  const buy = useCallback(async (kind: 'annual' | 'lifetime') => {
     if (!premiumStore.payments) return;
     setPhase('pending');
     try {
-      await premiumStore.purchase();
+      await premiumStore.purchase(kind);
       await reverify();
     } catch {
       /* la phase vient du code store (annulé, hors ligne, échec) */
@@ -174,7 +174,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     ready,
     record,
     canCreate: canCreatePremiumContent(record, ready),
-    price,
+    prices,
     phase,
     payments: premiumStore.payments,
     buy,
