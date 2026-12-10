@@ -13,7 +13,7 @@ export default function TermsScreen() {
         <Spacer />
         <Muted>{L('Un abonnement d’un an, ou un achat unique à vie. Le prix affiché vient de l’App Store.')}</Muted>
         <Muted>{L('Il débloque seulement la création de zikrs personnels et la création de groupes. Le reste de l’application reste gratuit.')}</Muted>
-        <Muted>{L('La mémorisation du Coran reste entièrement gratuite.')}</Muted>
+        <Muted>{L('Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation.')}</Muted>
         <Spacer />
         <Muted>{L('Vous pouvez restaurer cet achat sur vos appareils avec le même compte Apple, depuis l’écran Premium.')}</Muted>
         <Spacer />

@@ -432,7 +432,7 @@ export function TvPremiumGate({ feature, children }: { feature: TvFeatureId; chi
         {' — '}
         {L('Il débloque seulement la création de zikrs personnels et la création de groupes. Le reste de l’application reste gratuit.')}
       </TvMuted>
-      <TvMuted>{L('La mémorisation du Coran reste entièrement gratuite.')}</TvMuted>
+      <TvMuted>{L('Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation.')}</TvMuted>
       <TvMuted>{L('Rejoindre avec une invitation ou une demande acceptée reste gratuit, comme les horaires, la qibla, le Coran, l’adhan, le tasbih et les zikrs déjà inclus.')}</TvMuted>
       <TvMuted>{L('Vous pouvez restaurer cet achat sur vos appareils avec le même compte Apple, depuis l’écran Premium.')}</TvMuted>
       <TvRow>

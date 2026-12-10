@@ -12,11 +12,24 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
     "اشتراك لسنة، أو شراء واحد مدى الحياة. السعر المعروض يأتي من آب ستور.",
     "Ein Abonnement für ein Jahr oder ein einmaliger Kauf auf Lebenszeit. Der angezeigte Preis kommt aus dem App Store.",
   ],
-  "La mémorisation du Coran reste entièrement gratuite.": [
-    "Quran memorisation stays completely free.",
-    "يبقى حفظ القرآن مجانيًا بالكامل.",
-    "Das Auswendiglernen des Korans bleibt vollständig kostenlos.",
+  "Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation.": [
+    "Al-Fatiha and Juz’ ‘Amma stay free, with every memorisation tool.",
+    "تبقى الفاتحة وجزء عمّ مجانيين، مع كل أدوات الحفظ.",
+    "Al-Fatiha und der Juz’ ‘Amma bleiben kostenlos, mit allen Hilfen zum Auswendiglernen.",
   ],
+  "Cette sourate se mémorise avec Zikru Premium.": [
+    "This surah is memorised with Zikru Premium.",
+    "هذه السورة تُحفظ مع ذكرو بريميوم.",
+    "Diese Sure wird mit Zikru Premium auswendig gelernt.",
+  ],
+  "Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils. Vos versets déjà commencés restent enregistrés. Vous pourrez continuer après l’achat.": [
+    "Al-Fatiha and Juz’ ‘Amma stay free, with every tool. Verses you already started stay saved. You can continue after the purchase.",
+    "تبقى الفاتحة وجزء عمّ مجانيين، مع كل الأدوات. الآيات التي بدأتها تبقى محفوظة. يمكنك المتابعة بعد الشراء.",
+    "Al-Fatiha und der Juz’ ‘Amma bleiben kostenlos, mit allen Hilfen. Begonnene Verse bleiben gespeichert. Nach dem Kauf können Sie weiterlernen.",
+  ],
+  "Voir Zikru Premium": ["See Zikru Premium", "عرض ذكرو بريميوم", "Zikru Premium ansehen"],
+  "Pas maintenant": ["Not now", "ليس الآن", "Nicht jetzt"],
+  "Lecture seule pour l’instant.": ["Read only for now.", "للقراءة فقط في الوقت الحالي.", "Vorerst nur zum Lesen."],
   "Le téléchargement de Zikru reste gratuit.": [
     "Downloading Zikru stays free.",
     "يبقى تنزيل ذكرو مجانيًا.",

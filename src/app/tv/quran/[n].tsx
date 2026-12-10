@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
 import { useTvKeepAwake } from '@/components/tv/keep-awake';
 import { TvBack, TvButton, TvMuted, TvPremiumGate, TvRow, TvScroll, TvTitle, useTvFrame } from '@/components/tv/ui';
 import { L } from '@/lib/l10n';
@@ -55,6 +56,7 @@ function SurahCrash({ message, onRetry }: { message: string; onRetry: () => void
 
 function SurahBody({ surah }: { surah: number }) {
   useTvKeepAwake('zikru-tv-quran');
+  const lock = useHifzLock(surah);
   const frame = useTvFrame();
   const meta = SURAHS[surah - 1];
   const rec = useGlobalRecitation();
@@ -92,6 +94,7 @@ function SurahBody({ surah }: { surah: number }) {
   };
   return (
     <View style={{ flex: 1, width: frame.width, height: frame.height, backgroundColor: '#10211C', paddingHorizontal: 90, paddingTop: 36 }}>
+      <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
       <Text style={{ color: TV_ON_CARD, fontSize: 48, fontWeight: '800', height: 64 }}>{meta ? `${meta[0]}. ${meta[2]}` : L('Sourate')}</Text>
       {waiting ? <Text style={{ color: TV_ON_CARD, fontSize: 34, lineHeight: 46, marginTop: 16 }}>{L('Chargement…')}</Text> : null}
       {showBasmala && !waiting ? (
@@ -110,7 +113,7 @@ function SurahBody({ surah }: { surah: number }) {
         <TvButton preferred label={rec.playing && playingHere ? L('Pause') : L('Lecture')} onPress={() => (rec.playing && playingHere ? rec.pause() : rec.pos >= 0 && playingHere ? rec.resume() : play())} />
         <TvButton label={L('Verset suivant')} onPress={() => setPicked(Math.min(count, ayah + 1))} />
         <TvButton label={L('Arrêter')} onPress={() => rec.stop()} />
-        <TvButton label={L('Répéter la récitation')} onPress={() => router.push({ pathname: '/tv/hifz/repeat', params: { s: String(surah), scope: 'sura', a: String(ayah) } })} />
+        <TvButton label={L('Répéter la récitation')} onPress={() => lock.guard(() => router.push({ pathname: '/tv/hifz/repeat', params: { s: String(surah), scope: 'sura', a: String(ayah) } }))} />
         <TvBack />
       </TvRow>
     </View>

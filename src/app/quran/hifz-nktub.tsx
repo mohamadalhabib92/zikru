@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
 import { QBtn, QChoice } from '@/components/quran/Sheet';
 import { useSurahUthmani } from '@/components/quran/data';
 import { useReaderKeepAwake } from '@/components/quran/keep-awake';
@@ -36,7 +37,7 @@ const GRADES: { g: Grade; label: string; sub: string; color: string }[] = [
 
 /**
  * Nktub (نكتب). Écrire de mémoire sur iPad, puis comparer au texte uthmani et se noter.
- * Gratuit, comme le reste de la mémorisation. Les notes passent par gradeVerses.
+ * Al-Fatiha et le juz’ ‘Amma restent gratuits. Les notes passent par gradeVerses.
  * Hors iPad, la route revient en arrière.
  */
 export default function HifzNktubRoute() {
@@ -70,6 +71,7 @@ function HifzNktub() {
   const lines = useSurahUthmani(surah);
   const [rp] = useShared(readerPrefs);
   const pal = readerPalette(rp.theme);
+  const lock = useHifzLock(surah);
   useReaderKeepAwake(rp.keepAwake, 'hifz-nktub');
   const [mode, setMode] = useState<'verse' | 'range'>('verse');
   const [hint, setHint] = useState(false);
@@ -94,6 +96,7 @@ function HifzNktub() {
   };
 
   const grade = (g: Grade) => {
+    if (!lock.guard(() => {})) return;
     if (grading.current) return;
     grading.current = true;
     const keys = shown.map((a) => gIndex(surah, a));
@@ -160,12 +163,13 @@ function HifzNktub() {
           </View>
         ))}
       </ScrollView>
-      <GradeRow pal={pal} onGrade={grade} />
+      {lock.locked ? <QBtn icon="lock-closed-outline" label={L('Lecture seule pour l’instant.')} onPress={() => lock.setOpen(true)} pal={pal} /> : <GradeRow pal={pal} onGrade={grade} />}
     </View>
   );
 
   return (
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
+      <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
       <Stack.Screen options={{ title: L('Nktub'), headerStyle: { backgroundColor: pal.bg }, headerTintColor: pal.ink, headerTitleStyle: { color: pal.ink } }} />
       <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

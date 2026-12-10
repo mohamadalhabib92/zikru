@@ -43,7 +43,7 @@ export default function PremiumScreen() {
       <Card>
         <Text style={{ fontWeight: '800' }}>{L('Ce qui reste gratuit')}</Text>
         <Muted>{L('Le téléchargement de Zikru reste gratuit.')}</Muted>
-        <Muted>{L('La mémorisation du Coran reste entièrement gratuite.')}</Muted>
+        <Muted>{L('Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation.')}</Muted>
         <Muted>{L('Rejoindre avec une invitation ou une demande acceptée reste gratuit, comme les horaires, la qibla, le Coran, l’adhan, le tasbih et les zikrs déjà inclus.')}</Muted>
       </Card>
       <Spacer />

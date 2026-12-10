@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
@@ -148,6 +149,7 @@ export default function SurahReader() {
   const meta = SURAHS[n - 1];
   const startA = Math.min(meta[4], Math.max(1, parseInt(rawA ?? '1', 10) || 1));
   const router = useRouter();
+  const lock = useHifzLock(n);
   const [p] = useShared(readerPrefs);
   const [m] = useShared(marks);
   const trId = useTranslationId();
@@ -328,15 +330,16 @@ export default function SurahReader() {
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12, justifyContent: 'center' }}>
         <QBtn solid icon="play" label="Écouter" onPress={() => playRef.current(1)} pal={pal} />
-        <QBtn icon="school-outline" label="Mémoriser" onPress={() => router.push({ pathname: '/quran/hifz-session', params: { s: String(n), from: '1', to: String(Math.min(meta[4], 5)) } })} pal={pal} />
-        <QBtn icon="repeat" label="Répéter la récitation" onPress={() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(n), scope: 'sura' } })} pal={pal} />
+        <QBtn icon={lock.locked ? 'lock-closed-outline' : 'school-outline'} label="Mémoriser" onPress={() => lock.guard(() => router.push({ pathname: '/quran/hifz-session', params: { s: String(n), from: '1', to: String(Math.min(meta[4], 5)) } }))} pal={pal} />
+        <QBtn icon={lock.locked ? 'lock-closed-outline' : 'repeat'} label="Répéter la récitation" onPress={() => lock.guard(() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(n), scope: 'sura' } }))} pal={pal} />
         <QBtn icon="book-outline" label="Mode page" onPress={() => router.push({ pathname: '/quran/mushaf', params: { p: String(pageOf(n, top)) } })} pal={pal} />
       </View>
     </View>
-  ), [n, meta, pal, quranFont, router, top]);
+  ), [n, meta, pal, quranFont, router, top, lock]);
 
   return (
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
+      <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
       <Stack.Screen
         options={{
           title: `${n}. ${meta[2]}`,

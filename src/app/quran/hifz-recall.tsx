@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useUthmani } from '@/components/quran/data';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
 import { readerPalette } from '@/components/quran/palette';
 import { dayKey } from '@/lib/dates';
 import { buildDrill, recallKeys, surahSlice, type RecallDrill } from '@/lib/hifz-wave';
@@ -37,6 +38,7 @@ export default function HifzRecall() {
   const [revealed, setRevealed] = useState(false);
   const pal = readerPalette('auto');
   const k = keys[i];
+  const lock = useHifzLock(k == null ? 1 : fromIndex(k)[0]);
   const drill = useMemo(() => {
     if (k == null || !all) return null;
     const slice = surahSlice(all, k);
@@ -45,8 +47,10 @@ export default function HifzRecall() {
 
   const finish = (g: ReturnType<typeof gradeOf>) => {
     if (k == null) return;
-    startHifz(k, k + 1);
-    gradeVerses([k], g);
+    if (lock.guard(() => {})) {
+      startHifz(k, k + 1);
+      gradeVerses([k], g);
+    }
     setI((n) => n + 1);
     setMistakes(0);
     setPicked([]);
@@ -69,6 +73,8 @@ export default function HifzRecall() {
   const stuck = revealed || mistakes >= 3;
 
   return (
+    <>
+    <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
     <ScrollView style={{ flex: 1, backgroundColor: pal.bg }} contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}>
       <Text style={{ color: pal.muted, fontWeight: '700' }}>{drillTitle(drill.kind)} · {surah}:{ayah} · {i + 1}/{keys.length}</Text>
       <Prompt drill={drill} picked={picked} revealed={stuck} palInk={pal.ink} />
@@ -96,6 +102,7 @@ export default function HifzRecall() {
       )}
       {!stuck ? <Button title={L('Révéler')} variant="secondary" onPress={() => setRevealed(true)} /> : null}
     </ScrollView>
+    </>
   );
 }
 

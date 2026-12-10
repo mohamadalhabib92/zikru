@@ -17,9 +17,13 @@ Les prix affichés dans l’app viennent de StoreKit (`displayPrice`). 12 et 29 
 
 ## Ce que Premium ouvre
 
-Inchangé : créer ses zikrs, créer des groupes, les appels, l’enseignement, le texte de leçon partagé, l’import par reconnaissance de texte. Chaque personne dans un appel ou une leçon doit avoir Premium (à vie, ou année encore ouverte, ou antériorité).
+Créer ses zikrs, créer des groupes, les appels, l’enseignement, le texte de leçon partagé, l’import par reconnaissance de texte. Chaque personne dans un appel ou une leçon doit avoir Premium (à vie, ou année encore ouverte, ou antériorité).
 
-La mémorisation du Coran reste gratuite. Rejoindre un groupe, la discussion, les horaires, la qibla, le Coran, l’adhan et le tasbih restent gratuits. Le compteur de la montre reste gratuit.
+Mémoriser une sourate autre qu’Al-Fatiha (1) et le juz’ ‘Amma (sourates 78 à 114) demande aussi Premium. Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils. Lire et écouter le Coran reste gratuit pour toutes les sourates.
+
+Une sourate 2 à 77 déjà commencée en TestFlight garde ses cartes. L’écran devient lecture seule jusqu’à Premium, puis la note reprend sur les mêmes cartes. Rien n’est effacé.
+
+Rejoindre un groupe, la discussion, les horaires, la qibla, le Coran, l’adhan et le tasbih restent gratuits. Le compteur de la montre reste gratuit. La montre n’a pas d’écran de mémorisation.
 
 ## Droit
 
@@ -66,6 +70,12 @@ Fichier : `store/ZikruPremium.storekit`. Les deux produits y sont, à 12 CHF et 
 7. Acheter à vie : Premium reste, même si l’année est ensuite expirée dans le test.
 8. Restaurer les achats ramène le même droit. Gérer l’abonnement ouvre la page Apple des abonnements.
 9. Expo Go ne charge pas ce fichier. Il faut un build de développement local. Ne pas lancer `eas build` ni `eas submit` pour cet essai.
+
+## Mémorisation — essai sans achat
+
+`isMemorizationFree` est dans `src/lib/hifz-access.ts`. `node scripts/test-hifz-access.mjs` vérifie : 1, 78 et 114 libres ; 2 et 77 fermées ; Premium ouvre tout.
+
+Sur l’app, sans Premium : sourate 1 ou 78, Commencer, Répéter, Nktub et le rappel écrivent les cartes. Sourate 2 ou 77 : un cadenas et une feuille calme, sans note écrite. Les cartes déjà là restent dans la liste. Écouter et Lecture restent ouverts sur la sourate 2. Avec Premium, les mêmes cartes se notent à nouveau.
 
 ## App Store Connect — à faire par Mohamed
 

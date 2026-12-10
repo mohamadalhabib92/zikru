@@ -52,7 +52,7 @@ assert.match(read('src/lib/ramadan-widget.ts'), /group\.com\.vibecode\.zikru-76m
 assert.match(read('src/lib/ui-strings-premium.ts'), /Un abonnement d’un an, ou un achat unique à vie\. Le prix affiché vient de l’App Store\./);
 assert.doesNotMatch(read('src/lib/ui-strings-premium.ts'), /15 CHF/);
 assert.doesNotMatch(read('src/app/premium.tsx'), /15 CHF|Mauritanie/);
-assert.match(read('src/lib/ui-strings-premium.ts'), /La mémorisation du Coran reste entièrement gratuite\./);
+assert.match(read('src/lib/ui-strings-premium.ts'), /Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation\./);
 assert.match(read('src/lib/mac.ts'), /export function isIosAppOnMac/);
 assert.match(read('src/lib/mac.ts'), /export function nktubAvailable/);
 
