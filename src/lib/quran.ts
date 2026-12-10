@@ -1,17 +1,17 @@
 /**
- * Lecture du Coran : arabe Tanzil / alquran.cloud, sens Hamidullah, Pickthall, Muyassar,
- * ou une édition QuranEnc citée (téléchargée à la demande, non réécrite).
+ * Lecture du Coran : arabe Tanzil embarqué, sens Quran Foundation (relais), 
+ * ou une édition QuranEnc en développement (pulaar). Rien de Hamidullah dans le build store.
  * Chaque sourate téléchargée est mise en cache sur l'appareil → relecture hors-ligne.
  */
 import { editionFor, isQuranEncId, quranEncKeyOf, type QuranEdition } from './quran-licenses';
-import { editionFetchAllowed } from './release-content';
+import { editionFetchAllowed, storeRelease } from './release-content';
 import { fetchQuranEncSurah } from './quran-enc';
 import { loadJSON, saveCacheJSON } from './storage';
 
 export type Ayah = { n: number; ar: string; tr: string };
 export type SurahText = { n: number; edition: string; ayahs: Ayah[] };
 
-/** Sens affiché pour une langue d’interface. `wo` reste Hamidullah (pas d’édition wolof). */
+/** Sens affiché pour une langue d’interface. Le wolof n’a pas de traduction acceptable. */
 export function translationFor(lang: string): QuranEdition {
   return editionFor(lang);
 }
@@ -31,6 +31,21 @@ export async function getSurah(n: number, edition: string): Promise<SurahText> {
   const key = `quran3-${n}-${edition}`;
   const cached = await loadJSON<SurahText | null>(key, null);
   if (cached?.ayahs?.length) return cached;
+  if (edition.startsWith('qf:')) {
+    const { offlineSurah } = await import('./quran-offline');
+    const { fetchQfSurahLines } = await import('./qf-client');
+    const base = await offlineSurah(n);
+    const tr = (await fetchQfSurahLines(n, edition).catch(() => null)) ?? [];
+    const ayahs = base.map((a, i) => ({ n: a.n, ar: a.ar, tr: tr[i] ?? '' }));
+    if (tr.length) await saveCacheJSON(key, { n, edition, ayahs });
+    if (ayahs.length) return { n, edition, ayahs };
+    throw new Error('traduction indisponible');
+  }
+  if (storeRelease()) {
+    const { offlineSurah } = await import('./quran-offline');
+    const ayahs = await offlineSurah(n);
+    return { n, edition, ayahs };
+  }
   if (isQuranEncId(edition)) {
     try {
       const { offlineSurah } = await import('./quran-offline');
@@ -47,11 +62,13 @@ export async function getSurah(n: number, edition: string): Promise<SurahText> {
       throw e;
     }
   }
-  let j: { data: { ayahs: { numberInSurah: number; text: string }[] }[] };
+  let arAyahs: { numberInSurah?: number; text: string }[] = [];
+  let trAyahs: { numberInSurah?: number; text: string }[] = [];
   try {
-    const r = await fetch(`https://api.alquran.cloud/v1/surah/${n}/editions/quran-simple-enhanced,${edition}`);
-    if (!r.ok) throw new Error(`alquran.cloud ${r.status}`);
-    j = await r.json();
+    const { fetchAlquranSurahEditions } = await import('./legacy-sources');
+    const editions = await fetchAlquranSurahEditions(n, `quran-simple-enhanced,${edition}`);
+    arAyahs = editions[0] ?? [];
+    trAyahs = editions[1] ?? [];
   } catch (e) {
     // Hors connexion : texte arabe embarqué (Tanzil) + traduction si elle a été téléchargée.
     const { offlineSurah } = await import('./quran-offline');
@@ -59,12 +76,11 @@ export async function getSurah(n: number, edition: string): Promise<SurahText> {
     if (ayahs?.length) return { n, edition, ayahs };
     throw e;
   }
-  const [ar, tr] = j.data;
-  const ayahs = ar.ayahs.map((a, i) => {
+  const ayahs = arAyahs.map((a, i) => {
     let t = a.text.replace(/^\ufeff/, '');
     // L'édition uthmani préfixe la basmala au verset 1 (sauf al-Fatiha) : on l'affiche à part.
     if (n !== 1 && i === 0) t = stripBasmala(t);
-    return { n: a.numberInSurah, ar: t, tr: tr.ayahs[i]?.text ?? '' };
+    return { n: a.numberInSurah ?? i + 1, ar: t, tr: trAyahs[i]?.text ?? '' };
   });
   const out = { n, edition, ayahs };
   await saveCacheJSON(key, out);

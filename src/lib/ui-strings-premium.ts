@@ -7,16 +7,29 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
     "شراء واحد مدى الحياة. هذا ليس اشتراكًا: دفعة واحدة بلا تجديد.",
     "Ein einmaliger Kauf auf Lebenszeit. Kein Abonnement: eine Zahlung, keine Verlängerung.",
   ],
-  "Zikru Premium : 15 CHF, achat unique à vie. Ce n’est pas un abonnement.": [
-    "Zikru Premium: CHF 15, a one-time lifetime purchase. It is not a subscription.",
-    "ذكرو بريميوم: ١٥ فرنكًا سويسريًا، شراء واحد مدى الحياة. هذا ليس اشتراكًا.",
-    "Zikru Premium: 15 CHF, einmaliger Kauf auf Lebenszeit. Kein Abonnement.",
+  "Un abonnement d’un an, ou un achat unique à vie. Le prix affiché vient de l’App Store.": [
+    "A one-year subscription, or a one-time lifetime purchase. The price shown comes from the App Store.",
+    "اشتراك لسنة، أو شراء واحد مدى الحياة. السعر المعروض يأتي من آب ستور.",
+    "Ein Abonnement für ein Jahr oder ein einmaliger Kauf auf Lebenszeit. Der angezeigte Preis kommt aus dem App Store.",
   ],
-  "La mémorisation du Coran reste entièrement gratuite.": [
-    "Quran memorisation stays completely free.",
-    "يبقى حفظ القرآن مجانيًا بالكامل.",
-    "Das Auswendiglernen des Korans bleibt vollständig kostenlos.",
+  "Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation.": [
+    "Al-Fatiha and Juz’ ‘Amma stay free, with every memorisation tool.",
+    "تبقى الفاتحة وجزء عمّ مجانيين، مع كل أدوات الحفظ.",
+    "Al-Fatiha und der Juz’ ‘Amma bleiben kostenlos, mit allen Hilfen zum Auswendiglernen.",
   ],
+  "Cette sourate se mémorise avec Zikru Premium.": [
+    "This surah is memorised with Zikru Premium.",
+    "هذه السورة تُحفظ مع ذكرو بريميوم.",
+    "Diese Sure wird mit Zikru Premium auswendig gelernt.",
+  ],
+  "Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils. Vos versets déjà commencés restent enregistrés. Vous pourrez continuer après l’achat.": [
+    "Al-Fatiha and Juz’ ‘Amma stay free, with every tool. Verses you already started stay saved. You can continue after the purchase.",
+    "تبقى الفاتحة وجزء عمّ مجانيين، مع كل الأدوات. الآيات التي بدأتها تبقى محفوظة. يمكنك المتابعة بعد الشراء.",
+    "Al-Fatiha und der Juz’ ‘Amma bleiben kostenlos, mit allen Hilfen. Begonnene Verse bleiben gespeichert. Nach dem Kauf können Sie weiterlernen.",
+  ],
+  "Voir Zikru Premium": ["See Zikru Premium", "عرض ذكرو بريميوم", "Zikru Premium ansehen"],
+  "Pas maintenant": ["Not now", "ليس الآن", "Nicht jetzt"],
+  "Lecture seule pour l’instant.": ["Read only for now.", "للقراءة فقط في الوقت الحالي.", "Vorerst nur zum Lesen."],
   "Le téléchargement de Zikru reste gratuit.": [
     "Downloading Zikru stays free.",
     "يبقى تنزيل ذكرو مجانيًا.",
@@ -40,10 +53,38 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
   "Restaurer les achats": ["Restore purchases", "استعادة المشتريات", "Käufe wiederherstellen"],
   "Conditions d’utilisation": ["Terms of use", "شروط الاستخدام", "Nutzungsbedingungen"],
   "Acheter Premium": ["Buy Premium", "شراء بريميوم", "Premium kaufen"],
-  "15 CHF, achat unique à vie. L’App Store confirme ce prix dans votre devise. Pas d’abonnement.": [
-    "CHF 15, a one-time lifetime purchase. The App Store confirms this price in your currency. No subscription.",
-    "١٥ فرنكًا سويسريًا، شراء واحد مدى الحياة. يؤكد آب ستور هذا السعر بعملتك. بلا اشتراك.",
-    "15 CHF, einmaliger Kauf auf Lebenszeit. Der App Store bestätigt diesen Preis in Ihrer Währung. Kein Abonnement.",
+  "Le prix s’affiche quand l’App Store répond. Aucun montant n’est écrit dans l’application.": [
+    "The price appears when the App Store answers. No amount is written in the app.",
+    "يظهر السعر عندما يجيب آب ستور. لا يُكتب أي مبلغ في التطبيق.",
+    "Der Preis erscheint, wenn der App Store antwortet. In der App steht kein Betrag.",
+  ],
+  "S’abonner pour un an": ["Subscribe for a year", "اشترك لسنة", "Für ein Jahr abonnieren"],
+  "Acheter à vie": ["Buy for life", "اشترِ مدى الحياة", "Auf Lebenszeit kaufen"],
+  "Gérer l’abonnement": ["Manage subscription", "إدارة الاشتراك", "Abonnement verwalten"],
+  "Facturation en cours. L’accès reste ouvert le temps qu’Apple termine.": [
+    "Billing in progress. Access stays open while Apple finishes.",
+    "الفوترة جارية. يبقى الوصول مفتوحًا إلى أن تنهي Apple.",
+    "Abrechnung läuft. Der Zugang bleibt offen, bis Apple fertig ist.",
+  ],
+  "Période de grâce. L’accès reste ouvert.": [
+    "Grace period. Access stays open.",
+    "فترة سماح. يبقى الوصول مفتوحًا.",
+    "Kulanzzeit. Der Zugang bleibt offen.",
+  ],
+  "Le paiement est débité sur votre compte Apple à la confirmation. L’abonnement se renouvelle tout seul, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Le renouvellement est débité dans les 24 heures qui précèdent la fin. Vous pouvez gérer ou annuler dans les réglages de votre compte App Store. Un achat à vie déjà fait reste valable, sans renouvellement.": [
+    "Payment is charged to your Apple account at confirmation. The subscription renews automatically unless you cancel at least 24 hours before the end of the period. Renewal is charged within 24 hours before the end. You can manage or cancel it in your App Store account settings. A lifetime purchase already made stays valid, with no renewal.",
+    "يُخصم الدفع من حساب Apple عند التأكيد. يتجدد الاشتراك تلقائيًا ما لم تلغه قبل 24 ساعة على الأقل من نهاية المدة. ويُخصم التجديد خلال الساعات الأربع والعشرين التي تسبق النهاية. يمكنك الإدارة أو الإلغاء من إعدادات حساب آب ستور. ويبقى الشراء مدى الحياة الذي تم سابقًا صالحًا بلا تجديد.",
+    "Die Zahlung wird bei der Bestätigung Ihrem Apple-Konto belastet. Das Abonnement verlängert sich von selbst, ausser Sie kündigen mindestens 24 Stunden vor Ende der Laufzeit. Die Verlängerung wird innerhalb von 24 Stunden vor dem Ende belastet. Verwalten oder kündigen können Sie in den Einstellungen Ihres App-Store-Kontos. Ein bereits getätigter Kauf auf Lebenszeit bleibt gültig, ohne Verlängerung.",
+  ],
+  "Les appels, l’enseignement, le texte de leçon partagé et l’import par reconnaissance de texte, pour chaque participant.": [
+    "Calls, teaching, shared lesson text and text-recognition import, for every participant.",
+    "المكالمات والتعليم ونص الدرس المشترك واستيراد النص بالتعرّف، لكل مشارك.",
+    "Anrufe, Unterricht, gemeinsamer Lektionstext und Import per Texterkennung, für jede teilnehmende Person.",
+  ],
+  "Zikru Premium est un abonnement d’un an ou un achat unique à vie, traité par Apple. Zikru ne reçoit pas votre carte bancaire.": [
+    "Zikru Premium is a one-year subscription or a one-time lifetime purchase, processed by Apple. Zikru does not receive your card.",
+    "ذكرو بريميوم اشتراك لسنة أو شراء واحد مدى الحياة تعالجه Apple. لا يتلقى ذكرو بطاقتك.",
+    "Zikru Premium ist ein Abonnement für ein Jahr oder ein einmaliger Kauf auf Lebenszeit, abgewickelt von Apple. Zikru erhält Ihre Karte nicht.",
   ],
   "Premium s’achète dans l’application iOS. Aucun paiement n’est proposé sur le web.": [
     "Premium is bought in the iOS app. No payment is offered on the web.",

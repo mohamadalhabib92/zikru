@@ -12,7 +12,7 @@ type Row = { key: string; time: Date };
 
 /** Props du widget « Prochaine prière ». `at`/`from` en ms (les props passent en JSON). */
 export type NextPrayerProps = { title: string; key: string; name: string; nameAr: string; time: string; at: number; from: number; place: string; url: string };
-export type TasbihProps = { title: string; count: number; target: number; dhikr: string; url: string };
+export type TasbihProps = { title: string; count: number; target: number; dhikr: string; url: string; /** Droit Premium partagé avec la montre, sans verrouiller le compteur. */ premium?: boolean };
 export type DhikrProps = { title: string; arabic: string; translit: string; meaning: string; source: string; empty: string; url: string };
 export type PrayerActivityProps = { title: string; name: string; time: string; at: number; from: number; place: string; kind: 'prayer' | 'suhur' | 'iftar' };
 

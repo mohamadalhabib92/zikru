@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const path = require('path');
 
 /** Hôtes de récitation déjà utilisés par l'app. Rien d'autre n'est mis en cache. */
-const AUDIO_HOSTS = new Set(['everyayah.com', 'cdn.islamic.network']);
+const AUDIO_HOSTS = new Set(['verses.quran.foundation', 'audio.qurancdn.com', 'verses.quran.com', 'everyayah.com', 'cdn.islamic.network']);
 
 function isRecitationUrl(raw) {
   let url;

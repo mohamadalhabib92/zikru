@@ -48,7 +48,7 @@ eq('Ṣalāt al-Fātiḥ reprise du texte tijani', S.SALAWAT.find((x) => x.id ==
 eq('Du‘as coraniques ≥ 40', Q.QURAN_DUAS.length >= 40, true);
 eq(
   'Du‘as coraniques : références',
-  Q.QURAN_DUAS.every((d) => /^\d+:\d+(-\d+)?$/.test(d.ref) && d.ar && d.fr),
+  Q.QURAN_DUAS.every((d) => /^\d+:\d+(-\d+)?$/.test(d.ref) && d.ar && d.fr === '' && d.en === '' && d.tr === ''),
   true,
 );
 eq('96 du‘as prophétiques', D.DUAS_LIST.length, 96);

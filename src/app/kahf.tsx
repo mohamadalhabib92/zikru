@@ -3,10 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { enableBackgroundAudio, NowPlaying, PlayerBar } from '@/components/PlayerBar';
-import { fridayKey, getKahfText, isKahfTime, KAHF_AUDIO, type Ayah } from '@/lib/kahf';
+import { fridayKey, getKahfText, isKahfTime, kahfAudioUrls, type Ayah } from '@/lib/kahf';
 import { onQuranPreempted, quranMount, quranOwnsPlayback, quranRequestPlay, quranUnmount, quranUserPause, quranUserStop } from '@/lib/quran-playback';
-import { readerPrefs } from '@/lib/quran-store';
-import { useShared } from '@/lib/shared-state';
 import { computeDay } from '@/lib/prayer';
 import { useSettings } from '@/lib/settings';
 import { usePersistentState } from '@/lib/storage';
@@ -18,16 +16,15 @@ const KAHF_ID = 'kahf';
 
 export default function Kahf() {
   const { s, t: tr } = useSettings();
-  const [prefs] = useShared(readerPrefs);
-  const player = useAudioPlayer({ uri: KAHF_AUDIO[0] }, { updateInterval: 500, keepAudioSessionActive: true });
+  const [urls, setUrls] = useState<string[]>([]);
+  const verse = useRef(0);
+  const player = useAudioPlayer(urls[0] ? { uri: urls[0] } : null, { updateInterval: 500, keepAudioSessionActive: true });
   const st = useAudioPlayerStatus(player);
   const wantPlay = useRef(false);
-  const [src, setSrc] = useState(0);
   const [ayahs, setAyahs] = useState<Ayah[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const ui = useUiLang();
   const [lang, setLang] = useState<'fr' | 'en' | 'none'>(ui === 'en' ? 'en' : ui === 'ar' ? 'none' : 'fr');
-  const [resumeAt, setResumeAt] = useState(0);
   const [limit, setLimit] = useState(20);
   const [reminder, setReminder] = usePersistentState('kahf-reminder', true);
   const [readWeeks, setReadWeeks] = usePersistentState<string[]>('kahf-read', []);
@@ -54,36 +51,38 @@ export default function Kahf() {
       } catch {}
     };
   }, [player]);
-  // Fin naturelle du fichier entier : libère la récitation. Un échec de chargement n’est pas une fin.
+  useEffect(() => {
+    let alive = true;
+    void kahfAudioUrls().then((list) => {
+      if (alive) setUrls(list);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!urls[0] || verse.current !== 0) return;
+    try {
+      player.replace({ uri: urls[0] });
+    } catch {}
+  }, [urls, player]);
+  // Verset suivant (Quran Foundation). On ne lance rien tout seul.
   useEffect(() => {
     if (!st.didJustFinish || st.playbackState === 'failed') return;
     if (!wantPlay.current && !quranOwnsPlayback(KAHF_ID)) return;
-    wantPlay.current = false;
-    quranUserStop(KAHF_ID);
-  }, [st.didJustFinish, st.playbackState]);
-  // Bascule vers la source de secours si le premier serveur échoue.
-  // On ne lance pas la lecture tout seul : seulement si l’utilisateur l’avait demandée et qu’al-Kahf a encore la main.
-  useEffect(() => {
-    if (st.playbackState === 'failed' && src < KAHF_AUDIO.length - 1) {
-      const n = src + 1;
-      const keep = wantPlay.current && quranOwnsPlayback(KAHF_ID);
-      const at = keep ? st.currentTime || 0 : 0;
-      setSrc(n); // eslint-disable-line react-hooks/set-state-in-effect
-      setResumeAt(at);
-      try {
-        player.replace({ uri: KAHF_AUDIO[n] });
-        if (keep) player.play();
-      } catch {}
+    const n = verse.current + 1;
+    const uri = urls[n];
+    if (!uri) {
+      wantPlay.current = false;
+      quranUserStop(KAHF_ID);
+      return;
     }
-  }, [st.playbackState, src, player]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (resumeAt > 0 && st.isLoaded && st.duration > 0) {
-      try {
-        player.seekTo(resumeAt);
-      } catch {}
-      setResumeAt(0); // eslint-disable-line react-hooks/set-state-in-effect
-    }
-  }, [resumeAt, st.isLoaded, st.duration, player]);
+    verse.current = n;
+    try {
+      player.replace({ uri });
+      player.play();
+    } catch {}
+  }, [st.didJustFinish, st.playbackState, urls, player]);
   useEffect(() => {
     if (Platform.OS === 'web') return;
     try {
@@ -132,9 +131,8 @@ export default function Kahf() {
             quranUserPause(KAHF_ID);
           }}
         />
-        {prefs.readingMode === 'meditative' ? <Muted style={{ fontSize: 12, marginTop: 8 }}>{L('Lecture méditative indisponible : audio en un seul fichier, sans séparation des versets.')}</Muted> : null}
-        {st.playbackState === 'failed' && src === KAHF_AUDIO.length - 1 ? <Muted style={{ marginTop: 6, color: t.danger }}>{L('Lecture impossible : connexion requise (audio en streaming, non stocké dans l’app).')}</Muted> : null}
-        <Muted style={{ fontSize: 11, marginTop: 8 }}>{L('Audio diffusé depuis {s} — rien n’est téléchargé ni inclus dans l’app.', { s: src === 0 ? 'mp3quran.net' : 'cdn.islamic.network' })}</Muted>
+        {st.playbackState === 'failed' ? <Muted style={{ marginTop: 6, color: t.danger }}>{L('Lecture impossible : connexion requise (audio en streaming, non stocké dans l’app).')}</Muted> : null}
+        <Muted style={{ fontSize: 11, marginTop: 8 }}>{L('Audio : Mishary Rashid Alafasy, Quran Foundation. Verset par verset, ou copie privée supprimable.')}</Muted>
       </Card>
       <Card>
         <Toggle label={L("Rappel du vendredi")} hint={L("Affiche un rappel dans l’app (accueil et ici) de jeudi soir à vendredi soir.")} value={reminder} onChange={setReminder} />
@@ -168,7 +166,7 @@ export default function Kahf() {
             </Card>
           ))}
           {limit < ayahs.length ? <Button title={L('Afficher la suite ({n} versets)', { n: ayahs.length - limit })} variant="secondary" onPress={() => setLimit(ayahs.length)} /> : null}
-          <Muted style={{ fontSize: 11, marginTop: 8 }}>{L('Texte : api.alquran.cloud (Uthmani ; trad. Hamidullah / Pickthall, domaine public), mis en cache sur l’appareil.')}</Muted>
+          <Muted style={{ fontSize: 11, marginTop: 8 }}>{L('Texte arabe : Tanzil (uthmani, CC BY 3.0). Sens : Rachid Maash et Saheeh International, Quran Foundation, en cache sur l’appareil.')}</Muted>
         </View>
       ) : null}
     </Screen>

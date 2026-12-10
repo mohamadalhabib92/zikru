@@ -21,7 +21,7 @@ export default function Read() {
     {
       title: 'Coran & invocations',
       items: [
-        { icon: 'book', title: 'Le Saint Coran', sub: '114 sourates · traduction Hamidullah', href: '/quran', color: b.green },
+        { icon: 'book', title: 'Le Saint Coran', sub: '114 sourates · sens via Quran Foundation', href: '/quran', color: b.green },
         { icon: 'hand-left', title: 'Du‘as prophétiques', sub: 'Matin, soir, voyage, épreuves…', href: '/duas', color: b.blue },
         { icon: 'sparkles', title: 'Les 99 Noms d’Allah', sub: 'Sens, translittération, abjad', href: '/names', color: b.goldDeep },
         { icon: 'albums', title: tr.my_zikrs, sub: 'Composer · pratiquer · abjad', href: '/zikrs', color: b.violet },

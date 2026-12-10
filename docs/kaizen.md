@@ -22,7 +22,7 @@ Les builds iPhone 1.0.30 (96) et Apple TV (18) attendent l’essai sur appareil.
 
 ## 2026-11-23 — Mémorisation, vague 1
 
-Branche `cursor/hifz-rappel-actif-267d`, à partir de `846a836`. La mémorisation reste gratuite sur iPhone et sur la télé. Les cartes `hifz-cards` ne changent pas de forme.
+Branche `cursor/hifz-rappel-actif-267d`, à partir de `846a836`. Cette passe-là laissait toute la mémorisation gratuite. Décision du 10 décembre 2026 : Al-Fatiha et le juz’ ‘Amma restent gratuits ; les sourates 2 à 77 se mémorisent avec Premium. Les cartes `hifz-cards` ne changent pas de forme.
 
 ### Rappel actif
 

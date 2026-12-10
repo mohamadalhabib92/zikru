@@ -9,11 +9,11 @@ export default function TermsScreen() {
     <Screen>
       <H1>{L('Conditions d’utilisation de Zikru Premium')}</H1>
       <Card>
-        <Muted>{L('Zikru Premium est un achat intégré unique, à vie, traité par Apple. Zikru ne reçoit pas votre carte bancaire.')}</Muted>
+        <Muted>{L('Zikru Premium est un abonnement d’un an ou un achat unique à vie, traité par Apple. Zikru ne reçoit pas votre carte bancaire.')}</Muted>
         <Spacer />
-        <Muted>{L('Zikru Premium : 15 CHF, achat unique à vie. Ce n’est pas un abonnement.')}</Muted>
+        <Muted>{L('Un abonnement d’un an, ou un achat unique à vie. Le prix affiché vient de l’App Store.')}</Muted>
         <Muted>{L('Il débloque seulement la création de zikrs personnels et la création de groupes. Le reste de l’application reste gratuit.')}</Muted>
-        <Muted>{L('La mémorisation du Coran reste entièrement gratuite.')}</Muted>
+        <Muted>{L('Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation.')}</Muted>
         <Spacer />
         <Muted>{L('Vous pouvez restaurer cet achat sur vos appareils avec le même compte Apple, depuis l’écran Premium.')}</Muted>
         <Spacer />

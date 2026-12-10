@@ -1,17 +1,12 @@
-// Traduction embarquée (Pickthall) et règles du téléchargement audio automatique.
+// Règles du téléchargement audio. Pickthall n’est plus un fichier Tanzil : il passe par Quran Foundation 19.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const { AYAHS } = await import(pathToFileURL(path.join(root, 'src/lib/quran-tr/pickthall/s001.ts')).href);
-const { AYAHS: throne } = await import(pathToFileURL(path.join(root, 'src/lib/quran-tr/pickthall/s002.ts')).href);
+assert.equal(existsSync(path.join(root, 'src/lib/quran-tr/pickthall')), false);
 const { downloadHold, autoOrder, AUDIO_FREE_FLOOR } = await import(pathToFileURL(path.join(root, 'src/lib/audio-auto.ts')).href);
-
-assert.equal(AYAHS.length, 7);
-assert.equal(AYAHS[0], 'In the name of Allah, the Beneficent, the Merciful.');
-assert.equal(throne.length, 286);
-assert.ok(throne[254].startsWith('Allah! There is no deity save Him'), throne[254].slice(0, 40));
 
 assert.equal(downloadHold({ wifiOnly: true, net: 'wifi', free: AUDIO_FREE_FLOOR }), 'ok');
 assert.equal(downloadHold({ wifiOnly: true, net: 'cellular', free: null }), 'wifi');
@@ -30,4 +25,4 @@ const screen = (await import('node:fs')).readFileSync(path.join(root, 'src/lib/a
 assert.ok(screen.includes('Paths.cache'), 'les mp3 ne vont pas dans Documents (sauvegarde iCloud)');
 assert.ok(screen.includes('quran-audio'));
 
-console.log('hors ligne : Pickthall inclus, audio en Wi-Fi, 200 Mo libres, Cache hors iCloud');
+console.log('hors ligne : Pickthall non embarqué, audio en Wi-Fi, 200 Mo libres, Cache hors iCloud');

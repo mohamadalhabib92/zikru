@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const base = join(root, 'node_modules', '.cache');
 mkdirSync(base, { recursive: true });
 const dir = mkdtempSync(join(base, 'zikru-recq-'));
-for (const rel of ['recitation-queue', 'recitation', 'quran-nav', 'quran-meta', 'surahs', 'quran-playback', 'hifz-repeat']) {
+for (const rel of ['recitation-queue', 'recitation', 'quran-nav', 'quran-meta', 'surahs', 'quran-playback', 'hifz-repeat', 'release-content', 'qf-policy', 'qf-catalog', 'qf-audio', 'legacy-sources']) {
   let src = readFileSync(join(root, 'src/lib', rel + '.ts'), 'utf8').replace(/from '(\.\.?\/[\w/-]+)'/g, "from '$1.mjs'");
   writeFileSync(join(dir, rel + '.mjs'), ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText);
 }

@@ -34,7 +34,7 @@ const BASE = ${JSON.stringify(base)};
 const PRECACHE = ${JSON.stringify(urls)};
 // Récitations téléchargées par l'utilisateur (écran « Téléchargements ») : jamais supprimées par une mise à jour.
 const AUDIO = 'zikru-audio-v1';
-const AUDIO_HOSTS = ['everyayah.com', 'cdn.islamic.network'];
+const AUDIO_HOSTS = ['verses.quran.foundation', 'audio.qurancdn.com', 'verses.quran.com', 'everyayah.com', 'cdn.islamic.network'];
 function fromAudioCache(req) {
   return caches.open(AUDIO).then((c) => c.match(req.url)).then((hit) => {
     if (!hit) return fetch(req);

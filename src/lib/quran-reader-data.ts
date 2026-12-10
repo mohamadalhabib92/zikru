@@ -1,11 +1,11 @@
 /**
- * Texte du lecteur : arabe uthmani Tanzil embarqué (hors-ligne), traduction et translittération (alquran.cloud,
- * mises en cache sur l’appareil), tafsir à la demande (alquran.cloud / api.quran.com).
+ * Texte du lecteur : arabe uthmani Tanzil embarqué, traduction Quran Foundation en cache,
+ * tafsir as-Sa‘di (Quran Foundation 91) dans le build store.
  */
 import { stripBasmala } from './quran';
 import { fetchQuranEncSurah } from './quran-enc';
 import { isQuranEncId, quranEncKeyOf } from './quran-licenses';
-import { editionFetchAllowed, tafsirAllowed } from './release-content';
+import { editionFetchAllowed, storeRelease, tafsirAllowed } from './release-content';
 import { cachedTranslation } from './quran-offline';
 import { fromIndex, OFFSETS, TOTAL_AYAHS } from './quran-nav';
 import { loadSurahRaw, peekSurahRaw, preloadSurahRaw } from './quran-sura/load';
@@ -71,12 +71,19 @@ export function surahEdition(n: number, ed: string): Promise<string[] | null> {
   if (!mem.has(k)) {
     const p = (async () => {
       if (!editionFetchAllowed(ed)) return null;
-      const own = await loadJSON<string[] | null>(`qtr-${n}-${ed}`, null);
-      if (own?.length) return own;
-      if (ed === 'en.pickthall') {
-        const { loadPickthallSurah } = await import('./quran-tr/pickthall/load');
-        return [...(await loadPickthallSurah(n))];
+      const own = await loadJSON<string[] | { at: number; lines: string[] } | null>(`qtr-${n}-${ed}`, null);
+      if (Array.isArray(own) && own.length) return own;
+      if (own && !Array.isArray(own) && own.lines?.length) return own.lines;
+      if (ed.startsWith('qf:')) {
+        const { fetchQfSurahLines } = await import('./qf-client');
+        const lines = await fetchQfSurahLines(n, ed);
+        if (lines?.length) {
+          await saveCacheJSON(`qtr-${n}-${ed}`, lines);
+          return lines;
+        }
+        return null;
       }
+      if (storeRelease()) return null;
       const full = await cachedTranslation(ed).catch(() => null);
       if (full?.length) return full.slice(OFFSETS[n - 1], OFFSETS[n - 1] + SURAHS[n - 1][4]);
       const old = await loadJSON<{ ayahs?: { tr: string }[] } | null>(`quran3-${n}-${ed}`, null);
@@ -85,10 +92,8 @@ export function surahEdition(n: number, ed: string): Promise<string[] | null> {
         const out = isQuranEncId(ed)
           ? await fetchQuranEncSurah(quranEncKeyOf(ed), n)
           : await (async () => {
-              const r = await fetch(`https://api.alquran.cloud/v1/surah/${n}/${ed}`);
-              if (!r.ok) return null;
-              const j = (await r.json()) as { data: { ayahs: { text: string }[] } };
-              return j.data.ayahs.map((a) => a.text);
+              const { fetchAlquranEdition } = await import('./legacy-sources');
+              return fetchAlquranEdition(n, ed);
             })();
         if (!out?.length) return null;
         await saveCacheJSON(`qtr-${n}-${ed}`, out);
@@ -105,10 +110,10 @@ export function surahEdition(n: number, ed: string): Promise<string[] | null> {
 
 export type Tafsir = { id: string; name: string; lang: 'ar' | 'en' | 'fr'; src: string };
 export const TAFSIRS: Tafsir[] = [
-  { id: 'muyassar', name: 'At-Tafsir al-Muyassar', lang: 'ar', src: 'alquran.cloud (ar.muyassar)' },
-  { id: 'jalalayn', name: 'Tafsir al-Jalalayn', lang: 'ar', src: 'alquran.cloud (ar.jalalayn)' },
-  { id: 'saadi', name: 'Tafsir as-Sa‘di', lang: 'ar', src: 'api.quran.com (tafsir 91)' },
-  { id: 'ibnkathir', name: 'Ibn Kathir (abrégé, anglais)', lang: 'en', src: 'api.quran.com (tafsir 169)' },
+  { id: 'saadi', name: 'Tafsir as-Sa‘di', lang: 'ar', src: 'Quran Foundation (tafsir 91)' },
+  { id: 'muyassar', name: 'At-Tafsir al-Muyassar', lang: 'ar', src: 'développement seulement' },
+  { id: 'jalalayn', name: 'Tafsir al-Jalalayn', lang: 'ar', src: 'développement seulement' },
+  { id: 'ibnkathir', name: 'Ibn Kathir (abrégé, anglais)', lang: 'en', src: 'développement seulement' },
 ];
 const QCOM: Record<string, number> = { saadi: 91, ibnkathir: 169 };
 const CLOUD: Record<string, string> = { muyassar: 'ar.muyassar', jalalayn: 'ar.jalalayn' };
@@ -134,14 +139,15 @@ export async function getTafsir(id: string, s: number, a: number): Promise<strin
   const c = await loadJSON<string | null>(key, null);
   if (c) return c;
   let text = '';
-  if (CLOUD[id]) {
-    const r = await fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/${CLOUD[id]}`);
-    if (!r.ok) throw new Error(String(r.status));
-    text = ((await r.json()) as { data: { text: string } }).data.text;
-  } else if (QCOM[id]) {
-    const r = await fetch(`https://api.quran.com/api/v4/tafsirs/${QCOM[id]}/by_ayah/${s}:${a}`);
-    if (!r.ok) throw new Error(String(r.status));
-    text = decode(((await r.json()) as { tafsir: { text: string } }).tafsir.text);
+  if (id === 'saadi') {
+    const { fetchQfTafsir } = await import('./qf-client');
+    text = await fetchQfTafsir(s, a);
+  } else if (!storeRelease() && CLOUD[id]) {
+    const { fetchAlquranAyah } = await import('./legacy-sources');
+    text = await fetchAlquranAyah(s, a, CLOUD[id]);
+  } else if (!storeRelease() && QCOM[id]) {
+    const { fetchQuranComTafsir } = await import('./legacy-sources');
+    text = decode(await fetchQuranComTafsir(QCOM[id], s, a));
   }
   if (!text) throw new Error('vide');
   await saveCacheJSON(key, text);

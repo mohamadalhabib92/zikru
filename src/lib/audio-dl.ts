@@ -4,6 +4,7 @@ import { autoOrder, downloadHold, type DownloadHold, type NetKind } from './audi
 import { addVerse, entry, isComplete, isLocal, mapLimit, removeReciter, removeSurah, type DlManifest, type SizeTable } from './audio-dl-core';
 import { deleteReciter, deleteSurah, freeSpace, localUri, saveVerse } from './audio-store';
 import { ayahCount, ayahFallbackUrl, ayahUrl, reciterById } from './recitation';
+import { storeRelease } from './release-content';
 import { shared } from './shared-state';
 
 /**
@@ -11,7 +12,7 @@ import { shared } from './shared-state';
  * - Le manifeste (versets présents, octets) est local à l’appareil ; aucune donnée envoyée.
  * - La taille est mesurée AVANT téléchargement (en-tête Content-Length, requêtes HEAD).
  * - Les versets sont enregistrés dans l’ordre : une sourate interrompue reprend où elle s’était arrêtée.
- * Conditions d’utilisation des fichiers audio EveryAyah : à confirmer (YOUR_QURAN_TRANSLATIONS_LICENSES / registre des sources).
+ * Build store : les fichiers viennent des hôtes audio Quran Foundation, puis du stockage privé de l’app.
  */
 export const dlManifest = shared<DlManifest>('quran-audio-dl', {});
 export const dlSizes = shared<SizeTable>('quran-audio-sizes', {});
@@ -99,15 +100,28 @@ export async function ensureReciterDownload(rid: string) {
   queueDownload(rid, order);
 }
 
+async function remoteAudioUrl(rid: string, s: number, a: number, fallback: boolean): Promise<string> {
+  const r = reciterById(rid);
+  if (!fallback && r.qfId) {
+    const { ensureQfChapterAudio, cachedAyahUrl } = await import('./qf-client');
+    await ensureQfChapterAudio(rid, r.qfId, s);
+    const url = cachedAyahUrl(rid, s, a) || ayahUrl(r, s, a);
+    if (url) return url;
+  }
+  if (storeRelease()) throw new Error('audio indisponible');
+  const url = fallback ? ayahFallbackUrl(r, s, a) : ayahUrl(r, s, a);
+  if (!url) throw new Error('audio indisponible');
+  return url;
+}
+
 async function fetchVerse(rid: string, s: number, a: number): Promise<number> {
   const r = reciterById(rid);
   try {
-    return await saveVerse(rid, s, a, ayahUrl(r, s, a));
+    return await saveVerse(rid, s, a, await remoteAudioUrl(rid, s, a, false));
   } catch (e) {
     const fb = ayahFallbackUrl(r, s, a);
     if (!fb) throw e;
-    // l’URL de secours est enregistrée sous la clé principale (même fichier MP3, autre miroir)
-    return await saveVerse(rid, s, a, fb).catch(() => {
+    return await saveVerse(rid, s, a, await remoteAudioUrl(rid, s, a, true)).catch(() => {
       throw e;
     });
   }

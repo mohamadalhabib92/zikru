@@ -1,4 +1,6 @@
-# Zikru Premium — achat à vie (non appliqué en production)
+# Zikru Premium — achat (non appliqué en production)
+
+Le modèle au 10 décembre 2026 est dans `docs/pricing.md` : 12 CHF par an, ou 29 CHF à vie. Ce fichier garde l’historique de l’identifiant à vie.
 
 Branche d’intégration : au-dessus de `cursor/testflight-integration-5e5e` (1.0.30). Aucun build EAS, aucune soumission, aucune migration appliquée au Supabase hébergé.
 
@@ -53,7 +55,7 @@ Ajusté dans `20261110130000_admin_groupe.sql` (fichier local, non appliqué) : 
    - Type : **Non-Consumable** (non consommable, pas un abonnement).
    - Product ID : `ch.mohamadba.zikru.premium.lifetime` (exactement, sans trait d’union).
    - Reference name : `Zikru Premium lifetime`.
-   - Prix : palier **CHF 15** (achat unique à vie, pas un abonnement ; le palier Apple le plus proche si 15 n’existe pas tel quel). Les textes publics de l’app et de la fiche disent 15 CHF à vie. Disponibilité : tous les pays.
+   - Prix : palier Suisse **29 CHF** pour le non consommable à vie, et **12 CHF** par an pour `ch.mohamadba.zikru.premium.annual` (voir `docs/pricing.md`). Pas d’acheteurs publics à migrer. Disponibilité : tous les pays.
    - Localisations au minimum français et anglais : nom « Zikru Premium », description « Achat unique à vie : créer ses zikrs et ses groupes. Le reste de Zikru reste gratuit. »
    - Capture d’examen : écran Premium (prix, ce qui est inclus, Restaurer, liens confidentialité et conditions).
 4. Confidentialité de l’app : ajouter **Purchases / Purchase History**, lié à l’utilisateur = Non, suivi = Non, finalité = Fonctionnalité de l’app. Politique : la page confidentialité (section Achats).

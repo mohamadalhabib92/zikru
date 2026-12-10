@@ -4,7 +4,16 @@
  * Aucune clé secrète ici.
  */
 import { Platform } from 'react-native';
-import { PREMIUM_PRODUCT_ID, type StoreCheck, type StoreListener, type StorePlatform } from './premium-logic';
+import {
+  PREMIUM_ANNUAL_ID,
+  PREMIUM_LIFETIME_ID,
+  annualGrantsAccess,
+  productKind,
+  type PremiumKind,
+  type StoreCheck,
+  type StoreListener,
+  type StorePlatform,
+} from './premium-logic';
 
 /**
  * expo-iap déclare tvOS (pod 16.0) et reste lié au salon. S’il est absent du binaire
@@ -43,16 +52,71 @@ async function connect(): Promise<boolean> {
   }
 }
 
+function kindOf(p: Purchase): PremiumKind | null {
+  return productKind(p.productId) ?? (p.ids ?? []).map((id) => productKind(id)).find((k) => k != null) ?? null;
+}
+
 function matches(p: Purchase): boolean {
-  return p.productId === PREMIUM_PRODUCT_ID || (p.ids ?? []).includes(PREMIUM_PRODUCT_ID);
+  return kindOf(p) != null;
+}
+
+function expiresOf(p: Purchase): number | null {
+  return 'expirationDateIOS' in p && typeof p.expirationDateIOS === 'number' ? p.expirationDateIOS : null;
+}
+
+function annualFromSub(sub: import('expo-iap').ActiveSubscription, now: number): StoreCheck | null {
+  if (sub.productId !== PREMIUM_ANNUAL_ID && sub.currentPlanId !== PREMIUM_ANNUAL_ID) return null;
+  const graceUntil = sub.renewalInfoIOS?.gracePeriodExpirationDate ?? null;
+  const inGrace = typeof graceUntil === 'number' && graceUntil > now;
+  const billingRetry = sub.renewalInfoIOS?.isInBillingRetry === true;
+  const expiresAt = sub.expirationDateIOS ?? null;
+  const open = sub.isActive || annualGrantsAccess({ expiresAt, inGrace, billingRetry }, now);
+  if (!open) return null;
+  return {
+    online: true,
+    owned: true,
+    transactionId: sub.transactionId,
+    platform: platform(),
+    now,
+    productId: PREMIUM_ANNUAL_ID,
+    expiresAt,
+    inGrace,
+    billingRetry,
+  };
 }
 
 async function checkFromList(list: Purchase[], online: boolean): Promise<StoreCheck> {
-  const hit = list.find(matches);
-  if (!hit) return { online, owned: online ? false : null, platform: platform(), now: Date.now() };
-  if (hit.purchaseState === 'pending') return { online, owned: null, platform: platform(), now: Date.now() };
-  if (iap) await iap.finishTransaction({ purchase: hit, isConsumable: false }).catch(() => {});
-  return { online: true, owned: true, transactionId: hit.id, platform: platform(), now: Date.now() };
+  const now = Date.now();
+  const known = list.filter(matches);
+  const pending = known.find((p) => p.purchaseState === 'pending');
+  const life = known.find((p) => kindOf(p) === 'lifetime' && p.purchaseState !== 'pending');
+  if (life) {
+    if (iap) await iap.finishTransaction({ purchase: life, isConsumable: false }).catch(() => {});
+    return { online: true, owned: true, transactionId: life.id, platform: platform(), now, productId: PREMIUM_LIFETIME_ID };
+  }
+  let annual: StoreCheck | null = null;
+  if (iap) {
+    try {
+      const subs = await iap.getActiveSubscriptions([PREMIUM_ANNUAL_ID]);
+      annual = subs.map((s) => annualFromSub(s, now)).find((s) => s != null) ?? null;
+    } catch {
+      annual = null;
+    }
+  }
+  if (!annual) {
+    const bought = known.find((p) => kindOf(p) === 'annual' && p.purchaseState !== 'pending');
+    if (bought) {
+      const expiresAt = expiresOf(bought);
+      const open = annualGrantsAccess({ expiresAt, inGrace: false, billingRetry: false }, now);
+      if (open) {
+        if (iap) await iap.finishTransaction({ purchase: bought, isConsumable: false }).catch(() => {});
+        annual = { online: true, owned: true, transactionId: bought.id, platform: platform(), now, productId: PREMIUM_ANNUAL_ID, expiresAt, inGrace: false, billingRetry: false };
+      }
+    }
+  }
+  if (annual) return annual;
+  if (pending) return { online, owned: null, platform: platform(), now };
+  return { online, owned: online ? false : null, platform: platform(), now };
 }
 
 async function readOwned(): Promise<StoreCheck> {
@@ -71,19 +135,24 @@ function codeOf(error: unknown): string | null {
   return typeof c === 'string' ? c : null;
 }
 
+async function displayPrice(sku: string, type: 'in-app' | 'subs'): Promise<string | null> {
+  try {
+    const products = await iap?.fetchProducts({ skus: [sku], type });
+    const hit = (products ?? []).find((p) => p.id === sku);
+    const price = hit?.displayPrice?.trim();
+    return price || null;
+  } catch {
+    return null;
+  }
+}
+
 export const premiumStore = {
   /** Faux si expo-iap n’a pas pu être chargé (binaire tvOS sans le module, par exemple). */
   payments: iap != null,
-  loadPrice: async (): Promise<string | null> => {
-    if (!(await connect())) return null;
-    try {
-      const products = await iap?.fetchProducts({ skus: [PREMIUM_PRODUCT_ID], type: 'in-app' });
-      const hit = (products ?? []).find((p) => p.id === PREMIUM_PRODUCT_ID);
-      const price = hit?.displayPrice?.trim();
-      return price || null;
-    } catch {
-      return null;
-    }
+  loadPrices: async (): Promise<{ annual: string | null; lifetime: string | null }> => {
+    if (!(await connect())) return { annual: null, lifetime: null };
+    const [annual, lifetime] = await Promise.all([displayPrice(PREMIUM_ANNUAL_ID, 'subs'), displayPrice(PREMIUM_LIFETIME_ID, 'in-app')]);
+    return { annual, lifetime };
   },
   reverify: readOwned,
   restore: async (): Promise<StoreCheck> => {
@@ -96,13 +165,14 @@ export const premiumStore = {
     }
     return readOwned();
   },
-  purchase: async (): Promise<void> => {
+  purchase: async (kind: PremiumKind = 'annual'): Promise<void> => {
     if (!(await connect())) {
       listener?.onCode(iap?.ErrorCode.NetworkError ?? 'network-error');
       throw new Error(iap?.ErrorCode.NetworkError ?? 'network-error');
     }
     const api = iap;
     if (!api) throw new Error('iap-not-available');
+    const sku = kind === 'lifetime' ? PREMIUM_LIFETIME_ID : PREMIUM_ANNUAL_ID;
     await new Promise<void>((resolve, reject) => {
       purchaseWait = {
         resolve: () => {
@@ -114,13 +184,11 @@ export const premiumStore = {
           reject(error);
         },
       };
-      void api.requestPurchase({
-        type: 'in-app',
-        request: {
-          apple: { sku: PREMIUM_PRODUCT_ID },
-          google: { skus: [PREMIUM_PRODUCT_ID] },
-        },
-      }).catch((error: unknown) => {
+      const request =
+        kind === 'lifetime'
+          ? api.requestPurchase({ type: 'in-app', request: { apple: { sku }, google: { skus: [sku] } } })
+          : api.requestPurchase({ type: 'subs', request: { apple: { sku }, google: { skus: [sku] } } });
+      void request.catch((error: unknown) => {
         if (codeOf(error) === api.ErrorCode.AlreadyOwned) {
           void readOwned().then((check) => {
             listener?.onCheck(check);
@@ -150,12 +218,15 @@ export const premiumStore = {
       void iap.finishTransaction({ purchase, isConsumable: false })
         .catch(() => {})
         .finally(() => {
+          const kind = kindOf(purchase);
           listener?.onCheck({
             online: true,
             owned: true,
             transactionId: purchase.id,
             platform: platform(),
             now: Date.now(),
+            productId: kind === 'annual' ? PREMIUM_ANNUAL_ID : PREMIUM_LIFETIME_ID,
+            expiresAt: kind === 'annual' ? expiresOf(purchase) : null,
           });
           purchaseWait?.resolve();
         });

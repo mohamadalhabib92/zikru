@@ -89,7 +89,7 @@ for (const id of ['local-makkah', 'local-konya']) {
 assert.equal(wired.some((v) => v.id === 'local-bilal'), false);
 assert.equal(wired.some((v) => v.id === 'local-madinah'), false);
 for (const r of R.RECITERS) {
-  assert.equal(r.licenseStatus, 'doubt', r.id);
+  assert.equal(r.licenseStatus, r.qfId ? 'open' : 'doubt', r.id);
   assert.ok(r.license && V.licenseBlockReason(r.license) !== 'NC', r.id);
 }
 const manifest = { alafasy: { '1': { v: 7 } }, husary: { '2': { v: 3 } } };

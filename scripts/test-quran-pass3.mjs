@@ -218,7 +218,9 @@ await test('Khatma programmée : avant le début, pas de retard compté ; démar
 
 // ——— Licences ———
 await test('Licences : seules les sources vérifiées peuvent être incrustées dans une image ; les autres renvoient au TODO', () => {
-  assert.equal(Lc.canEmbedTranslation('en.pickthall'), true);
+  assert.equal(Lc.canEmbedTranslation('en.pickthall'), false);
+  assert.equal(Lc.canEmbedTranslation('qf:20'), false);
+  assert.equal(Lc.canEmbedTranslation('qf:779'), false);
   for (const id of ['fr.hamidullah', 'de.bubenheim', 'ar.muyassar', 'en.transliteration']) {
     assert.equal(Lc.canEmbedTranslation(id), false, id);
     assert.equal(Lc.translationSource(id).licence, 'YOUR_QURAN_TRANSLATIONS_LICENSES');

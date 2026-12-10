@@ -58,6 +58,76 @@ assert.equal(P.phaseFromStoreCode('network-error'), 'offline');
 assert.equal(P.phaseFromStoreCode('billing-unavailable'), 'offline');
 assert.equal(P.phaseFromStoreCode('purchase-error'), 'failed');
 
+const oldBuyer = P.parsePremiumRecord({
+  v: 1,
+  decidedAt: now,
+  grandfather: false,
+  zikrIds: [],
+  localGroupIds: [],
+  store: { productId: 'ch.mohamadba.zikru.premium.lifetime', transactionId: 'old-15', platform: 'ios', verifiedAt: 10 },
+});
+assert.equal(oldBuyer.store.kind, 'lifetime');
+assert.equal(P.isPremiumActive(oldBuyer, 10 ** 15), true, 'achat sandbox à vie déjà en cache : le droit reste');
+const yearly = P.applyStoreCheck(oldBuyer, {
+  online: true,
+  owned: true,
+  transactionId: 'year-1',
+  platform: 'ios',
+  now: 50,
+  productId: P.PREMIUM_ANNUAL_ID,
+  expiresAt: 80,
+});
+assert.equal(yearly.store.productId, P.PREMIUM_LIFETIME_ID, 'un abonnement ne remplace pas un achat à vie');
+
+const annual = P.applyStoreCheck(seeded, {
+  online: true,
+  owned: true,
+  transactionId: 'year-2',
+  platform: 'ios',
+  now: 100,
+  productId: P.PREMIUM_ANNUAL_ID,
+  expiresAt: 200,
+});
+assert.equal(P.isPremiumActive(annual, 150), true);
+assert.equal(P.isPremiumActive(annual, 200), false, 'année échue');
+const sandbox = P.applyStoreCheck(seeded, {
+  online: true,
+  owned: true,
+  transactionId: 'sandbox-year',
+  platform: 'ios',
+  now: 100,
+  productId: P.PREMIUM_ANNUAL_ID,
+});
+assert.equal(P.isPremiumActive(sandbox, 10 ** 12), true, 'reçu sandbox sans date : l’accès reste jusqu’à une fin connue');
+const grace = P.applyStoreCheck(seeded, {
+  online: true,
+  owned: true,
+  transactionId: 'year-3',
+  platform: 'ios',
+  now: 100,
+  productId: P.PREMIUM_ANNUAL_ID,
+  expiresAt: 120,
+  inGrace: true,
+});
+assert.equal(P.isPremiumActive(grace, 500), true, 'période de grâce');
+const retry = P.applyStoreCheck(seeded, {
+  online: true,
+  owned: true,
+  transactionId: 'year-4',
+  platform: 'ios',
+  now: 100,
+  productId: P.PREMIUM_ANNUAL_ID,
+  expiresAt: 120,
+  billingRetry: true,
+});
+assert.equal(P.isPremiumActive(retry, 500), true, 'nouvelle tentative de paiement');
+assert.equal(P.callPremiumOk(annual, 150), true);
+assert.equal(P.callPremiumOk(annual, 200), false);
+assert.equal(P.premiumShareFlag(oldBuyer, 10 ** 15), true);
+assert.equal(P.PREMIUM_ANNUAL_ID, 'ch.mohamadba.zikru.premium.annual');
+assert.equal(/^[A-Za-z0-9._]+$/.test(P.PREMIUM_ANNUAL_ID), true);
+assert.equal(P.productKind('autre'), null);
+
 const goals = [
   { id: 'a', position: null, created_at: '2026-01-02' },
   { id: 'b', position: null, created_at: '2026-01-03' },

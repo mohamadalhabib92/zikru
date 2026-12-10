@@ -1,3 +1,4 @@
+import { migrateEditionId, migrateReciterChoice } from './qf-catalog';
 import type { ReadingMode } from './recitation-queue';
 import { shared } from './shared-state';
 
@@ -22,6 +23,25 @@ export type ReaderPrefs = {
   readingMode: ReadingMode;
   /** Enchaîner la sourate suivante à la fin d’une sourate (lecture continue) — activé par défaut. */
   autoNext: boolean;
+  /** Identifiant d’édition `qf:`. Vide : le défaut de la langue. */
+  translationId: string | null;
+  /** Message unique après le repli d’un récitateur Warsh vers Alafasy. */
+  warshNotice: boolean;
 };
-export const DEFAULT_READER: ReaderPrefs = { arSize: 28, trSize: 15, lineH: 2.1, theme: 'auto', showTr: true, showTl: false, keepAwake: true, reciter: 'alafasy', rate: 1, follow: true, nurani: false, muqattaat: false, readingMode: 'normal', autoNext: true };
-export const readerPrefs = shared<ReaderPrefs>('qr-prefs', DEFAULT_READER, (v) => ({ ...DEFAULT_READER, ...v, readingMode: v.readingMode === 'meditative' ? 'meditative' : 'normal' }));
+export const DEFAULT_READER: ReaderPrefs = { arSize: 28, trSize: 15, lineH: 2.1, theme: 'auto', showTr: true, showTl: false, keepAwake: true, reciter: 'alafasy', rate: 1, follow: true, nurani: false, muqattaat: false, readingMode: 'normal', autoNext: true, translationId: null, warshNotice: false };
+
+export function mergeReaderPrefs(v: Partial<ReaderPrefs> | null | undefined): ReaderPrefs {
+  const stored = v ?? {};
+  const moved = migrateReciterChoice(stored.reciter);
+  const notice = moved.notice ? stored.warshNotice !== false : false;
+  return {
+    ...DEFAULT_READER,
+    ...stored,
+    reciter: moved.id || DEFAULT_READER.reciter,
+    translationId: migrateEditionId(stored.translationId),
+    warshNotice: notice,
+    readingMode: stored.readingMode === 'meditative' ? 'meditative' : 'normal',
+  };
+}
+
+export const readerPrefs = shared<ReaderPrefs>('qr-prefs', DEFAULT_READER, mergeReaderPrefs);

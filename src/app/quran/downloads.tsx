@@ -9,7 +9,7 @@ import { freeSpace } from '@/lib/audio-store';
 import { L, useUiLang } from '@/lib/l10n';
 import { RECITATION_SOURCE } from '@/lib/quran-licenses';
 import { readerPrefs } from '@/lib/quran-store';
-import { RECITERS, reciterById } from '@/lib/recitation';
+import { listedReciters, reciterById } from '@/lib/recitation';
 import { useShared } from '@/lib/shared-state';
 import { SURAHS } from '@/lib/surahs';
 import { Container } from '@/ui/ds';
@@ -61,7 +61,7 @@ export default function Downloads() {
         {/* Récitateur */}
         <Text style={{ color: b.inkMuted, fontWeight: '700', fontSize: 12, letterSpacing: 1 }}>RÉCITATEUR</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {RECITERS.map((x) => {
+          {listedReciters().map((x) => {
             const sm = reciterSummary(m, x.id);
             return <Chip key={x.id} label={sm.bytes ? `${x.name} · ${fmt(sm.bytes)}` : x.name} active={x.id === rid} onPress={() => setRid(x.id)} />;
           })}

@@ -1,12 +1,12 @@
 /**
- * Coran hors-ligne : texte arabe Tanzil « Simple » embarqué (chargé à la demande, ~1,3 Mo) + traduction
- * téléchargée une fois depuis api.alquran.cloud puis gardée sur l’appareil. Index insensible aux diacritiques.
+ * Coran hors-ligne : texte arabe Tanzil « Simple » embarqué + traduction Quran Foundation
+ * gardée sur l’appareil. Index insensible aux diacritiques.
  */
 import { SURAHS } from './surahs';
 import { stripBasmala } from './quran';
 import { fetchQuranEncQuran } from './quran-enc';
 import { isQuranEncId, quranEncKeyOf } from './quran-licenses';
-import { editionFetchAllowed } from './release-content';
+import { editionFetchAllowed, storeRelease } from './release-content';
 import { readText, writeText } from './text-cache';
 import { hasArabic, normAr } from './ar-norm';
 import { tlKey, tlMatch } from './translit-norm';
@@ -70,12 +70,6 @@ export function cachedTranslation(edition: string): Promise<string[] | null> {
     trMem[edition] = readText(trKey(edition)).then(async (t) => {
       const lines = t ? t.split('\n') : null;
       if (lines && lines.length >= 6236) return lines;
-      if (edition === 'en.pickthall') {
-        const { loadPickthallSurah } = await import('./quran-tr/pickthall/load');
-        const all: string[] = [];
-        for (let s = 1; s <= 114; s++) all.push(...(await loadPickthallSurah(s)));
-        return all.length === 6236 ? all : null;
-      }
       trMem[edition] = undefined;
       return null;
     });
@@ -87,14 +81,27 @@ export async function downloadTranslation(edition: string): Promise<string[]> {
   if (!editionFetchAllowed(edition)) throw new Error('licence non confirmée');
   const have = await cachedTranslation(edition);
   if (have) return have;
-  const lines = isQuranEncId(edition)
-    ? await fetchQuranEncQuran(quranEncKeyOf(edition))
-    : await (async () => {
-        const r = await fetch(`https://api.alquran.cloud/v1/quran/${edition}`);
-        if (!r.ok) throw new Error(`alquran.cloud ${r.status}`);
-        const j = (await r.json()) as { data: { surahs: { ayahs: { text: string }[] }[] } };
-        return j.data.surahs.flatMap((s) => s.ayahs.map((a) => a.text.replace(/\s*\n\s*/g, ' ')));
-      })();
+  const lines = edition.startsWith('qf:')
+    ? await (async () => {
+        const { fetchQfSurahLines } = await import('./qf-client');
+        const all: string[] = [];
+        for (let s = 1; s <= 114; s++) {
+          const part = await fetchQfSurahLines(s, edition);
+          if (!part?.length) throw new Error('traduction incomplète');
+          all.push(...part);
+        }
+        return all;
+      })()
+    : isQuranEncId(edition)
+      ? await fetchQuranEncQuran(quranEncKeyOf(edition))
+      : storeRelease()
+        ? (() => {
+            throw new Error('licence non confirmée');
+          })()
+        : await (async () => {
+            const { fetchAlquranQuran } = await import('./legacy-sources');
+            return fetchAlquranQuran(edition);
+          })();
   if (lines.length !== 6236) throw new Error('traduction incomplète');
   await writeText(trKey(edition), lines.join('\n'));
   trMem[edition] = Promise.resolve(lines);

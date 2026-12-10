@@ -4,6 +4,7 @@
  * dans le pied de carte, sous le texte. Les sens religieux ne sont pas inventés ici :
  * l’appelant fournit le texte déjà sourcé, et peut marquer « à vérifier ».
  */
+import { canEmbedTranslation } from './quran-licenses';
 
 export const SHARE_CARD_W = 1080;
 export const SHARE_CARD_H = 1920;
@@ -164,7 +165,7 @@ export function cardLangOf(ui: string | null | undefined): ShareCardLang {
 /** Sens d’un verset incrustable, selon l’édition. Rien si la licence n’est pas vérifiée. */
 export function verseMeaning(text: string | undefined, editionId: string | undefined, embed: boolean): Partial<Record<ShareCardLang, string>> {
   const t = text?.trim();
-  if (!t || !embed || !editionId) return {};
+  if (!t || !embed || !editionId || !canEmbedTranslation(editionId)) return {};
   if (editionId.startsWith('en.')) return { en: t };
   if (editionId.startsWith('fr.') || editionId.includes('french')) return { fr: t };
   if (editionId.startsWith('ar.')) return { ar: t };

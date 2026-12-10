@@ -19,7 +19,7 @@ export default function AboutScreen() {
           )}
         </Body>
         <Spacer />
-        <Body>{L('Zikru ne collecte pas de dons : l’achat unique Premium paie l’application et son développement.')}</Body>
+        <Body>{L('Zikru ne collecte pas de dons : l’abonnement annuel ou l’achat à vie Premium paie l’application et son développement.')}</Body>
       </Card>
     </Screen>
   );

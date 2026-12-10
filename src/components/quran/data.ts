@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { quranEditionLang } from '@/lib/i18n';
-import { translationFor } from '@/lib/quran';
+import { editionById, editionFor } from '@/lib/quran-licenses';
+import { editionFetchAllowed } from '@/lib/release-content';
+import { readerPrefs } from '@/lib/reader-prefs';
+import { useShared } from '@/lib/shared-state';
 import { OFFSETS } from '@/lib/quran-nav';
 import { loadSurahUthmani, loadUthmani, peekSurahUthmani, preloadSurahUthmani, surahEdition } from '@/lib/quran-reader-data';
 import { useSettings } from '@/lib/settings';
@@ -60,10 +63,13 @@ export function useSurahSpan(from: number, to: number) {
   return true;
 }
 
-/** Traduction de l’utilisateur (selon la langue de l’app). */
+/** Traduction de l’utilisateur : choix enregistré s’il reste permis, sinon le défaut de la langue. */
 export function useTranslationId() {
   const { s } = useSettings();
-  return translationFor(quranEditionLang(s.lang));
+  const [p] = useShared(readerPrefs);
+  const lang = quranEditionLang(s.lang);
+  if (p.translationId && editionFetchAllowed(p.translationId)) return editionById(p.translationId, lang);
+  return editionFor(lang);
 }
 
 /** Une édition (traduction / translittération) d’une sourate, chargée si `on`. */

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { useSurahUthmani } from '@/components/quran/data';
+import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
 import { TvBack, TvButton, TvMuted, TvPremiumGate, TvRow, useTvFrame } from '@/components/tv/ui';
 import { RANGE_REPEAT_CHOICES, REPEAT_RATES, VERSE_REPEAT_CHOICES, repeatProgressLabel, type RepeatScope } from '@/lib/hifz-repeat';
 import { useRepeatSession } from '@/lib/use-hifz-repeat';
@@ -21,7 +22,7 @@ function cycle<T>(list: readonly T[], cur: T, dir: 1 | -1): T {
 
 const mark = (n: number) => (n === 0 ? '∞' : `×${n}`);
 
-/** Même répétition que l’iPhone, en boutons larges pour la télécommande. Gratuite. */
+/** Même répétition que l’iPhone. Al-Fatiha et le juz’ ‘Amma restent gratuits. */
 export default function TvHifzRepeat() {
   return (
     <TvPremiumGate feature="hifz">
@@ -34,6 +35,7 @@ function Body() {
   const params = useLocalSearchParams<{ s?: string; scope?: string; a?: string; from?: string; to?: string }>();
   const frame = useTvFrame();
   const session = useRepeatSession(params);
+  const lock = useHifzLock(session.surah);
   const lines = useSurahUthmani(session.surah);
   const meta = SURAHS[session.surah - 1];
   const { rec, playAt, jump, progress, verses, rateOn } = session.player;
@@ -44,6 +46,7 @@ function Body() {
 
   return (
     <View style={{ flex: 1, width: frame.width, height: frame.height, backgroundColor: '#10211C', paddingHorizontal: 72, paddingTop: 28 }}>
+      <HifzLockSheet visible={lock.open} onClose={() => lock.setOpen(false)} />
       <Text style={{ color: TV_ON_CARD, fontSize: 40, fontWeight: '800', height: 52 }}>{L('Répéter la récitation')}</Text>
       <Text style={{ color: TV_ON_CARD, fontSize: 28, marginTop: 4 }}>{`${meta[2]} · ${session.reciterName}`}</Text>
       <View style={{ flex: 1, width: verseWidth, justifyContent: 'center' }}>
@@ -77,7 +80,7 @@ function Body() {
         <TvButton
           preferred
           label={rec.playing ? L('Pause') : rec.error ? L('Réessayer') : L('Écouter et répéter')}
-          onPress={() => (rec.playing ? rec.pause() : rec.pos >= 0 && !rec.error ? rec.resume() : playAt(Math.max(0, verses.findIndex((v) => v.a === ayah))))}
+          onPress={() => (rec.playing ? rec.pause() : lock.guard(() => (rec.pos >= 0 && !rec.error ? rec.resume() : playAt(Math.max(0, verses.findIndex((v) => v.a === ayah))))))}
         />
         <TvButton label={L('Verset suivant')} onPress={() => jump(1)} />
         <TvButton label={L('Arrêter')} onPress={() => rec.stop()} />

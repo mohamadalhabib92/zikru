@@ -5,6 +5,7 @@
 import { dayKey } from './dates';
 import { markPage, type Khatma } from './khatma';
 import { fromIndex, gIndex, pageOf } from './quran-nav';
+import { migrateReciterChoice } from './qf-catalog';
 import type { Gap } from './recitation';
 import { shared } from './shared-state';
 import { newCard, review, type Card, type Grade } from './srs';
@@ -40,10 +41,13 @@ export const readDays = shared<string[]>('qr-days', []);
 /** Pages terminées par jour (objectif « pages de Coran ») ; 120 jours gardés, local uniquement. */
 export const pagesDay = shared<Record<string, number[]>>('qr-pages-day', {});
 
-export type HifzPrefs = { each: number; times: number; gap: Gap; hide: HideMode; rate: number; reciter: string | null };
+export type HifzPrefs = { each: number; times: number; gap: Gap; hide: HideMode; rate: number; reciter: string | null; warshNotice: boolean };
 export type HideMode = 'none' | 'first' | 'alt' | 'all' | 'blur';
-export const DEFAULT_HIFZ: HifzPrefs = { each: 3, times: 1, gap: 2, hide: 'none', rate: 1, reciter: null };
-export const hifzPrefs = shared<HifzPrefs>('hifz-prefs', DEFAULT_HIFZ, (v) => ({ ...DEFAULT_HIFZ, ...v }));
+export const DEFAULT_HIFZ: HifzPrefs = { each: 3, times: 1, gap: 2, hide: 'none', rate: 1, reciter: null, warshNotice: false };
+export const hifzPrefs = shared<HifzPrefs>('hifz-prefs', DEFAULT_HIFZ, (v) => {
+  const moved = migrateReciterChoice(v.reciter);
+  return { ...DEFAULT_HIFZ, ...v, reciter: moved.id, warshNotice: moved.notice ? v.warshNotice !== false : false };
+});
 /** Cartes SM-2 par index global de verset (0..6235). */
 export const hifzCards = shared<Record<string, Card>>('hifz-cards', {});
 

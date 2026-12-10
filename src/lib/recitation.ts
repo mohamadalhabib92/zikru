@@ -1,9 +1,12 @@
 /**
- * Récitations verset par verset (module pur) : diffusées depuis des CDN publics, rien n’est embarqué dans l’app.
- * - EveryAyah.com (fichiers SSSAAA.mp3) — https://everyayah.com
- * - Secours : cdn.islamic.network (Islamic Network / alquran.cloud), numérotation globale 1..6236.
+ * Récitations verset par verset. Le build App Store ne lit que les URL renvoyées par Quran Foundation
+ * (mises en mémoire par le client du relais). Le développement peut encore joindre les anciens miroirs.
  */
-import { OFFSETS } from './quran-nav';
+import { QF_RECITERS, WARSH_RECITERS, migrateReciterChoice } from './qf-catalog';
+import { peekQfAudio } from './qf-audio';
+import { QF_TERMS_URL } from './qf-policy';
+import { legacyAyahUrl, legacyFallbackUrl } from './legacy-sources';
+import { reciterListed, storeRelease } from './release-content';
 import { SURAHS } from './surahs';
 
 export type ReciterLicense = 'open' | 'doubt';
@@ -11,46 +14,64 @@ export type Reciter = {
   id: string;
   name: string;
   style: string;
-  folder: string;
   riwaya: 'Hafs' | 'Warsh';
-  fallback?: string;
-  /** open = redistribution vérifiée pour une app payante. doubt = déjà proposé, licence non vérifiée : on ne l’ajoute pas comme source libre. */
+  qfId: number | null;
+  /** Ancien champ, conservé pour les appels qui le lisent encore. Vide : pas de dossier embarqué. */
+  folder: string;
   licenseStatus: ReciterLicense;
   license: string;
   licenseUrl: string;
   pageUrl: string;
 };
-const DOUBT = {
-  licenseStatus: 'doubt' as const,
-  license: 'Droits du récitateur — licence ouverte non vérifiée',
-  licenseUrl: 'https://alquran.cloud/terms-and-conditions',
-  pageUrl: 'https://everyayah.com',
+
+const QF_LIC = {
+  licenseStatus: 'open' as const,
+  license: 'Quran Foundation — contenu non revendu, récitateur nommé',
+  licenseUrl: QF_TERMS_URL,
+  pageUrl: 'https://quran.com',
+  folder: '',
 };
+
 export const RECITERS: Reciter[] = [
-  { id: 'alafasy', name: 'Mishary Rashid Alafasy', style: 'Murattal', folder: 'Alafasy_128kbps', riwaya: 'Hafs', fallback: '128/ar.alafasy', ...DOUBT },
-  { id: 'husary', name: 'Mahmoud Khalil al-Husary', style: 'Murattal', folder: 'Husary_128kbps', riwaya: 'Hafs', fallback: '128/ar.husary', ...DOUBT },
-  { id: 'husary-muallim', name: 'Al-Husary (Mu‘allim)', style: 'Enseignement · idéal pour mémoriser', folder: 'Husary_Muallim_128kbps', riwaya: 'Hafs', ...DOUBT },
-  { id: 'minshawi', name: 'Muhammad Siddiq al-Minshawi', style: 'Murattal', folder: 'Minshawy_Murattal_128kbps', riwaya: 'Hafs', fallback: '128/ar.minshawi', ...DOUBT },
-  { id: 'abdulbasit', name: 'Abdul Basit Abdus-Samad', style: 'Murattal', folder: 'Abdul_Basit_Murattal_192kbps', riwaya: 'Hafs', fallback: '192/ar.abdulbasitmurattal', ...DOUBT },
-  { id: 'warsh-dosary', name: 'Ibrahim al-Dosary', style: 'Warsh ‘an Nafi‘', folder: 'warsh/warsh_ibrahim_aldosary_128kbps', riwaya: 'Warsh', ...DOUBT },
-  { id: 'warsh-jazaery', name: 'Yassin al-Jaza’iri', style: 'Warsh ‘an Nafi‘', folder: 'warsh/warsh_yassin_al_jazaery_64kbps', riwaya: 'Warsh', ...DOUBT },
+  ...QF_RECITERS.map((r) => ({ ...r, style: r.id === 'husary-muallim' ? 'Enseignement · idéal pour mémoriser' : r.style, ...QF_LIC })),
+  ...WARSH_RECITERS.map((r) => ({
+    ...r,
+    ...QF_LIC,
+    licenseStatus: 'doubt' as const,
+    license: 'Développement seulement — pas d’audio Quran Foundation',
+  })),
 ];
-export const reciterById = (id: string) => RECITERS.find((r) => r.id === id) ?? RECITERS[0];
+
+export function listedReciters(release = storeRelease()): Reciter[] {
+  return RECITERS.filter((r) => reciterListed(r.riwaya, r.qfId, release));
+}
+
+export const reciterById = (id: string) => listedReciters().find((r) => r.id === id) ?? RECITERS.find((r) => r.id === id) ?? RECITERS[0];
 
 /**
  * Change le récitateur choisi. Un identifiant inconnu ne change rien.
  * Le manifeste des fichiers déjà téléchargés est renvoyé tel quel : aucun récitateur n’est effacé.
+ * Warsh, dans le build store, devient Alafasy.
  */
-export function applyReciterChoice<T>(manifest: T, current: string, next: string): { selected: string; manifest: T } {
-  const known = RECITERS.some((r) => r.id === next);
-  return { selected: known ? next : current, manifest };
+export function applyReciterChoice<T>(manifest: T, current: string, next: string, release = storeRelease()): { selected: string; manifest: T } {
+  const migrated = migrateReciterChoice(next, release).id ?? next;
+  const known = listedReciters(release).some((r) => r.id === migrated);
+  return { selected: known ? migrated : current, manifest };
 }
 
-const p3 = (n: number) => String(n).padStart(3, '0');
-/** URL du verset (s, a) pour un récitateur. */
-export const ayahUrl = (r: Reciter, s: number, a: number) => `https://everyayah.com/data/${r.folder}/${p3(s)}${p3(a)}.mp3`;
-/** URL de secours (Islamic Network), si le récitateur y est disponible. */
-export const ayahFallbackUrl = (r: Reciter, s: number, a: number) => (r.fallback ? `https://cdn.islamic.network/quran/audio/${r.fallback}/${OFFSETS[s - 1] + a}.mp3` : null);
+/** URL à jouer : fichier QF déjà résolu, sinon (hors store) l’ancien miroir. */
+export function ayahUrl(r: Reciter, s: number, a: number, release = storeRelease()): string {
+  const qf = peekQfAudio(r.id, s, a);
+  if (qf) return qf;
+  if (release) return '';
+  return legacyAyahUrl(r.id, s, a) ?? '';
+}
+
+/** Secours hors build store. Le build store n’a pas de second hôte. */
+export function ayahFallbackUrl(r: Reciter, s: number, a: number, release = storeRelease()): string | null {
+  if (release) return null;
+  return legacyFallbackUrl(r.id, s, a);
+}
 
 export type Step = { s: number; a: number; /** répétition du verset (1..n) */ rep: number; /** passage de la plage (1..m) */ pass: number };
 /**

@@ -2,7 +2,7 @@
  * Vues localisées du contenu religieux (P5). Le texte arabe source (Coran, hadith, du‘a) n’est JAMAIS modifié :
  * ces helpers ne choisissent que la langue des libellés et du SENS affiché à côté.
  * - fr : traduction française d’origine (relue) ;
- * - en : traduction anglaise (Pickthall pour le Coran ; sinon « traduction Zikru — à relire ») ;
+ * - en : Saheeh International via Quran Foundation pour le Coran ; sinon « traduction Zikru — à relire » ;
  * - ar : aucun sens traduit (l’arabe source suffit) ; libellés en arabe standard moderne.
  * de / ff / wo et les langues de la vague 1 : du‘as non coraniques, Noms et fiqh restent sur le français
  * (pas de Hisn ni de sens des Noms). Le sens des du‘as coraniques suit l’édition QuranEnc de `editionFor`.
@@ -49,20 +49,23 @@ export function duaView(d: Dua, l: Lang): ContentView {
 export function quranDuaView(q: QuranDua, l: Lang): ContentView {
   const cl = contentLang(l);
   const t = QURAN_DUAS_I18N[q.id];
+  const edition = editionFor(l);
+  const bundled = cl === 'en' ? q.en : cl === 'fr' ? q.fr : '';
+  const credit = edition.id === 'qf:none' ? undefined : edition.citation;
   const base: ContentView =
     cl === 'fr' || !t
-      ? { title: q.title, when: q.who, meaning: q.fr, translation: 'trad. Hamidullah', toReview: false }
+      ? { title: q.title, when: q.who, meaning: bundled || undefined, translation: credit, toReview: false }
       : {
           title: pick(t.title, q.title, cl)!,
           when: q.who ? pick(t.who, q.who, cl) : undefined,
-          meaning: cl === 'en' ? q.en : undefined,
-          translation: cl === 'en' ? 'transl. Pickthall (public domain)' : undefined,
+          meaning: cl === 'en' ? bundled || undefined : undefined,
+          translation: credit,
           toReview: false,
         };
-  const key = editionFor(l).quranEncKey;
+  const key = edition.quranEncKey;
   const enc = key ? QURAN_DUA_ENC[q.id]?.[key] : undefined;
   if (!enc) return base;
-  return { ...base, meaning: enc, translation: editionFor(l).citation, toReview: false };
+  return { ...base, meaning: enc, translation: edition.citation, toReview: false };
 }
 
 export type RulingView = {

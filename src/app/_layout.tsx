@@ -117,6 +117,9 @@ function Root() {
   useEffect(() => {
     setFontsReady(fontsLoaded);
   }, [fontsLoaded]);
+  useEffect(() => {
+    void import('@/lib/qf-client').then((m) => m.refreshQfCatalogIfDue()).catch(() => {});
+  }, []);
   // Lien de connexion refusé (expiré, déjà utilisé) arrivé sur n'importe quelle page : écran de connexion avec « Renvoyer un lien ».
   const auth = useAuth();
   const linkFailed = !!auth.linkError && !auth.session;

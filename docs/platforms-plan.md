@@ -59,7 +59,7 @@ Le code vise déjà Android (paquet, permissions, `expo-iap` qui parle à Play B
 | Compte Play Console | Pas ouvert. Sans lui, pas de fiche, pas d’achat, pas de publication. |
 | Adhan | Notifications locales, comme sur iPhone. Le son court est dans l’app. L’alarme exacte (`SCHEDULE_EXACT_ALARM`) n’est **pas** déclarée : Google la restreint et demande un formulaire. On ne l’ajoute pas tant que le comportement réel n’est pas mesuré sur un téléphone. |
 | Push (FCM) | `expo-notifications` a `enableRemoteNotifications: false`. Les messages de groupe passent par un drapeau de build (`EXPO_PUBLIC_GROUP_PUSH`) encore éteint, et il faudrait une clé FCM dans EAS. Rien de cela n’est posé. |
-| Premium | Le même identifiant `ch.mohamadba.zikru.premium.lifetime` est prévu pour Play Billing via `expo-iap`. Le reçu n’est pas encore vérifié sur le serveur. |
+| Premium | Les identifiants `ch.mohamadba.zikru.premium.annual` et `ch.mohamadba.zikru.premium.lifetime` sont prévus pour Play Billing via `expo-iap`. Le reçu n’est pas encore vérifié sur le serveur. |
 | Appels | Le plugin LiveKit règle le mode « communication » sur Android. Ça ne remplace pas un essai sur un appareil. |
 | OCR | Le module de lecture de photo est iPhone seulement (Vision). Sur Android, l’écran dit de copier le texte puis de le coller. |
 

@@ -3,6 +3,8 @@
 // Usage : node scripts/split-pickthall.mjs /chemin/pickthall.json
 import fs from 'node:fs';
 import path from 'node:path';
+console.error('split-pickthall : arrêt. Le sens anglais vient de Quran Foundation (19), pas d’un fichier Tanzil.');
+process.exit(1);
 
 const file = process.argv[2];
 if (!file) throw new Error('chemin du JSON alquran.cloud manquant');

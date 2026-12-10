@@ -138,6 +138,22 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
   const verse = QURAN_DUAS[doy % QURAN_DUAS.length];
   const dua = DUAS_LIST[(doy * 7) % DUAS_LIST.length];
   const vv = quranDuaView(verse, uiL);
+  const [qfMeaning, setQfMeaning] = useState<{ ref: string; lang: string; text: string } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const ref = verse.ref;
+    void import('@/lib/quran-licenses').then(async ({ editionFor }) => {
+      const id = editionFor(uiL).id;
+      if (!id.startsWith('qf:') || id === 'qf:none') return;
+      const { duaRangeText } = await import('@/lib/qf-client');
+      const text = await duaRangeText(ref, id).catch(() => '');
+      if (alive && text) setQfMeaning({ ref, lang: uiL, text });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [verse.ref, uiL]);
+  const duaMeaning = qfMeaning && qfMeaning.ref === verse.ref && qfMeaning.lang === uiL ? qfMeaning.text : vv.meaning;
   const dv = duaView(dua, uiL);
   const wm = weather ? wmo(weather.code, weather.isDay) : null;
   const temp = (c: number) => Math.round(unit === 'C' ? c : (c * 9) / 5 + 32);
@@ -349,7 +365,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
         <Arabic size={24} quran style={{ color: b.ink }}>
           {verse.ar}
         </Arabic>
-        {vv.meaning ? <Text style={{ color: b.ink, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{vv.meaning}</Text> : null}
+        {duaMeaning ? <Text style={{ color: b.ink, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{duaMeaning}</Text> : null}
         <Text style={{ color: b.goldDeep, fontWeight: '700', fontSize: 12, marginTop: 8 }}>
           {[vv.title, verse.ref, vv.translation].filter(Boolean).join(' · ')}
         </Text>

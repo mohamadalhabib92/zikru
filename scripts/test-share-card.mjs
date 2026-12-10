@@ -192,8 +192,9 @@ test('iftar : jour, horaires, du‘a, style saisonnier, revue seulement en angla
 
 test('licence non vérifiée : le sens du verset n’entre pas dans la carte', () => {
   assert.deepEqual(S.verseMeaning('sens', 'fr.hamidullah', false), {});
-  assert.deepEqual(S.verseMeaning('In the name', 'en.pickthall', true), { en: 'In the name' });
-  assert.deepEqual(S.verseMeaning('  ', 'en.pickthall', true), {});
+  assert.deepEqual(S.verseMeaning('In the name', 'en.pickthall', true), {});
+  assert.deepEqual(S.verseMeaning('In the name', 'qf:20', true), {});
+  assert.deepEqual(S.verseMeaning('  ', 'qf:19', true), {});
   const bare = S.buildShareCard({ ...verse, meaning: S.verseMeaning('Au nom', 'fr.hamidullah', false) }, 'fr');
   assert.equal(bare.latin, '');
   assert.equal(S.cardLangOf('de'), 'fr');

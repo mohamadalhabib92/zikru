@@ -6,7 +6,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { NURANI_LETTERS, NURANI_MNEMONIC } from '@/lib/nuraniyya';
 import { Text } from '@/ui/Text';
 import { readerPrefs, type ReaderPrefs } from '@/lib/quran-store';
-import { RECITERS } from '@/lib/recitation';
+import { listedReciters } from '@/lib/recitation';
+import { useSettings } from '@/lib/settings';
+import { quranEditionLang } from '@/lib/i18n';
+import { translationChoices } from '@/lib/qf-catalog';
 import { useShared } from '@/lib/shared-state';
 import { fonts } from '@/ui/theme';
 import { THEMES, type Pal } from './palette';
@@ -36,10 +39,13 @@ function Row({ label, value, onChange, pal, hint }: { label: string; value: bool
 /** Réglages d’affichage et de récitation du lecteur. */
 export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; onClose: () => void; pal: Pal }) {
   const [p, set] = useShared(readerPrefs);
+  const { s } = useSettings();
   const router = useRouter();
   const patch = (x: Partial<ReaderPrefs>) => set((o) => ({ ...o, ...x }));
   const [info, setInfo] = useState(false);
-  const warsh = RECITERS.find((r) => r.id === p.reciter)?.riwaya === 'Warsh';
+  const reciters = listedReciters();
+  const warsh = reciters.find((r) => r.id === p.reciter)?.riwaya === 'Warsh';
+  const choices = translationChoices(quranEditionLang(s.lang));
   return (
     <Sheet visible={visible} onClose={onClose} title="Affichage et récitation" pal={pal}>
       <View style={{ backgroundColor: pal.card, borderRadius: 16, borderWidth: 1, borderColor: pal.line, padding: 14 }}>
@@ -86,9 +92,23 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
         </Pressable>
       ) : null}
       {info && (p.nurani || p.muqattaat) ? <NuraniInfo pal={pal} /> : null}
+      {p.warshNotice ? <Text style={{ color: pal.gold, fontSize: 13, marginTop: 8 }}>{L('Votre récitateur Warsh n’est plus dans cette version. La lecture continue avec Mishary Alafasy. Les fichiers déjà téléchargés restent sur l’appareil.')}</Text> : null}
+      {p.warshNotice ? <Pressable accessibilityRole="button" onPress={() => patch({ warshNotice: false })} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: pal.accent, fontWeight: '700' }}>{L('J’ai compris')}</Text></Pressable> : null}
+      {choices.length > 1 ? (
+        <>
+          <QLabel pal={pal}>{L('Traduction')}</QLabel>
+          <View style={{ gap: 6 }}>
+            {choices.map((c) => (
+              <Pressable key={c.id} accessibilityRole="radio" accessibilityState={{ checked: (p.translationId ?? choices[0].id) === c.id }} onPress={() => patch({ translationId: c.id })} style={{ minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ color: pal.ink, fontWeight: '600' }}>{c.pending ? `${c.label} · ${L('droits de tiers en attente')}` : c.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      ) : null}
       <QLabel pal={pal}>RÉCITATEUR</QLabel>
       <View style={{ gap: 6 }}>
-        {RECITERS.map((r) => (
+        {reciters.map((r) => (
           <Pressable key={r.id} accessibilityRole="radio" accessibilityState={{ checked: p.reciter === r.id }} aria-checked={p.reciter === r.id} onPress={() => patch({ reciter: r.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: p.reciter === r.id ? pal.accent : pal.line, backgroundColor: pal.card }}>
             <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: p.reciter === r.id ? pal.accent : pal.muted, alignItems: 'center', justifyContent: 'center' }}>
               {p.reciter === r.id ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: pal.accent }} /> : null}

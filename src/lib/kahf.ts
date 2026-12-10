@@ -1,30 +1,45 @@
+import { peekQfAudio } from './qf-audio';
+import { storeRelease } from './release-content';
 import { loadJSON, saveCacheJSON } from './storage';
 
-/** Récitation de Mishary Rashid Alafasy — diffusée en streaming depuis des serveurs publics, jamais incluse dans l'app. */
-export const KAHF_AUDIO = ['https://cdn.mp3quran.net/audio/mishary-alafasy/r1/018.mp3', 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/18.mp3'];
-export const KAHF_TEXT_URL = 'https://api.alquran.cloud/v1/surah/18/editions/quran-uthmani,fr.hamidullah,en.pickthall';
-/** Traduction anglaise : Marmaduke Pickthall (1930), domaine public — Saheeh International est sous copyright et n’est plus utilisée. */
-export const KAHF_EN_LABEL = 'Pickthall (public domain)';
+const MAASH = 'qf:779';
+const SAHEEH = 'qf:20';
+
+/** Récitation d’al-Kahf : versets Quran Foundation (Alafasy, id 7). Hors store, anciens miroirs en secours. */
+export async function kahfAudioUrls(): Promise<string[]> {
+  const { ensureQfChapterAudio } = await import('./qf-client');
+  const urls = await ensureQfChapterAudio('alafasy', 7, 18).catch(() => null);
+  const qf = (urls ?? []).map((_, i) => peekQfAudio('alafasy', 18, i + 1)).filter((u): u is string => !!u);
+  if (qf.length) return qf;
+  if (storeRelease()) return [];
+  const { LEGACY_KAHF_AUDIO } = await import('./legacy-sources');
+  return LEGACY_KAHF_AUDIO;
+}
 
 export type Ayah = { n: number; ar: string; fr: string; en: string };
-const KEY = 'kahf-text-v2'; // v2 : anglais Pickthall (v1 contenait Saheeh International)
+const KEY = 'kahf-text-qf';
 
-/** Texte récupéré à l'exécution depuis api.alquran.cloud puis mis en cache sur l'appareil. */
+/** Arabe Tanzil déjà dans l’app. Sens français (Maash) et anglais (Saheeh) via le relais, puis le cache. */
 export async function getKahfText(force = false): Promise<{ ayahs: Ayah[]; cached: boolean }> {
   const cached = await loadJSON<Ayah[] | null>(KEY, null);
   if (cached?.length && !force) return { ayahs: cached, cached: true };
+  const { loadSurahUthmani } = await import('./quran-reader-data');
+  const ar = await loadSurahUthmani(18);
+  let fr: string[] = [];
+  let en: string[] = [];
   try {
-    const r = await fetch(KAHF_TEXT_URL);
-    if (!r.ok) throw new Error(String(r.status));
-    const j = (await r.json()) as { data: { ayahs: { numberInSurah: number; text: string }[] }[] };
-    const [ar, fr, en] = j.data;
-    const ayahs = ar.ayahs.map((a, i) => ({ n: a.numberInSurah, ar: a.text, fr: fr?.ayahs[i]?.text ?? '', en: en?.ayahs[i]?.text ?? '' }));
-    if (ayahs.length) await saveCacheJSON(KEY, ayahs);
-    return { ayahs, cached: false };
-  } catch (e) {
-    if (cached?.length) return { ayahs: cached, cached: true };
-    throw e;
+    const { fetchQfSurahLines } = await import('./qf-client');
+    fr = (await fetchQfSurahLines(18, MAASH)) ?? [];
+    en = (await fetchQfSurahLines(18, SAHEEH)) ?? [];
+  } catch {
+    fr = [];
+    en = [];
   }
+  const ayahs = ar.map((text, i) => ({ n: i + 1, ar: text, fr: fr[i] ?? cached?.[i]?.fr ?? '', en: en[i] ?? cached?.[i]?.en ?? '' }));
+  if (ayahs.length && (fr.length || en.length || cached?.length)) await saveCacheJSON(KEY, ayahs);
+  if (ayahs.length) return { ayahs, cached: !fr.length && !en.length };
+  if (cached?.length) return { ayahs: cached, cached: true };
+  throw new Error('texte indisponible');
 }
 
 /** Vendredi « islamique » : du coucher du soleil le jeudi au coucher du soleil le vendredi (approx. 18 h si inconnu). */
