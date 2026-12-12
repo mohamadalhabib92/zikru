@@ -55,7 +55,7 @@ export default function Fiqh() {
           const isOpen = open === sec.id;
           return (
             <LCard key={sec.id}>
-              <Pressable accessibilityRole="button" accessibilityState={{ expanded: isOpen }} onPress={() => setOpen(isOpen ? null : sec.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={fiqhTopicTitle(sec.id, sec.title, lang)} accessibilityState={{ expanded: isOpen }} onPress={() => setOpen(isOpen ? null : sec.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: COLOR + '1F', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={sec.icon as IconName} size={20} color={COLOR} />
                 </View>

@@ -87,6 +87,7 @@ export default function AuthScreen() {
         <Pressable
           testID="account-consent"
           accessibilityRole="checkbox"
+          accessibilityLabel={pt.account_check}
           accessibilityState={{ checked: agreed }} aria-checked={agreed}
           onPress={() => choose('account', !agreed)}
           style={{ flexDirection: s.lang === 'ar' ? 'row-reverse' : 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 10 }}
@@ -94,7 +95,7 @@ export default function AuthScreen() {
           <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={agreed ? b.green : b.inkMuted} />
           <Text style={{ flex: 1, color: b.ink, lineHeight: 20, textAlign: s.lang === 'ar' ? 'right' : 'left' }}>{pt.account_check}</Text>
         </Pressable>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/privacy')} style={{ paddingBottom: 10 }}>
+        <Pressable accessibilityRole="link" accessibilityLabel={pt.policy_link} onPress={() => router.push('/privacy')} style={{ paddingBottom: 10 }}>
           <Text style={{ color: b.green, fontWeight: '700', textDecorationLine: 'underline' }}>{pt.policy_link}</Text>
         </Pressable>
         {!agreed ? (

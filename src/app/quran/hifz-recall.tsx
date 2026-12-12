@@ -127,7 +127,7 @@ function Choices({ drill, picked, onPick }: { drill: RecallDrill; picked: string
       {options.map((op, n) => {
         const ok = drill.kind === 'order' ? orderStepOk(drill.p, picked, op) : drill.kind === 'next' ? op === drill.p.answer : op === drill.p.answer;
         return (
-          <Pressable key={`${n}-${op.slice(0, 12)}`} accessibilityRole="button" onPress={() => onPick(ok)} style={{ backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12, minHeight: 48, justifyContent: 'center' }}>
+          <Pressable key={`${n}-${op.slice(0, 12)}`} accessibilityRole="button" accessibilityLabel={op} onPress={() => onPick(ok)} style={{ backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12, minHeight: 48, justifyContent: 'center' }}>
             <Text style={{ color: b.ink, fontFamily: fonts.quran, fontSize: 22, lineHeight: 40, textAlign: 'right', writingDirection: 'rtl' }}>{op}</Text>
           </Pressable>
         );

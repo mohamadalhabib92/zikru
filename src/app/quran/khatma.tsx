@@ -78,12 +78,12 @@ export default function KhatmaScreen() {
           <SectionHeader title="Durée" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {PLANS.map((x) => (
-              <Pressable key={x.days} accessibilityRole="button" accessibilityState={{ selected: plan === x.days }} onPress={() => { setPlan(x.days); setCustom(x.days); setRamadan(false); }} style={{ width: '31.5%', minWidth: 100, flexGrow: 1, padding: 12, borderRadius: 16, borderWidth: plan === x.days ? 2 : 1, borderColor: plan === x.days ? b.green : b.line, backgroundColor: plan === x.days ? alpha(b.green, 0.08) : b.paper }}>
+              <Pressable key={x.days} accessibilityRole="button" accessibilityLabel={x.label} accessibilityState={{ selected: plan === x.days }} onPress={() => { setPlan(x.days); setCustom(x.days); setRamadan(false); }} style={{ width: '31.5%', minWidth: 100, flexGrow: 1, padding: 12, borderRadius: 16, borderWidth: plan === x.days ? 2 : 1, borderColor: plan === x.days ? b.green : b.line, backgroundColor: plan === x.days ? alpha(b.green, 0.08) : b.paper }}>
                 <Text style={{ color: b.ink, fontWeight: '900' }}>{x.label}</Text>
                 <Text style={{ color: b.inkMuted, fontSize: 12 }}>{x.sub}</Text>
               </Pressable>
             ))}
-            <Pressable accessibilityRole="button" accessibilityState={{ selected: ramadan }} onPress={() => { setRamadan(true); setCustom(rp.days); setPlan(-1); }} style={{ width: '31.5%', minWidth: 100, flexGrow: 1, padding: 12, borderRadius: 16, borderWidth: ramadan ? 2 : 1, borderColor: ramadan ? b.gold : b.line, backgroundColor: ramadan ? alpha(b.gold, 0.1) : b.paper }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={L('Ramadan {y}', { y: rp.year })} accessibilityState={{ selected: ramadan }} onPress={() => { setRamadan(true); setCustom(rp.days); setPlan(-1); }} style={{ width: '31.5%', minWidth: 100, flexGrow: 1, padding: 12, borderRadius: 16, borderWidth: ramadan ? 2 : 1, borderColor: ramadan ? b.gold : b.line, backgroundColor: ramadan ? alpha(b.gold, 0.1) : b.paper }}>
               <Text style={{ color: b.ink, fontWeight: '900' }}>{L('Ramadan {y}', { y: rp.year })}</Text>
               <Text style={{ color: b.inkMuted, fontSize: 12 }}>{rp.ongoing ? L('{n} jours restants', { n: rp.days }) : L('dès le {d}', { d: fmt(rp.start) })}</Text>
             </Pressable>

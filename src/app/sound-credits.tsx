@@ -9,7 +9,7 @@ import { theme as t } from '@/ui/theme';
 
 function LinkLine({ url, label }: { url: string; label: string }) {
   return (
-    <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(url)} style={{ minHeight: 44, justifyContent: 'center' }}>
+    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={() => void Linking.openURL(url)} style={{ minHeight: 44, justifyContent: 'center' }}>
       <Text style={{ color: t.primary }}>{label}</Text>
     </Pressable>
   );

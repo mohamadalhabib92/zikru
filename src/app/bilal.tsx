@@ -100,7 +100,7 @@ export default function Bilal() {
           <View style={{ gap: 8, marginBottom: 12 }}>
             <LMuted>Pour commencer :</LMuted>
             {STARTERS.map((s) => (
-              <Pressable key={s} accessibilityRole="button" onPress={() => send(s)} style={{ backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12 }}>
+              <Pressable key={s} accessibilityRole="button" accessibilityLabel={s} onPress={() => send(s)} style={{ backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12 }}>
                 <Text style={{ color: IND, fontWeight: '700' }}>{s}</Text>
               </Pressable>
             ))}
