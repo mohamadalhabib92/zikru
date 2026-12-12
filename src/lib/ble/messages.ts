@@ -44,6 +44,11 @@ const M = {
     en: 'Bluetooth is restarting. Wait a moment, then tap Try again.',
     ar: 'البلوتوث يعيد التشغيل. انتظر لحظة ثم أعد المحاولة.',
   },
+  draftUnread: {
+    fr: 'Ce compteur annonce un service dont les identifiants ne sont pas publiés. Zikru ne lit pas les appuis. Le compteur à l’écran reste utilisable. Ouvrez Diagnostic pour copier le journal.',
+    en: 'This counter advertises a service whose identifiers are not published. Zikru cannot read the presses. The on-screen counter still works. Open Diagnostics to copy the log.',
+    ar: 'هذا العدّاد يعلن عن خدمة معرّفاتها غير منشورة. لا يقرأ ذِكرو الضغطات. العدّاد على الشاشة يبقى صالحًا. افتح التشخيص لنسخ السجل.',
+  },
   hidOnly: {
     fr: 'Ce compteur est déjà relié au téléphone comme clavier. Zikru ne reçoit pas ses notifications Bluetooth. Activez le mode clavier plus bas : les touches comptent ici et sur l’écran du compteur.',
     en: 'This counter is already connected to the phone as a keyboard. Zikru cannot read its Bluetooth notifications. Turn on keyboard mode below: key presses count here and on the counter screen.',

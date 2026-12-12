@@ -28,6 +28,7 @@ function Option({ active, title, sub, onPress }: { active: boolean; title: strin
   return (
     <Pressable
       accessibilityRole="radio"
+      accessibilityLabel={sub ? `${title}. ${sub}` : title}
       accessibilityState={{ selected: active }}
       aria-checked={active}
       onPress={() => {
@@ -130,7 +131,7 @@ export default function Onboarding() {
           ))}
         </View>
         {!moreLangs && langs.length > primary.length ? (
-          <Pressable accessibilityRole="button" onPress={() => setMoreLangs(true)} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr.onb_more_langs} onPress={() => setMoreLangs(true)} style={{ minHeight: 44, justifyContent: 'center' }}>
             <Text style={{ color: b.green, fontWeight: '700' }}>{tr.onb_more_langs}</Text>
           </Pressable>
         ) : null}
@@ -158,6 +159,7 @@ export default function Onboarding() {
               <Pressable
                 key={c.label}
                 accessibilityRole="radio"
+                accessibilityLabel={c.label}
                 accessibilityState={{ selected: on }}
                 aria-checked={on}
                 onPress={() => set({ place: { ...c, source: 'manual' } })}
@@ -232,10 +234,10 @@ export default function Onboarding() {
       <Container max={520} style={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 12, gap: 8 }}>
         {last ? null : <Button title={tr.continue} icon="arrow-forward" onPress={next} />}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Pressable accessibilityRole="button" disabled={i === 0} onPress={() => setI((x) => Math.max(0, x - 1))} style={{ minHeight: 44, justifyContent: 'center', opacity: i === 0 ? 0 : 1 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr.back} disabled={i === 0} onPress={() => setI((x) => Math.max(0, x - 1))} style={{ minHeight: 44, justifyContent: 'center', opacity: i === 0 ? 0 : 1 }}>
             <Text style={{ color: b.inkMuted, fontWeight: '700' }}>{tr.back}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => finish('/')} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr.skip} onPress={() => finish('/')} style={{ minHeight: 44, justifyContent: 'center' }}>
             <Text style={{ color: b.inkMuted, fontWeight: '700' }}>{tr.skip}</Text>
           </Pressable>
         </View>

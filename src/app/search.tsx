@@ -169,7 +169,7 @@ export default function Search() {
               style={{ flex: 1, color: b.ink, fontSize: 16, paddingVertical: 10 }}
             />
             {q ? (
-              <Pressable accessibilityLabel={L("Effacer")} onPress={() => setQ('')} hitSlop={10}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L("Effacer")} onPress={() => setQ('')} hitSlop={10}>
                 <Ionicons name="close-circle" size={20} color={b.inkMuted} />
               </Pressable>
             ) : null}
@@ -180,7 +180,7 @@ export default function Search() {
               <SectionHeader title="Suggestions" />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {['Ar-Rahman', 'matin', 'voyage', 'Yasin', 'istighfar', 'Ibrahimiyya', 'pardon', 'Kahf', 'الحي القيوم', '2:255'].map((x) => (
-                  <Pressable key={x} accessibilityRole="button" onPress={() => setQ(x)} style={{ paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 20, backgroundColor: b.paper, borderWidth: 1, borderColor: b.line }}>
+                  <Pressable key={x} accessibilityRole="button" accessibilityLabel={x} onPress={() => setQ(x)} style={{ paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 20, backgroundColor: b.paper, borderWidth: 1, borderColor: b.line }}>
                     <Text style={{ color: b.ink, fontWeight: '600' }}>{x}</Text>
                   </Pressable>
                 ))}
@@ -281,6 +281,7 @@ export default function Search() {
                   </View>
                   <Pressable
                     accessibilityRole="button"
+                    accessibilityLabel={tr.offline_q_dl}
                     onPress={getTranslation}
                     disabled={dl === 'busy'}
                     style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, borderRadius: 12, backgroundColor: b.green, opacity: pressed ? 0.85 : 1 })}
@@ -295,6 +296,7 @@ export default function Search() {
               {!(latin && hasTr === false && ed.channel === 'alquran') ? null : onlineView === null ? (
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel={ed.label}
                   onPress={searchOnline}
                   disabled={busy}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 14, backgroundColor: b.greenTint, opacity: pressed ? 0.8 : 1 })}
@@ -307,7 +309,7 @@ export default function Search() {
               ) : (
                 <View style={{ backgroundColor: b.paper, borderRadius: 16, borderWidth: 1, borderColor: b.line }}>
                   {onlineView.map((v, i) => (
-                    <Pressable key={v.ref + i} accessibilityRole="button" onPress={() => router.push(`/quran/${v.n}`)} style={{ padding: 12, borderTopWidth: i ? 1 : 0, borderTopColor: b.line }}>
+                    <Pressable key={v.ref + i} accessibilityRole="button" accessibilityLabel={v.ref} onPress={() => router.push(`/quran/${v.n}`)} style={{ padding: 12, borderTopWidth: i ? 1 : 0, borderTopColor: b.line }}>
                       <Text style={{ color: b.goldDeep, fontWeight: '800', fontSize: 12 }}>{v.ref}</Text>
                       <Text style={{ color: b.ink, lineHeight: 21 }} numberOfLines={4}>
                         {v.text}

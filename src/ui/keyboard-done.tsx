@@ -19,7 +19,7 @@ export function KeyboardDoneBar({ id }: { id: string }) {
   return (
     <InputAccessoryView nativeID={id}>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.border, paddingHorizontal: 8 }}>
-        <Pressable onPress={() => Keyboard.dismiss()} accessibilityRole="button" hitSlop={8} style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
+        <Pressable onPress={() => Keyboard.dismiss()} accessibilityRole="button" accessibilityLabel="Terminé" hitSlop={8} style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
           <Text style={{ color: t.primary, fontWeight: '700', fontSize: 16 }}>Terminé</Text>
         </Pressable>
       </View>

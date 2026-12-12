@@ -124,6 +124,14 @@ export default function BluetoothCounterScreen() {
           <Spacer />
         </>
       ) : null}
+      {s.draftUnread ? (
+        <>
+          <Notice tone="info" icon="information-circle-outline" title={L('Diagnostic Bluetooth')} text={s.error ?? ''} />
+          <Spacer h={8} />
+          <Button title="Diagnostic" icon="pulse-outline" variant="secondary" onPress={() => router.push('/ble-diag')} />
+          <Spacer />
+        </>
+      ) : null}
       {s.hidOnly ? (
         <>
           <Notice tone="warning" icon="keypad-outline" title={L('Compteur clavier')} text={s.error ?? L('Ce compteur est un clavier Bluetooth. Activez le mode clavier : les touches comptent ici et sur le compteur.')} />

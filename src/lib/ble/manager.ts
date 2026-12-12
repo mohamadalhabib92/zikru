@@ -22,6 +22,7 @@ import {
   autoConnectAllowed,
   classifyDevice,
   gattIsHidOnly,
+  counterReadBlock,
   RECALL_SERVICES,
   COUNTER_NAME_PREFIXES,
   COUNTER_SERVICES,
@@ -102,6 +103,8 @@ export type BleState = {
   showAllDevices: boolean;
   /** Bague HID déjà prise par le système : pas de notification BLE, compter les touches. */
   hidOnly: boolean;
+  /** Service brouillon sans caractéristique publiée : message, pas de lecture, le compteur à l’écran reste ouvert. */
+  draftUnread: boolean;
 };
 
 const DEFAULT_PREFS: Prefs = { profileId: 'auto', customService: '', hidEnabled: HID_ON_BY_DEFAULT, hidKeys: DEFAULT_HID_KEYS, sound: true, haptics: true, autoReconnect: true };
@@ -147,6 +150,7 @@ class BleCounterManager {
     hiddenCount: 0,
     showAllDevices: false,
     hidOnly: false,
+    draftUnread: false,
   };
   private lastValues: Record<string, number> = {};
   /** Identifiants refusés (« ce n'est pas mon compteur ») : jamais proposés ni connectés automatiquement. */
@@ -326,7 +330,7 @@ class BleCounterManager {
       return;
     }
     this.stopScanning();
-    this.set({ scanning: true, scanResults: [], hiddenCount: 0, error: null, hidOnly: false });
+    this.set({ scanning: true, scanResults: [], hiddenCount: 0, error: null, hidOnly: false, draftUnread: false });
     const seen = new Map<string, ScanResult>();
     this.scanSeen = seen;
     try {
@@ -468,7 +472,7 @@ class BleCounterManager {
       }
       const f = friendlyBleError(e);
       const hid = this.scanSeen.get(id)?.services?.some((s) => sameUuid(s, STD.hid));
-      this.set({ status: 'erreur', error: hid ? bleMsg('hidOnly') : f === msg ? bleMsg('connectFailed', { m: msg }) : f, hidOnly: !!hid });
+      this.set({ status: 'erreur', error: hid ? bleMsg('hidOnly') : f === msg ? bleMsg('connectFailed', { m: msg }) : f, hidOnly: !!hid, draftUnread: false });
       this.scheduleKeeper();
       return false;
     } finally {
@@ -549,10 +553,14 @@ class BleCounterManager {
     const line = `abonnement ${ok}/${targets.length}${failed ? `, ${failed} refus` : ''} (${reason})`;
     diag.log('notify', line, failed > 0 && ok === 0 ? 'error' : 'info');
     diag.log('frame', line, failed > 0 && ok === 0 ? 'warn' : 'info');
-    if (gattIsHidOnly(link.chars) && ok === 0) this.set({ hidOnly: true, error: bleMsg('hidOnly') });
-    else if (targets.length === 0) this.set({ error: bleMsg('noNotify'), hidOnly: false });
-    else if (failed === targets.length) this.set({ error: bleMsg('subFailed', { n: failed }), hidOnly: false });
-    else this.set({ hidOnly: false });
+    const block = ok === 0 ? counterReadBlock(link.chars) : null;
+    if (block === 'hid' || (gattIsHidOnly(link.chars) && ok === 0)) this.set({ hidOnly: true, draftUnread: false, error: bleMsg('hidOnly') });
+    else if (block === 'draft') {
+      diag.log('notify', 'service brouillon sans caractéristique publiée : lecture impossible. Copiez le journal depuis Diagnostic.', 'warn');
+      this.set({ hidOnly: false, draftUnread: true, error: bleMsg('draftUnread') });
+    } else if (targets.length === 0) this.set({ error: bleMsg('noNotify'), hidOnly: false, draftUnread: false });
+    else if (failed === targets.length) this.set({ error: bleMsg('subFailed', { n: failed }), hidOnly: false, draftUnread: false });
+    else this.set({ hidOnly: false, draftUnread: false });
   }
   /** Retour au premier plan, restauration iOS, ou abonnement tombé : vérifier le lien puis réarmer. */
   private scheduleRearm(reason: string) {
@@ -710,7 +718,7 @@ class BleCounterManager {
     void this.teardown();
     this.set({ battery: null });
     if (this.manualDisconnect || !this.isAuto(id)) {
-      this.set({ status: 'déconnecté', hidOnly: false });
+      this.set({ status: 'déconnecté', hidOnly: false, draftUnread: false });
       this.refreshAutoIdle();
       return;
     }
@@ -749,7 +757,7 @@ class BleCounterManager {
     this.cancelPending();
     this.connectSeq++;
     await this.teardown();
-    this.set({ status: 'déconnecté', battery: null, attempt: 0, auto: 'inactif', autoTarget: null, hidOnly: false });
+    this.set({ status: 'déconnecté', battery: null, attempt: 0, auto: 'inactif', autoTarget: null, hidOnly: false, draftUnread: false });
   }
   /** Oublie un appareil mémorisé (par défaut l'appareil courant). */
   forget(id?: string) {

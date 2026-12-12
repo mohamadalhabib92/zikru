@@ -44,6 +44,13 @@ function readNktubPlatform(): { os: string; isPad: boolean } {
 /** Largeur à partir de laquelle les onglets passent à gauche. L’iPhone reste en bas. */
 export const SIDEBAR_MIN_PHONE = 1024;
 export const SIDEBAR_MIN_MAC = 900;
+/** Largeur de la barre. Une seule valeur pour la barre et pour le contenu à côté. */
+export const SIDEBAR_WIDTH = 232;
+/**
+ * Colonne laissée au contenu. En dessous, la barre serait coupée ou cacherait l’écran :
+ * iPad portrait étroit, Split View 1/2 ou 1/3, Slide Over.
+ */
+export const SIDEBAR_CONTENT_MIN = 390;
 /** Colonne de contenu : ni étirée sur une grande fenêtre, ni plus étroite que l’iPhone. */
 export const CONTENT_MAX = 1040;
 
@@ -51,8 +58,19 @@ export function sidebarMin(mac: boolean): number {
   return mac ? SIDEBAR_MIN_MAC : SIDEBAR_MIN_PHONE;
 }
 
+/**
+ * Barre latérale seulement si la fenêtre atteint le seuil ET qu’il reste une colonne lisible.
+ * Portrait iPad sous 1024, Split View étroit et Slide Over gardent les onglets en bas.
+ */
 export function shouldUseSidebar(windowWidth: number, mac: boolean): boolean {
-  return windowWidth >= sidebarMin(mac);
+  if (!Number.isFinite(windowWidth) || windowWidth <= 0) return false;
+  return windowWidth >= sidebarMin(mac) && windowWidth - SIDEBAR_WIDTH >= SIDEBAR_CONTENT_MIN;
+}
+
+/** Largeur réelle de la barre, jamais plus du tiers de la fenêtre. 0 si les onglets restent en bas. */
+export function sidebarChromeWidth(windowWidth: number, mac: boolean): number {
+  if (!shouldUseSidebar(windowWidth, mac)) return 0;
+  return Math.min(SIDEBAR_WIDTH, Math.floor(windowWidth * 0.34));
 }
 
 /** Ce qui n’existe pas, ou se comporte mal, quand l’app iOS tourne sur un Mac. */
