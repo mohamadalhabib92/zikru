@@ -215,7 +215,7 @@ export const RULINGS: FiqhRuling[] = [
   {
     id: 'shafii-wudu-nawaqid', topic: 'wudu', school: 'shafii', kind: 'list',
     title: { fr: 'Ce qui annule les ablutions', ar: 'نواقض الوضوء' },
-    items: [...NAWAQID_COMMON.map((x, i) => (i === 1 ? 'La perte de la raison : sommeil (sauf assis bien calé), évanouissement, ivresse, folie.' : x)), 'Le contact de peau à peau, sans écran, entre un homme et une femme adultes non mahram (même sans désir).', 'Pour l’homme : toucher son propre sexe avec la paume ou l’intérieur des doigts.'],
+    items: [...NAWAQID_COMMON.map((x, i) => (i === 1 ? 'La perte de la raison : sommeil (sauf assis bien calé), évanouissement, ivresse, folie.' : x)), 'Le contact de peau à peau, sans écran, entre un homme et une femme adultes non mahram (même sans désir).', 'Toucher les parties intimes, avant ou arrière (les siennes ou celles d’autrui), avec l’intérieur de la main.'],
     textAr: 'نواقض [في المصدر: «نوا قض»] الوضوء أربعة أشياء: (الأول) الخارج من أحد السبيلين من قبل أو دبر ريح أو غيره إلا المنى، (الثاني) زوال العقل بنوم أو غيره إلا نوم قاعد ممكن مقعده من الأرض، (الثالث) التقاء بشرتي رجل وامرأة كبيرين من غير حائل، (الرابع) مس قبل الآدمي أو حلقة دبره ببطن الراحة أو بطون الأصابع.',
     source: src('safina', 'faṣl nawāqiḍ al-wuḍū’', 'faṣl, page web 2', 2),
     also: [src('shuja', 'faṣl mā yanquḍ al-wuḍū’ (ستة أشياء)', 'p. 4', 3)], status: A,
