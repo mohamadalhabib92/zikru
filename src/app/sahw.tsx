@@ -25,7 +25,7 @@ const WHEN: Record<When, { label: string; tone: 'success' | 'info' | 'warning' |
 
 function SourceLine({ s, label = 'Source' }: { s: FiqhSource; label?: string }) {
   return (
-    <Pressable accessibilityRole="link" onPress={() => s.url && Linking.openURL(s.url)} style={{ paddingVertical: 3 }}>
+    <Pressable accessibilityRole="link" accessibilityLabel={`${label} : ${s.book}`} accessibilityHint={L('Ouvrir')} onPress={() => s.url && Linking.openURL(s.url)} style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 3 }}>
       <Text style={{ color: t.muted, fontSize: 12, lineHeight: 17 }}>
         {label} : {s.book}, {s.chapter}, {s.page} <Text style={{ textDecorationLine: 'underline' }}>(ouvrir)</Text>
       </Text>
@@ -59,8 +59,8 @@ function Answer({ a, uid, q, caseId, madhab }: { a: SahwAnswer; uid: string; q: 
       <SourceLine s={a.source} />
       {a.also?.map((s, i) => <SourceLine key={i} s={s} label="Voir aussi" />)}
       {isAr ? <Text style={{ color: t.muted, fontSize: 12 }}>{citation(a.source)}</Text> : null}
-      {isAr ? null : <Pressable accessibilityRole="button" onPress={() => setAr(!ar)} style={{ paddingVertical: 4 }}>
-        <Text style={{ color: t.primary, fontWeight: '700', fontSize: 12 }}>{ar ? 'Masquer le texte arabe' : 'Voir le texte arabe et l’édition'}</Text>
+      {isAr ? null : <Pressable accessibilityRole="button" accessibilityLabel={ar ? L('Masquer le texte arabe') : L('Voir le texte arabe et l’édition')} accessibilityHint={ar ? L('Masquer le texte arabe') : L('Voir le texte arabe et l’édition')} onPress={() => setAr(!ar)} style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 4 }}>
+        <Text style={{ color: t.primary, fontWeight: '700', fontSize: 12 }}>{ar ? L('Masquer le texte arabe') : L('Voir le texte arabe et l’édition')}</Text>
       </Pressable>}
       {ar && !isAr ? (
         <View>
@@ -68,8 +68,8 @@ function Answer({ a, uid, q, caseId, madhab }: { a: SahwAnswer; uid: string; q: 
           <Text style={{ color: t.muted, fontSize: 12 }}>{citation(a.source)}</Text>
         </View>
       ) : null}
-      <Pressable accessibilityRole="link" onPress={() => Linking.openURL(reportUrl(uid, q, APP_VERSION))} style={{ paddingVertical: 6 }}>
-        <Text style={{ color: t.primary, fontWeight: '700', fontSize: 12, textDecorationLine: 'underline' }}>Signaler une erreur</Text>
+      <Pressable accessibilityRole="link" accessibilityLabel={L('Signaler une erreur')} accessibilityHint={L('Signaler une erreur')} onPress={() => Linking.openURL(reportUrl(uid, q, APP_VERSION))} style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 6 }}>
+        <Text style={{ color: t.primary, fontWeight: '700', fontSize: 12, textDecorationLine: 'underline' }}>{L('Signaler une erreur')}</Text>
       </Pressable>
     </View>
   );
@@ -101,7 +101,7 @@ export default function Sahw() {
           {cases.map((c) => {
             const open = sel === c.id;
             return (
-              <Pressable key={c.id} accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setSel(open ? null : c.id)}>
+              <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={qOf(c)} accessibilityHint={L('Ouvrir')} accessibilityState={{ expanded: open }} onPress={() => setSel(open ? null : c.id)} style={{ minHeight: 44 }}>
                 <Card style={open ? { borderColor: t.primary } : undefined}>
                   <Row style={{ justifyContent: 'space-between' }}>
                     <Text style={{ color: t.text, fontWeight: '700', flex: 1, fontSize: 15 }}>{qOf(c)}</Text>
