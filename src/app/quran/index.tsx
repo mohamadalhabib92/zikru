@@ -166,20 +166,20 @@ export default function QuranHub() {
       {q.trim() ? (
         <View style={{ gap: 8 }}>
           {ref ? (
-            <Pressable accessibilityRole="button" onPress={openRef} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: alpha(b.green, 0.1), borderRadius: 14, padding: 12 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={refLabel} onPress={openRef} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: alpha(b.green, 0.1), borderRadius: 14, padding: 12 }}>
               <Ionicons name="arrow-forward-circle" size={20} color={b.green} />
               <Text style={{ color: b.ink, fontWeight: '800', flex: 1 }}>{refLabel}</Text>
             </Pressable>
           ) : null}
           {surahHits.slice(0, 4).map((s) => (
-            <Pressable key={s[0]} accessibilityRole="button" onPress={() => go(`/quran/${s[0]}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12 }}>
+            <Pressable key={s[0]} accessibilityRole="button" accessibilityLabel={`${s[0]}. ${s[2]}`} onPress={() => go(`/quran/${s[0]}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12 }}>
               <Text style={{ color: b.green, fontWeight: '900', width: 28 }}>{s[0]}</Text>
               <Text style={{ color: b.ink, fontWeight: '700', flex: 1 }}>{`${s[2]} · ${s[3]}`}</Text>
               <Text {...arLang} style={{ color: b.green, fontFamily: fonts.quran, fontSize: 18 }}>{s[1].replace(/^سُورَةُ\s*/, '')}</Text>
             </Pressable>
           ))}
           {verseHits?.list.slice(0, 8).map((h) => (
-            <Pressable key={`${h.s}:${h.a}`} accessibilityRole="button" onPress={() => go({ pathname: '/quran/[n]', params: { n: String(h.s), a: String(h.a) } })} style={{ backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12, gap: 4 }}>
+            <Pressable key={`${h.s}:${h.a}`} accessibilityRole="button" accessibilityLabel={`${SURAHS[h.s - 1][2]} ${h.s}:${h.a}`} onPress={() => go({ pathname: '/quran/[n]', params: { n: String(h.s), a: String(h.a) } })} style={{ backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12, gap: 4 }}>
               <Text style={{ color: b.green, fontWeight: '800', fontSize: 12 }}>{`${SURAHS[h.s - 1][2]} ${h.s}:${h.a}`}</Text>
               <Text {...arLang} style={{ color: b.ink, fontFamily: fonts.quran, fontSize: 18, lineHeight: 38, textAlign: 'right', writingDirection: 'rtl' }} numberOfLines={2}>
                 {h.ar}
@@ -189,7 +189,7 @@ export default function QuranHub() {
             </Pressable>
           ))}
           {editionFetchAllowed(TRANSLIT_EDITION) && verseHits && verseHits.phonetic === false && !/[\u0600-\u06FF]/.test(q) ? (
-            <Pressable accessibilityRole="button" disabled={tlState === 'busy'} onPress={getTranslit} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: b.line, backgroundColor: b.paper }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={L('Recherche phonétique (ex. « qul huwa allahu ahad ») : télécharger la translittération, ≈ 1,4 Mo, une fois')} disabled={tlState === 'busy'} onPress={getTranslit} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: b.line, backgroundColor: b.paper }}>
               {tlState === 'busy' ? <ActivityIndicator color={b.green} /> : <Ionicons name="mic-outline" size={18} color={b.green} />}
               <Text style={{ color: b.ink, fontSize: 13, flex: 1 }}>
                 {tlState === 'err' ? L('Échec du téléchargement — réessayer') : L('Recherche phonétique (ex. « qul huwa allahu ahad ») : télécharger la translittération, ≈ 1,4 Mo, une fois')}
@@ -207,7 +207,7 @@ export default function QuranHub() {
         <Tile icon="calendar" title="Khatma" subtitle={kst && !kst.finished && kst.today ? L('Wird : p. {a}–{b}', { a: kst.today.from, b: kst.today.to }) : L('Planifier une lecture complète')} color={b.teal} onPress={() => go('/quran/khatma')} />
         <Tile icon="bookmarks" title="Marque-pages" subtitle={L('Marque-pages : {b} · notes : {n}', { b: m.bookmarks.length, n: Object.keys(m.notes).length })} color={b.violet} onPress={() => go('/quran/bookmarks')} />
       </Grid>
-      <Pressable accessibilityRole="button" onPress={() => go('/quran/downloads')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: b.line, backgroundColor: b.paper, opacity: pressed ? 0.85 : 1 })}>
+      <Pressable accessibilityRole="button" accessibilityLabel={L('Téléchargements audio (hors ligne)')} onPress={() => go('/quran/downloads')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: b.line, backgroundColor: b.paper, opacity: pressed ? 0.85 : 1 })}>
         <Ionicons name="cloud-download-outline" size={20} color={b.green} />
         <Text style={{ color: b.ink, fontWeight: '700', flex: 1 }}>Téléchargements audio (hors ligne)</Text>
         <Ionicons name="chevron-forward" size={18} color={b.inkMuted} />

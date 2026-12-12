@@ -8,7 +8,7 @@ import { reciterById } from '@/lib/recitation';
 import { useMaybeGlobalRecitation } from '@/lib/recitation-context';
 import { useShared } from '@/lib/shared-state';
 import { SURAHS } from '@/lib/surahs';
-import { hasSidebar, SIDEBAR_WIDTH } from '@/ui/ds';
+import { isIosAppOnMac, sidebarChromeWidth } from '@/lib/mac';
 import { Ionicons } from '@/ui/kit';
 import { ReaderChrome } from '@/ui/verre';
 import { readerPalette } from './palette';
@@ -30,11 +30,12 @@ export function MiniPlayer({ path }: { path: string }) {
   const pal = readerPalette('auto');
   const st = rec.step;
   const onTabs = TAB_ROUTES.has(path);
-  const side = onTabs && hasSidebar(width);
+  const bar = onTabs ? sidebarChromeWidth(width, isIosAppOnMac()) : 0;
+  const side = bar > 0;
   const bottom = onTabs && !side ? 60 + insets.bottom + 8 : Math.max(insets.bottom, 10);
   const fg = pal.dark ? '#06120D' : '#fff';
   return (
-    <View style={{ position: 'absolute', left: (side ? SIDEBAR_WIDTH : 0) + 12, right: 12, bottom, alignItems: 'center' }} pointerEvents="box-none">
+    <View style={{ position: 'absolute', left: bar + 12, right: 12, bottom, alignItems: 'center' }} pointerEvents="box-none">
       <ReaderChrome pal={pal} radius={18} float style={{ width: '100%', maxWidth: 560 }}>
       <View style={{ paddingVertical: 4, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Pressable

@@ -187,26 +187,26 @@ export default function HifzHub() {
           <VerrePanel>
             <Text style={{ color: b.inkMuted, fontSize: 13 }}>{L('Le plan ne retire aucune carte.')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Pressable accessibilityRole="button" onPress={() => setPlan({ scope: { kind: 'surah', surah: s }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L('Cette sourate')} onPress={() => setPlan({ scope: { kind: 'surah', surah: s }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
                 <Text style={{ color: b.ink, fontWeight: '700' }}>{L('Cette sourate')}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => setPlan({ scope: { kind: 'juz', juz: juzOfIndex(gIndex(s, from)) }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L('Ce juz’')} onPress={() => setPlan({ scope: { kind: 'juz', juz: juzOfIndex(gIndex(s, from)) }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
                 <Text style={{ color: b.ink, fontWeight: '700' }}>{L('Ce juz’')}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => setPlan({ scope: { kind: 'range', from: lo, to: hi - 1 }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L('Cette plage')} onPress={() => setPlan({ scope: { kind: 'range', from: lo, to: hi - 1 }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
                 <Text style={{ color: b.ink, fontWeight: '700' }}>{L('Cette plage')}</Text>
               </Pressable>
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {([3, 4, 5] as const).map((n) => (
-                <Pressable key={n} accessibilityRole="button" onPress={() => { setPerDay(n); if (plan) setPlan({ ...plan, perDay: n }); }} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: (plan?.perDay ?? perDay) === n ? b.green : b.line, backgroundColor: b.cream }}>
+                <Pressable key={n} accessibilityRole="button" accessibilityLabel={n === 3 ? L('3 par jour') : n === 4 ? L('4 par jour') : L('5 par jour')} onPress={() => { setPerDay(n); if (plan) setPlan({ ...plan, perDay: n }); }} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: (plan?.perDay ?? perDay) === n ? b.green : b.line, backgroundColor: b.cream }}>
                   <Text style={{ color: b.ink, fontWeight: '700' }}>{n === 3 ? L('3 par jour') : n === 4 ? L('4 par jour') : L('5 par jour')}</Text>
                 </Pressable>
               ))}
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {([0, 30, 90] as const).map((n) => (
-                <Pressable key={n} accessibilityRole="button" onPress={() => setHorizon(n)} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: horizon === n ? b.green : b.line, backgroundColor: b.cream }}>
+                <Pressable key={n} accessibilityRole="button" accessibilityLabel={n === 0 ? L('Sans date but') : L('Dans {n} jours', { n })} onPress={() => setHorizon(n)} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: horizon === n ? b.green : b.line, backgroundColor: b.cream }}>
                   <Text style={{ color: b.ink, fontWeight: '700' }}>{n === 0 ? L('Sans date but') : L('Dans {n} jours', { n })}</Text>
                 </Pressable>
               ))}

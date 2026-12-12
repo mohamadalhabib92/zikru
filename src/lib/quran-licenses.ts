@@ -155,6 +155,7 @@ export function editionFor(lang: string, release = storeRelease()): QuranEdition
   if (lang === 'en') return SAHEEH;
   if (lang === 'fr') return MAASH;
   const seed = seededFor(lang);
+  if (seed?.pending && release) return NO_TRANSLATION;
   if (seed?.id) return fromQf(seed.id, lang);
   const live = translationChoices(lang)[0];
   if (live) return fromQf(Number(live.id.slice(3)), lang);

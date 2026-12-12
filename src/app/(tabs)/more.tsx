@@ -51,7 +51,7 @@ export default function More() {
       sections={sections}
       top={
         Platform.OS === 'web' ? (
-          <Pressable accessibilityRole="button" onPress={() => requestWebHelp()} style={{ marginTop: 12, minHeight: 44, justifyContent: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={L('Raccourcis clavier')} onPress={() => requestWebHelp()} style={{ marginTop: 12, minHeight: 44, justifyContent: 'center' }}>
             <Text style={{ color: b.green, fontWeight: '800' }}>{L('Raccourcis clavier')}</Text>
           </Pressable>
         ) : undefined

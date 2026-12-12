@@ -132,7 +132,7 @@ const AyahRow = memo(function AyahRow({
         trLine ? (
           <Text style={{ color: pal.ink, opacity: 0.88, fontSize: trSize, lineHeight: Math.round(trSize * 1.55), marginTop: 6 }}>{trLine}</Text>
         ) : a === 1 && trFailed ? (
-          <Pressable onPress={onRetry} accessibilityRole="button">
+          <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel={L('Réessayer')}>
             <Text style={{ color: pal.muted, fontSize: 13, marginTop: 6 }}>Traduction indisponible hors connexion · Réessayer</Text>
           </Pressable>
         ) : null

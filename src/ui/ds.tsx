@@ -8,7 +8,7 @@ import { raisedShadow, useGlassLook, GlassLayers } from './glass';
 import { Ionicons, type IconName } from './kit';
 import { alpha, brand as b, elevation, glassHairline, type as typo } from './theme';
 import { L } from '@/lib/l10n';
-import { isIosAppOnMac } from '@/lib/mac';
+import { isIosAppOnMac, shouldUseSidebar, sidebarChromeWidth, SIDEBAR_MIN_PHONE, SIDEBAR_WIDTH } from '@/lib/mac';
 
 /** Composants du système de design 1.0.19 (au-dessus de kit/light). */
 
@@ -44,11 +44,11 @@ export function tapHaptic(kind: 'light' | 'medium' | 'success' | 'select' = 'lig
   } catch {}
 }
 
-/** Barre latérale des onglets : iPad paysage, grand iPad portrait, ordinateur (fenêtre ≥ 1024). */
-export const SIDEBAR_MIN_WINDOW = 1024;
-export const SIDEBAR_WIDTH = 232;
+/** Même seuil que `shouldUseSidebar` dans src/lib/mac.ts. */
+export const SIDEBAR_MIN_WINDOW = SIDEBAR_MIN_PHONE;
+export { SIDEBAR_WIDTH };
 export function hasSidebar(windowWidth: number) {
-  return windowWidth >= (isIosAppOnMac() ? 900 : SIDEBAR_MIN_WINDOW);
+  return shouldUseSidebar(windowWidth, isIosAppOnMac());
 }
 
 /**
@@ -58,8 +58,9 @@ export function hasSidebar(windowWidth: number) {
  */
 export function useLayout(opts?: { inTabs?: boolean }) {
   const { width: win } = useWindowDimensions();
-  const width = opts?.inTabs && hasSidebar(win) ? win - SIDEBAR_WIDTH : win;
-  return { width, windowWidth: win, sidebar: hasSidebar(win), tablet: width >= 768, wide: width >= 960, desktop: width >= 1200, cols: width >= 1200 ? 3 : width >= 768 ? 2 : 1 };
+  const bar = sidebarChromeWidth(win, isIosAppOnMac());
+  const width = opts?.inTabs && bar > 0 ? win - bar : win;
+  return { width, windowWidth: win, sidebar: bar > 0, sidebarWidth: bar, tablet: width >= 768, wide: width >= 960, desktop: width >= 1200, cols: width >= 1200 ? 3 : width >= 768 ? 2 : 1 };
 }
 
 /** Conteneur centré à largeur maximale. */

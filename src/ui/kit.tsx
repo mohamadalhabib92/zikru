@@ -1,7 +1,7 @@
 import { useMiniPlayerInset } from '@/lib/recitation-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, I18nManager, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { GlassLayers, raisedShadow, useGlassLook } from './glass';
 import { currentFinish, currentScheme, elevation, isDark, isGlass, space, theme as t, type as typo, type Scheme } from './theme';
 import { isRTL } from '@/lib/i18n';
 import { L, useUiLang } from "@/lib/l10n";
+import { BUTTON_LABEL_LINES, BUTTON_MIN_HEIGHT } from '@/lib/button-metrics';
 import { isIosAppOnMac } from '@/lib/mac';
 import { KbInput } from './keyboard-done';
 
@@ -189,7 +190,14 @@ export function Button({
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={fg} /> : null}
-          <Text maxFontSizeMultiplier={1.35} style={[S().btnText, small && { fontSize: 14 }, { color: fg }]}>{title}</Text>
+          <Text
+            maxFontSizeMultiplier={2}
+            numberOfLines={BUTTON_LABEL_LINES}
+            adjustsFontSizeToFit={false}
+            style={[S().btnText, small && { fontSize: 14 }, { color: fg, writingDirection: I18nManager.isRTL ? 'rtl' : 'ltr' }]}
+          >
+            {title}
+          </Text>
         </>
       )}
     </Pressable>
@@ -434,21 +442,22 @@ const makeStyles = () => StyleSheet.create({
     ...shadow(1),
   },
   btn: {
-    minHeight: 48,
-    minWidth: 44,
+    minHeight: Math.max(48, BUTTON_MIN_HEIGHT),
+    minWidth: BUTTON_MIN_HEIGHT,
     paddingHorizontal: 18,
     borderRadius: t.radius - 2,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     maxWidth: '100%',
     paddingVertical: 8,
     flexShrink: 1,
   },
-  btnSmall: { minHeight: 44, paddingHorizontal: 14 },
-  // flexShrink : un libellé long (allemand, arabe, Dynamic Type) passe à la ligne au lieu d'être rogné.
-  btnText: { fontSize: 16, fontWeight: '700', letterSpacing: 0.2, flexShrink: 1, textAlign: 'center' },
+  btnSmall: { minHeight: BUTTON_MIN_HEIGHT, paddingHorizontal: 14 },
+  // Le libellé passe sur deux lignes. La police ne rétrécit pas.
+  btnText: { fontSize: 16, fontWeight: '700', letterSpacing: 0.2, flexGrow: 1, flexShrink: 1, textAlign: 'center' },
   iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 44, maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start' },

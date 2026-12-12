@@ -145,7 +145,7 @@ export const PROFILES: DeviceProfile[] = [
   },
   {
     id: 'bstwsh',
-    label: 'Anneau tasbih BSTWSH (« BW… »)',
+    label: 'Compteur tasbih BSTWSH (« BW… »)',
     doc: 'documenté',
     namePrefixes: ['BW'],
     services: [normUuid('ae30'), STD.battery],
@@ -156,14 +156,14 @@ export const PROFILES: DeviceProfile[] = [
   },
   {
     id: 'iqibla',
-    label: 'iQibla Zikr Ring (E01, Noor N01…)',
+    label: 'Compteur iQibla (E01, Noor N01…)',
     doc: 'partiel',
     namePrefixes: [],
     services: [],
     parse: parseIqibla,
     note:
       'Format des trames publié, mais pas les UUID de service : utilisez la détection automatique (natif) ou le mode apprentissage. Le manuel iQibla indique que le compteur ne synchronise ses comptes avec l’app qu’après remise à zéro : le comptage en direct peut ne pas fonctionner selon le firmware.',
-    sources: ['https://nikkoenggaliano.my.id/read.php?id=51', 'https://manuals.plus/iqibla/e01-zikr-ring-manual'],
+    sources: ['https://nikkoenggaliano.my.id/read.php?id=51'],
   },
   {
     id: 'generic',
@@ -221,7 +221,7 @@ export type Mapping = {
 
 /** Caractéristiques candidates au comptage (notify, non standard). */
 export function candidateChars(chars: GattChar[]): GattChar[] {
-  return chars.filter((c) => c.notify && !isIgnoredChar(c.uuid));
+  return chars.filter((c) => c.notify && !isIgnoredChar(c.uuid) && !isDraftCounterService(c.service));
 }
 
 /** Caractéristique de notification documentée (HM-10 FFE1, Nordic UART TX), s'il y en a une parmi les candidates. */
@@ -651,7 +651,7 @@ export function likelyCounter(name: string | null | undefined, services: string[
   if (n && COUNTER_NAME_RE.test(n)) return { likely: true, reason: 'nom' };
   const svc = services.map(normUuid);
   if (svc.some((u) => u === normUuid('ae30'))) return { likely: true, reason: 'service BSTWSH (0xAE30)' };
-  if (svc.some((u) => u === ZKR_R1_SERVICE)) return { likely: true, reason: 'service ZKR-R1' };
+  if (svc.some((u) => u === ZKR_R1_SERVICE)) return { likely: true, reason: 'service non publié' };
   if (svc.some((u) => u === STD.hid)) return { likely: true, reason: 'télécommande / clavier (HID)' };
   return { likely: false, reason: null };
 }
@@ -886,8 +886,30 @@ export function autoConnectAllowed(m: { by: 'id' | 'nom' | 'service' } | null): 
 }
 
 // ---------------------------------------------------------------- Liste autorisée (P4) : compteurs de dhikr et écouteurs uniquement
-/** Service principal de la future bague ZKR-R1 (docs/architecture.md §3.1, brouillon v0 — à figer à la v1). */
+/**
+ * Service brouillon (docs/architecture.md §3.1). Aucune caractéristique n’est publiée :
+ * ne pas en inventer. La lecture de ce service échoue avec un message, sans bloquer le compteur.
+ */
 export const ZKR_R1_SERVICE = 'a5480100-5630-4ce8-b243-aab253eadd56';
+/** Caractéristiques notify réellement publiées pour ce service. Vide tant que le firmware ne les donne pas. */
+export const PUBLISHED_ZKR_NOTIFY_UUIDS: readonly string[] = [];
+
+export function isDraftCounterService(service: string): boolean {
+  return normUuid(service) === ZKR_R1_SERVICE;
+}
+
+/**
+ * Lecture impossible ? `hid` : clavier système, pas de notification utile.
+ * `draft` : seul le service brouillon est là, sans caractéristique publiée.
+ * `null` : une autre caractéristique notify peut être lue (BSTWSH, générique…).
+ */
+export function counterReadBlock(chars: { service: string; uuid: string; notify?: boolean }[]): 'hid' | 'draft' | null {
+  const readable = chars.filter((c) => c.notify && !isIgnoredChar(c.uuid) && normUuid(c.service) !== STD.hid && !isDraftCounterService(c.service));
+  if (readable.length) return null;
+  if (gattIsHidOnly(chars.filter((c) => !isDraftCounterService(c.service)))) return 'hid';
+  if (chars.some((c) => isDraftCounterService(c.service)) && PUBLISHED_ZKR_NOTIFY_UUIDS.length === 0) return 'draft';
+  return null;
+}
 /** Services qui identifient un compteur de dhikr pris en charge. */
 export const COUNTER_SERVICES = [normUuid('ae30'), ZKR_R1_SERVICE];
 /** Préfixes de nom pour le sélecteur Web Bluetooth (sensible à la casse, pas d'expression régulière possible). */
@@ -953,7 +975,7 @@ export function classifyDevice(a: AdvLike): { kind: DeviceKind; reason: string }
   const name = (a.name ?? '').trim();
   const svc = (a.services ?? []).map((u) => normUuid(u));
   const has = (u: string) => svc.includes(normUuid(u));
-  if (svc.includes(ZKR_R1_SERVICE)) return { kind: 'counter', reason: 'compteur ZKR-R1 (service Zikru)' };
+  if (svc.includes(ZKR_R1_SERVICE)) return { kind: 'counter', reason: 'compteur : service non publié' };
   if (has('ae30')) return { kind: 'counter', reason: 'service BSTWSH (0xAE30)' };
   if (name && COUNTER_NAME_RE.test(name) && !AUDIO_NAME_RE.test(name)) return { kind: 'counter', reason: 'nom de compteur de dhikr' };
   if (a.appearance != null && AUDIO_APPEARANCE_CATEGORIES.includes(a.appearance >> 6)) return { kind: 'audio', reason: `apparence audio 0x${a.appearance.toString(16).padStart(4, '0')}` };

@@ -107,7 +107,10 @@ assert.equal(G.editionFetchAllowed('qf:none', true), false);
 for (const lang of ['ms', 'kk', 'sd', 'ru', 'it', 'ko']) {
   const row = C.QF_LANGUAGE_DEFAULTS.find((x) => x.lang === lang);
   assert.equal(row.pending, true, lang);
-  assert.equal(G.editionFetchAllowed(`qf:${row.id}`, true), true);
+  assert.equal(G.editionFetchAllowed(`qf:${row.id}`, true), false, lang);
+  assert.equal(G.editionFetchAllowed(`qf:${row.id}`, false), true, lang);
+  assert.equal(L.editionFor(lang, true).id, 'qf:none', lang);
+  assert.equal(L.editionFor(lang, false).id, `qf:${row.id}`, lang);
 }
 assert.equal(C.seededFor('ckb').id, null);
 assert.equal(C.QF_RECITERS.find((r) => r.id === 'alafasy').qfId, 7);
