@@ -61,9 +61,11 @@ export default function Tijani() {
             <Pressable
               key={x.v}
               accessibilityRole="tab"
+              accessibilityLabel={x.label}
+              accessibilityHint={L('Ouvrir')}
               accessibilityState={{ selected: visible === x.v }}
               onPress={() => setTab(x.v)}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 40, borderRadius: 20, backgroundColor: visible === x.v ? b.green : b.paper, borderWidth: 1, borderColor: visible === x.v ? b.green : b.line }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 44, borderRadius: 20, backgroundColor: visible === x.v ? b.green : b.paper, borderWidth: 1, borderColor: visible === x.v ? b.green : b.line }}
             >
               <Ionicons name={x.icon} size={16} color={visible === x.v ? b.gold : b.green} />
               <Text style={{ color: visible === x.v ? '#fff' : b.ink, fontWeight: '700' }}>{x.label}</Text>
@@ -99,7 +101,7 @@ function ShaykhCard() {
   const [open, setOpen] = useState(false);
   return (
     <View style={{ backgroundColor: b.greenDeep, borderRadius: 18, padding: 16, marginBottom: 12 }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={SHAYKH.name} accessibilityHint={L('Ouvrir')} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(242,201,76,0.18)', alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="ribbon" size={24} color={b.gold} />
         </View>
@@ -279,7 +281,7 @@ function PracticeCard({ p, lang, hay }: { p: Practice; lang: 'fr' | 'en'; hay: H
             return (
               <View key={i} style={{ borderRadius: 14, borderWidth: 1, borderColor: isOn ? b.wirdGreen : b.line, backgroundColor: isOn ? b.greenTint : b.paper }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', padding: 10, gap: 10 }}>
-                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: isOn }} aria-checked={isOn} accessibilityLabel={`${L(f.title)} — ${isOn ? L('fait') : L('marquer comme fait')}`} onPress={() => toggle(i)} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: isOn }} aria-checked={isOn} accessibilityLabel={`${L(f.title)} — ${isOn ? L('fait') : L('marquer comme fait')}`} accessibilityHint={isOn ? L('fait') : L('marquer comme fait')} onPress={() => toggle(i)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                     {isOn ? (
                       <Ionicons name="checkmark-circle" size={30} color={b.wirdGreen} />
                     ) : (
@@ -288,7 +290,7 @@ function PracticeCard({ p, lang, hay }: { p: Practice; lang: 'fr' | 'en'; hay: H
                       </View>
                     )}
                   </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: isOpen }} onPress={() => setOpen(isOpen ? null : i)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={L(f.title)} accessibilityHint={L('Ouvrir')} accessibilityState={{ expanded: isOpen }} onPress={() => setOpen(isOpen ? null : i)} style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: b.ink, fontSize: 17, writingDirection: 'rtl', textAlign: 'right' }} numberOfLines={isOpen ? undefined : 1}>
                         {f.ar}
