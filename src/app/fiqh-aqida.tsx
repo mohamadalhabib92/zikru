@@ -40,8 +40,10 @@ export default function AqidaIndex() {
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={L(item.title)}
+            accessibilityHint={L('Ouvrir')}
             onPress={() => router.push({ pathname: '/fiqh-aqida-read', params: { id: item.id } })}
-            style={{ backgroundColor: b.paper, borderRadius: 16, borderWidth: 1, borderColor: b.line, padding: 14, marginBottom: 10 }}
+            style={{ backgroundColor: b.paper, borderRadius: 16, borderWidth: 1, borderColor: b.line, padding: 14, marginBottom: 10, minHeight: 44 }}
           >
             <Text style={{ color: b.ink, fontWeight: '800', fontSize: 16 }}>{L(item.title)}</Text>
             {item.sanusi ? <Text style={{ color: b.brown, marginTop: 4 }}>{L('Bloc distinct : structure d’Umm al-Barāhīn. Ce n’est pas un vers d’Ibn ʿĀshir.')}</Text> : null}
