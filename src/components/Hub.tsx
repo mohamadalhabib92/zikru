@@ -34,7 +34,7 @@ export function Hub({ title, eyebrow, sections, top }: { title: string; eyebrow?
           </Text>
           <Pressable
             accessibilityRole="search"
-            accessibilityLabel={tr.search}
+            accessibilityLabel={tr.search} accessibilityHint={tr.search}
             onPress={() => router.push('/search')}
             style={({ pressed }) => [
               { borderRadius: 14, opacity: pressed && !fx.motion ? 0.85 : 1 },
@@ -65,7 +65,7 @@ export function Hub({ title, eyebrow, sections, top }: { title: string; eyebrow?
                   <View key={it.title} style={{ width: `${100 / cols}%`, padding: 5 }}>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={it.sub ? `${L(it.title)}. ${L(it.sub)}` : L(it.title)}
+                      accessibilityLabel={it.sub ? `${L(it.title)}. ${L(it.sub)}` : L(it.title)} accessibilityHint={it.sub ? `${L(it.title)}. ${L(it.sub)}` : L(it.title)}
                       onPress={() => {
                         tapHaptic('select');
                         router.push(it.href);

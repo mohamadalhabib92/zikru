@@ -90,7 +90,7 @@ export default function Adhkar() {
                 {reps > 1 ? (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={L('Compter avec le tasbih')}
+                    accessibilityLabel={L('Compter avec le tasbih')} accessibilityHint={L('Compter avec le tasbih')}
                     onPress={() => {
                       if (tasbih.count > 0) saveSession();
                       setTasbih((t) => ({ ...resetCount(t), target: reps }));

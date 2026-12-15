@@ -460,7 +460,7 @@ function KidMode({ family, memberId, childName, goals, onExit }: { family: strin
       <Spacer h={24} />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={L("Compter un dhikr")}
+        accessibilityLabel={L("Compter un dhikr")} accessibilityHint={L("Compter un dhikr")}
         onPress={() => {
           setN(n + 1);
           if (goalId) c.contribute(goalId, 1, 'manuel', memberId);
@@ -482,7 +482,7 @@ function KidMode({ family, memberId, childName, goals, onExit }: { family: strin
       </Pressable>
       <Spacer h={24} />
       {!goalId ? <Notice tone="info" title="Pas d’objectif familial" text="Les appuis sont comptés ici, sans être envoyés." /> : null}
-      <Pressable onLongPress={onExit} delayLongPress={1200} accessibilityRole="button" accessibilityLabel={L("Quitter le mode enfant (appui long)")} style={{ alignSelf: 'center', padding: 16 }}>
+      <Pressable onLongPress={onExit} delayLongPress={1200} accessibilityRole="button" accessibilityLabel={L("Quitter le mode enfant (appui long)")} accessibilityHint={L("Quitter le mode enfant (appui long)")} style={{ minHeight: 44, alignSelf: 'center', padding: 16 }}>
         <Muted>Parent : appui long ici pour quitter</Muted>
       </Pressable>
     </Screen>

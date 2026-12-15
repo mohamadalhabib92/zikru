@@ -29,7 +29,7 @@ function Action({ icon, label, onPress, active, color = COLOR }: { icon: IconNam
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={L(label)}
+      accessibilityLabel={L(label)} accessibilityHint={L(label)}
       onPress={onPress}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: active ? color : b.line, backgroundColor: active ? color + '18' : b.paper, opacity: pressed ? 0.8 : 1 })}
     >
@@ -52,7 +52,7 @@ function DuaCard({ d, fav, onFav, onCopy, copied, onTasbih, onZikr }: { d: Dua; 
           <Text style={{ color: b.ink, fontWeight: '800', fontSize: 16, marginTop: 2 }}>{v.title}</Text>
           {v.when ? <LMuted style={{ fontSize: 12, marginTop: 2 }}>{v.when}</LMuted> : null}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={L(fav ? 'Retirer des favoris' : 'Ajouter aux favoris')} onPress={onFav} hitSlop={10} style={{ padding: 4 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={L(fav ? 'Retirer des favoris' : 'Ajouter aux favoris')} accessibilityHint={L(fav ? 'Retirer des favoris' : 'Ajouter aux favoris')} onPress={onFav} hitSlop={10} style={{ minHeight: 44, padding: 4 }}>
           <Ionicons name={fav ? 'star' : 'star-outline'} size={22} color={fav ? b.gold : b.inkMuted} />
         </Pressable>
       </View>
@@ -75,7 +75,7 @@ function DuaCard({ d, fav, onFav, onCopy, copied, onTasbih, onZikr }: { d: Dua; 
           <>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={L('Compter : {n} sur {r}', { n, r: reps })}
+              accessibilityLabel={L('Compter : {n} sur {r}', { n, r: reps })} accessibilityHint={L('Compter : {n} sur {r}', { n, r: reps })}
               onPress={() => setN((x) => (x >= reps ? 1 : x + 1))}
               onLongPress={() => setN(0)}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 18, backgroundColor: done ? b.green : COLOR, opacity: pressed ? 0.85 : 1 })}
@@ -147,7 +147,7 @@ export default function Duas() {
           <Ionicons name="search" size={18} color={b.inkMuted} />
           <TextInput value={q} onChangeText={setQ} placeholder={L("Rechercher (mot, moment, référence, arabe)…")} placeholderTextColor={b.inkMuted} style={{ flex: 1, minHeight: 44, color: b.ink, marginLeft: 8 }} accessibilityLabel={L("Rechercher une invocation")} autoCorrect={false} />
           {q ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={L("Effacer la recherche")} onPress={() => setQ('')} hitSlop={8}>
+            <Pressable accessibilityRole="button" accessibilityLabel={L("Effacer la recherche")} accessibilityHint={L("Effacer la recherche")} onPress={() => setQ('')} hitSlop={8}>
               <Ionicons name="close-circle" size={18} color={b.inkMuted} />
             </Pressable>
           ) : null}

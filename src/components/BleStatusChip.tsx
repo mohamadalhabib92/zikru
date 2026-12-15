@@ -47,7 +47,7 @@ export function BleStatusChip({ showIdle = false }: { showIdle?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={typeof label === "string" ? L(label) : label}
+      accessibilityLabel={typeof label === "string" ? L(label) : label} accessibilityHint={typeof label === "string" ? L(label) : label}
       onPress={() => (action === 'reconnect' ? void bleCounter.reconnect() : router.push('/ring'))}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: bg, opacity: pressed ? 0.8 : 1, maxWidth: '100%' })}
     >

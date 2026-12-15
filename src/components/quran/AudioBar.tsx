@@ -49,7 +49,7 @@ export function AudioBar({ rec, pal, extra, onAB }: { rec: Rec; pal: Pal; extra?
   const r = reciterById(p.reciter);
   const fg = pal.dark ? '#06120D' : '#fff';
   const btn = (icon: 'play-skip-back' | 'play-skip-forward' | 'stop' | 'moon' | 'moon-outline', label: string, on: () => void, color = pal.ink) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={L(label)} onPress={on} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={L(label)} accessibilityHint={L(label)} onPress={on} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
       <Ionicons name={icon} size={20} color={color} />
     </Pressable>
   );
@@ -72,7 +72,7 @@ export function AudioBar({ rec, pal, extra, onAB }: { rec: Rec; pal: Pal; extra?
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={L('Vitesse ×{r}', { r: p.rate })}
+            accessibilityLabel={L('Vitesse ×{r}', { r: p.rate })} accessibilityHint={L('Vitesse ×{r}', { r: p.rate })}
             onPress={() => set((o) => ({ ...o, rate: RATES[(RATES.indexOf(o.rate) + 1) % RATES.length] }))}
             style={{ minWidth: 52, height: 44, alignItems: 'center', justifyContent: 'center' }}
           >
@@ -83,18 +83,18 @@ export function AudioBar({ rec, pal, extra, onAB }: { rec: Rec; pal: Pal; extra?
           {btn('play-skip-back', 'Verset précédent', () => rec.skip(-1))}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={rec.playing ? L('Pause') : L('Lecture')}
+            accessibilityLabel={rec.playing ? L('Pause') : L('Lecture')} accessibilityHint={rec.playing ? L('Pause') : L('Lecture')}
             onPress={() => (rec.playing ? rec.pause() : rec.resume())}
             style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: pal.accent, alignItems: 'center', justifyContent: 'center' }}
           >
             {rec.loading && rec.playing ? <ActivityIndicator color={fg} /> : <Ionicons name={rec.playing ? 'pause' : 'play'} size={22} color={fg} />}
           </Pressable>
           {btn('play-skip-forward', 'Verset suivant', () => rec.skip(1))}
-          <Pressable accessibilityRole="switch" accessibilityState={{ checked: rec.loop }} aria-checked={rec.loop} accessibilityLabel={L('Répéter en boucle')} onPress={() => rec.setLoop(!rec.loop)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable accessibilityRole="switch" accessibilityState={{ checked: rec.loop }} aria-checked={rec.loop} accessibilityLabel={L('Répéter en boucle')} accessibilityHint={L('Répéter en boucle')} onPress={() => rec.setLoop(!rec.loop)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="repeat" size={20} color={rec.loop ? pal.accent : pal.muted} />
           </Pressable>
           {onAB ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={L('Répétition A-B')} onPress={onAB} style={{ minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={L('Répétition A-B')} accessibilityHint={L('Répétition A-B')} onPress={onAB} style={{ minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: pal.muted, fontWeight: '900', fontSize: 13 }}>A-B</Text>
             </Pressable>
           ) : null}

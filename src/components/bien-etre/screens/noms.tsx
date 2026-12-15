@@ -42,7 +42,7 @@ export default function Noms() {
       {nm ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={flip ? `${nm.tr}. ${meaning}` : L('Nom n° {n}, touchez pour retourner', { n: nm.n })}
+          accessibilityLabel={flip ? `${nm.tr}. ${meaning}` : L('Nom n° {n}, touchez pour retourner', { n: nm.n })} accessibilityHint={flip ? `${nm.tr}. ${meaning}` : L('Nom n° {n}, touchez pour retourner', { n: nm.n })}
           onPress={() => {
             softHaptic('select');
             setFlip((f) => !f);

@@ -109,7 +109,7 @@ export default function Goals() {
               <Pressable
                 onPress={() => router.push(k === 'wird' && !v.wird ? ('/adhkar' as Href) : m.href)}
                 accessibilityRole="button"
-                accessibilityLabel={L(m.open)}
+                accessibilityLabel={L(m.open)} accessibilityHint={L(m.open)}
                 style={{ minHeight: 44, justifyContent: 'center', marginTop: 6 }}
               >
                 <Text style={{ color: b.teal, fontWeight: '800' }}>{L(m.open)} →</Text>
@@ -202,7 +202,7 @@ export default function Goals() {
               key={x.t}
               onPress={() => router.push(x.h)}
               accessibilityRole="button"
-              accessibilityLabel={L(x.t)}
+              accessibilityLabel={L(x.t)} accessibilityHint={L(x.t)}
               style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: b.line, backgroundColor: b.paper, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
               <Ionicons name={x.i} size={18} color={b.teal} />

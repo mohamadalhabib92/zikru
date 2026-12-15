@@ -27,7 +27,7 @@ export default function BienEtre() {
           <Pressable
             key={x.title}
             accessibilityRole="button"
-            accessibilityLabel={L(x.title) + ', ' + L(x.sub)}
+            accessibilityLabel={L(x.title) + ', ' + L(x.sub)} accessibilityHint={L(x.title) + ', ' + L(x.sub)}
             onPress={() => {
               softHaptic('light');
               router.push(x.href);

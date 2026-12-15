@@ -188,7 +188,7 @@ export default function GroupProgramScreen() {
             accessibilityRole="button"
             accessibilityLabel={L('Compter (+1)')}
             accessibilityHint={L('{n} sur {max}', { n: mine, max: step.target })}
-            style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 36, borderRadius: 20, backgroundColor: active ? t.primary : t.surfaceAlt }}
+            style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingVertical: 36, borderRadius: 20, backgroundColor: active ? t.primary : t.surfaceAlt }}
           >
             <Text style={{ color: active ? t.onPrimary : t.text, fontSize: 44, fontWeight: '800' }}>{`${mine} / ${step.target}`}</Text>
             <Text style={{ color: active ? t.onPrimary : t.text }}>{mine >= step.target ? L('Étape terminée') : L('Touchez pour compter')}</Text>

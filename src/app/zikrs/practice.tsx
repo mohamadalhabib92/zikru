@@ -300,7 +300,7 @@ export default function Practice() {
           </LCard>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={L('Compter. {a} sur {b}', { a: st.count, b: cur.reps })}
+            accessibilityLabel={L('Compter. {a} sur {b}', { a: st.count, b: cur.reps })} accessibilityHint={L('Compter. {a} sur {b}', { a: st.count, b: cur.reps })}
             onPress={increment}
             style={({ pressed }) => ({
               alignSelf: 'center',

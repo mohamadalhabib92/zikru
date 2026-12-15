@@ -47,7 +47,7 @@ export function VerrePanel({
       <Pressable
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={accessibilityLabel} accessibilityHint={accessibilityLabel}
         onPress={disabled ? undefined : onPress}
         style={({ pressed }) => [containerStyle, { borderRadius: radius, opacity: pressed ? 0.92 : 1 }, pressed && fx.motion && { transform: [{ scale: 0.985 }] }]}
       >
@@ -68,7 +68,7 @@ export function VerrePanel({
     <Pressable
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel} accessibilityHint={accessibilityLabel}
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [solid, containerStyle, { opacity: pressed ? 0.92 : 1 }, pressed && fx.motion && { transform: [{ scale: 0.985 }] }]}
     >

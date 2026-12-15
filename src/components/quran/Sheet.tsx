@@ -18,7 +18,7 @@ export function Sheet({ visible, onClose, title, subtitle, pal, children, footer
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <Pressable tvPlain accessibilityRole="button" accessibilityLabel={L("Fermer")} accessibilityHint={L("Fermer")} onPress={onClose} style={{ flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end', alignItems: 'center' }}>
+        <Pressable tvPlain accessibilityRole="button" accessibilityLabel={L("Fermer")} accessibilityHint={L("Fermer")} onPress={onClose} style={{ minHeight: 44, flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end', alignItems: 'center' }}>
           <Pressable tvPlain accessible={false} importantForAccessibility="no" onPress={() => {}} style={{ width: '100%', maxWidth: 640, maxHeight: '88%', backgroundColor: glass ? 'transparent' : pal.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: glass ? glassHairline() : pal.line, paddingBottom: Math.max(insets.bottom, 12) }}>
             {glass ? <View pointerEvents="none" style={StyleSheet.absoluteFill}><GlassFill /></View> : null}
             <View style={{ alignItems: 'center', paddingTop: 8 }}>

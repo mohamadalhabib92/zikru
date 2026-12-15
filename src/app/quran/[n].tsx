@@ -99,10 +99,10 @@ const AyahRow = memo(function AyahRow({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={L('Verset {n}. Actions', { n: a })}
+          accessibilityLabel={L('Verset {n}. Actions', { n: a })} accessibilityHint={L('Verset {n}. Actions', { n: a })}
           hitSlop={10}
           onPress={() => onOpen(a)}
-          style={{ backgroundColor: alpha(pal.accent, 0.12), borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}
+          style={{ minHeight: 44, backgroundColor: alpha(pal.accent, 0.12), borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}
         >
           <Text style={{ color: pal.accent, fontWeight: '800', fontSize: 12 }}>{`${n}:${a}`}</Text>
         </Pressable>
@@ -119,7 +119,7 @@ const AyahRow = memo(function AyahRow({
         <View style={{ flex: 1 }} />
         {note ? <Ionicons name="document-text" size={16} color={pal.muted} accessibilityLabel={L("Note")} /> : null}
         {bookmark ? <Ionicons name="bookmark" size={16} color={bookmark.color} accessibilityLabel={`Marque-page ${bookmark.name}`} /> : null}
-        <Pressable accessibilityRole="button" accessibilityLabel={playingNow ? L('Pause') : L('Écouter le verset {n}', { n: a })} hitSlop={8} onPress={() => onPlay(a)} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(pal.accent, 0.1) }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={playingNow ? L('Pause') : L('Écouter le verset {n}', { n: a })} accessibilityHint={playingNow ? L('Pause') : L('Écouter le verset {n}', { n: a })} hitSlop={8} onPress={() => onPlay(a)} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(pal.accent, 0.1) }}>
           <Ionicons name={playingNow ? 'pause' : 'play'} size={16} color={pal.accent} />
         </Pressable>
       </View>
@@ -132,7 +132,7 @@ const AyahRow = memo(function AyahRow({
         trLine ? (
           <Text style={{ color: pal.ink, opacity: 0.88, fontSize: trSize, lineHeight: Math.round(trSize * 1.55), marginTop: 6 }}>{trLine}</Text>
         ) : a === 1 && trFailed ? (
-          <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel={L('Réessayer')}>
+          <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel={L('Réessayer')} accessibilityHint={L('Réessayer')}>
             <Text style={{ color: pal.muted, fontSize: 13, marginTop: 6 }}>Traduction indisponible hors connexion · Réessayer</Text>
           </Pressable>
         ) : null
@@ -348,10 +348,10 @@ export default function SurahReader() {
           headerTintColor: pal.ink,
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: 4 }}>
-              <Pressable accessibilityRole="button" accessibilityLabel={L("Mode page (mushaf)")} hitSlop={8} onPress={() => router.push({ pathname: '/quran/mushaf', params: { p: String(pageOf(n, top)) } })} style={{ padding: 8 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L("Mode page (mushaf)")} accessibilityHint={L("Mode page (mushaf)")} hitSlop={8} onPress={() => router.push({ pathname: '/quran/mushaf', params: { p: String(pageOf(n, top)) } })} style={{ minHeight: 44, padding: 8 }}>
                 <Ionicons name="book-outline" size={22} color={pal.ink} />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={L("Réglages d’affichage")} hitSlop={8} onPress={() => setSettings(true)} style={{ padding: 8 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L("Réglages d’affichage")} accessibilityHint={L("Réglages d’affichage")} hitSlop={8} onPress={() => setSettings(true)} style={{ minHeight: 44, padding: 8 }}>
                 <Ionicons name="text-outline" size={22} color={pal.ink} />
               </Pressable>
             </View>

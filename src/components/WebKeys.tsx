@@ -89,7 +89,7 @@ export function WebKeys() {
   if (Platform.OS !== 'web' || !help) return null;
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(14,26,23,0.45)', alignItems: 'center', justifyContent: 'center', padding: 24 }} accessibilityViewIsModal>
-      <Pressable accessibilityRole="button" accessibilityLabel={L('Fermer l’aide')} accessibilityHint={L('Fermer')} onPress={() => setOpen(false)} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+      <Pressable accessibilityRole="button" accessibilityLabel={L('Fermer l’aide')} accessibilityHint={L('Fermer')} onPress={() => setOpen(false)} style={{ minHeight: 44, position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
       <View style={{ width: '100%', maxWidth: 560, maxHeight: '80%', backgroundColor: b.paper, borderRadius: 20, borderWidth: 1, borderColor: b.line, padding: 20, zIndex: 1 }}>
         <Text accessibilityRole="header" style={{ color: b.ink, fontSize: 22, fontWeight: '800' }}>{L('Raccourcis clavier')}</Text>
         <ScrollView style={{ marginTop: 12 }}>

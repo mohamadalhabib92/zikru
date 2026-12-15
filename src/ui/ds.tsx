@@ -115,7 +115,7 @@ export function Tile({ icon, title, subtitle, onPress, color = b.green, style }:
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${L(title)}. ${L(subtitle)}` : L(title)}
+      accessibilityLabel={subtitle ? `${L(title)}. ${L(subtitle)}` : L(title)} accessibilityHint={subtitle ? `${L(title)}. ${L(subtitle)}` : L(title)}
       onPress={() => {
         tapHaptic('select');
         onPress();

@@ -25,7 +25,7 @@ function Attribution({ voice }: { voice: AdhanVoice }) {
       {voice.pageUrl ? (
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel={L('Page de la source')}
+          accessibilityLabel={L('Page de la source')} accessibilityHint={L('Page de la source')}
           onPress={() => void Linking.openURL(voice.pageUrl!)}
           style={{ minHeight: 44, justifyContent: 'center' }}
         >
@@ -35,7 +35,7 @@ function Attribution({ voice }: { voice: AdhanVoice }) {
       {voice.licenseUrl ? (
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel={L('Licence : {license}', { license: voice.license ?? '' })}
+          accessibilityLabel={L('Licence : {license}', { license: voice.license ?? '' })} accessibilityHint={L('Licence : {license}', { license: voice.license ?? '' })}
           onPress={() => void Linking.openURL(voice.licenseUrl!)}
           style={{ minHeight: 44, justifyContent: 'center' }}
         >

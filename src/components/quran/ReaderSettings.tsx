@@ -26,12 +26,12 @@ const SAMPLE_MUQ = 'الٓمٓ ۝١'; // 2:1 (Tanzil uthmani)
 
 function Row({ label, value, onChange, pal, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; pal: Pal; hint?: string }) {
   return (
-    <Pressable accessibilityRole="switch" accessibilityState={{ checked: value }} aria-checked={value} accessibilityLabel={typeof label === "string" ? L(label) : label} onPress={() => onChange(!value)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
+    <Pressable accessibilityRole="switch" accessibilityState={{ checked: value }} aria-checked={value} accessibilityLabel={typeof label === "string" ? L(label) : label} accessibilityHint={typeof label === "string" ? L(label) : label} onPress={() => onChange(!value)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
       <View style={{ flex: 1 }}>
         <Text style={{ color: pal.ink, fontWeight: '600', fontSize: 15 }}>{label}</Text>
         {hint ? <Text style={{ color: pal.muted, fontSize: 12 }}>{hint}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: pal.accent, false: pal.line }} />
+      <Switch accessible={false} importantForAccessibility="no" value={value} onValueChange={onChange} trackColor={{ true: pal.accent, false: pal.line }} />
     </Pressable>
   );
 }
@@ -58,7 +58,7 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
       <QLabel pal={pal}>THÈME DE LECTURE</QLabel>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {THEMES.map((t) => (
-          <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={L('Thème {t}', { t: L(t.label) })} accessibilityState={{ selected: p.theme === t.id }} onPress={() => patch({ theme: t.id })} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
+          <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={L('Thème {t}', { t: L(t.label) })} accessibilityHint={L('Thème {t}', { t: L(t.label) })} accessibilityState={{ selected: p.theme === t.id }} onPress={() => patch({ theme: t.id })} style={{ minHeight: 44, flex: 1, alignItems: 'center', gap: 6 }}>
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.swatch, borderWidth: p.theme === t.id ? 3 : 1, borderColor: p.theme === t.id ? pal.accent : pal.line, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: t.id === 'night' ? '#E6E1D3' : '#3A2E1C', fontWeight: '800' }}>{t.id === 'auto' ? 'A' : 'ع'}</Text>
             </View>
@@ -87,19 +87,19 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
       <Row label="Lettres lumineuses" value={p.nurani} onChange={(v) => patch({ nurani: v })} pal={pal} hint="Les 14 lettres des ouvertures de sourates, en doré discret" />
       <Row label="Lettres isolées d’ouverture" value={p.muqattaat} onChange={(v) => patch({ muqattaat: v })} pal={pal} hint="Souligne les lettres isolées (Alif Lām Mīm…) au début de 29 sourates" />
       {p.nurani || p.muqattaat ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={info ? 'Masquer la fiche' : 'En savoir plus sur les lettres lumineuses'} onPress={() => setInfo((x) => !x)} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={info ? 'Masquer la fiche' : 'En savoir plus sur les lettres lumineuses'} accessibilityHint={info ? 'Masquer la fiche' : 'En savoir plus sur les lettres lumineuses'} onPress={() => setInfo((x) => !x)} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ color: pal.accent, fontWeight: '700' }}>{info ? 'Masquer la fiche' : 'En savoir plus sur les lettres lumineuses'}</Text>
         </Pressable>
       ) : null}
       {info && (p.nurani || p.muqattaat) ? <NuraniInfo pal={pal} /> : null}
       {p.warshNotice ? <Text style={{ color: pal.gold, fontSize: 13, marginTop: 8 }}>{L('Votre récitateur Warsh n’est plus dans cette version. La lecture continue avec Mishary Alafasy. Les fichiers déjà téléchargés restent sur l’appareil.')}</Text> : null}
-      {p.warshNotice ? <Pressable accessibilityRole="button" accessibilityLabel={L('J’ai compris')} onPress={() => patch({ warshNotice: false })} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: pal.accent, fontWeight: '700' }}>{L('J’ai compris')}</Text></Pressable> : null}
+      {p.warshNotice ? <Pressable accessibilityRole="button" accessibilityLabel={L('J’ai compris')} accessibilityHint={L('J’ai compris')} onPress={() => patch({ warshNotice: false })} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: pal.accent, fontWeight: '700' }}>{L('J’ai compris')}</Text></Pressable> : null}
       {choices.length > 1 ? (
         <>
           <QLabel pal={pal}>{L('Traduction')}</QLabel>
           <View style={{ gap: 6 }}>
             {choices.map((c) => (
-              <Pressable key={c.id} accessibilityRole="radio" accessibilityLabel={c.label} accessibilityState={{ checked: (p.translationId ?? choices[0].id) === c.id }} onPress={() => patch({ translationId: c.id })} style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Pressable key={c.id} accessibilityRole="radio" accessibilityLabel={c.label} accessibilityHint={c.label} accessibilityState={{ checked: (p.translationId ?? choices[0].id) === c.id }} onPress={() => patch({ translationId: c.id })} style={{ minHeight: 44, justifyContent: 'center' }}>
                 <Text style={{ color: pal.ink, fontWeight: '600' }}>{c.pending ? `${c.label} · ${L('droits de tiers en attente')}` : c.label}</Text>
               </Pressable>
             ))}
@@ -109,7 +109,7 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
       <QLabel pal={pal}>RÉCITATEUR</QLabel>
       <View style={{ gap: 6 }}>
         {reciters.map((r) => (
-          <Pressable key={r.id} accessibilityRole="radio" accessibilityLabel={r.name} accessibilityState={{ checked: p.reciter === r.id }} aria-checked={p.reciter === r.id} onPress={() => patch({ reciter: r.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: p.reciter === r.id ? pal.accent : pal.line, backgroundColor: pal.card }}>
+          <Pressable key={r.id} accessibilityRole="radio" accessibilityLabel={r.name} accessibilityHint={r.name} accessibilityState={{ checked: p.reciter === r.id }} aria-checked={p.reciter === r.id} onPress={() => patch({ reciter: r.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: p.reciter === r.id ? pal.accent : pal.line, backgroundColor: pal.card }}>
             <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: p.reciter === r.id ? pal.accent : pal.muted, alignItems: 'center', justifyContent: 'center' }}>
               {p.reciter === r.id ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: pal.accent }} /> : null}
             </View>
@@ -135,7 +135,7 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
       <Row label="Lecture continue" value={p.autoNext} onChange={(v) => patch({ autoNext: v })} pal={pal} hint="Enchaîne la sourate suivante (le juz’ suivant dans le Mushaf)" />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Téléchargements audio (hors ligne)"
+        accessibilityLabel="Téléchargements audio (hors ligne)" accessibilityHint="Téléchargements audio (hors ligne)"
         onPress={() => {
           onClose();
           router.push('/quran/downloads');

@@ -182,7 +182,7 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
         accessibilityLabel={L("Fermer")}
         accessibilityHint={L("Fermer")}
         onPress={close}
-        style={{
+        style={{ minHeight: 44,
           flex: 1,
           backgroundColor: '#0008',
           justifyContent: 'flex-end',

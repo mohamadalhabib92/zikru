@@ -97,7 +97,7 @@ export default function Names() {
             autoCorrect={false}
           />
           {q ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={L("Effacer la recherche")} onPress={() => setQ('')} hitSlop={8}>
+            <Pressable accessibilityRole="button" accessibilityLabel={L("Effacer la recherche")} accessibilityHint={L("Effacer la recherche")} onPress={() => setQ('')} hitSlop={8}>
               <Ionicons name="close-circle" size={18} color={b.inkMuted} />
             </Pressable>
           ) : null}
@@ -148,7 +148,7 @@ export default function Names() {
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={L('Ajouter {x} à un zikr, 1 fois', { x: nameCallTr(x.tr) })}
+                    accessibilityLabel={L('Ajouter {x} à un zikr, 1 fois', { x: nameCallTr(x.tr) })} accessibilityHint={L('Ajouter {x} à un zikr, 1 fois', { x: nameCallTr(x.tr) })}
                     onPress={() => setDraft(nameItem(x, 1))}
                     style={({ pressed }) => ({
                       flexDirection: 'row',
@@ -169,7 +169,7 @@ export default function Names() {
                   {v > 0 ? (
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={L('Ajouter {x} à un zikr, {n} fois (valeur abjad)', { x: nameCallTr(x.tr), n: v })}
+                      accessibilityLabel={L('Ajouter {x} à un zikr, {n} fois (valeur abjad)', { x: nameCallTr(x.tr), n: v })} accessibilityHint={L('Ajouter {x} à un zikr, {n} fois (valeur abjad)', { x: nameCallTr(x.tr), n: v })}
                       onPress={() => setDraft(nameItem(x, v))}
                       style={({ pressed }) => ({
                         flexDirection: 'row',

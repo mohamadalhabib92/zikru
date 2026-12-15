@@ -47,7 +47,7 @@ function GradeRow({ onGrade, pal, small }: { onGrade: (g: Grade) => void; pal: P
         <Pressable
           key={x.g}
           accessibilityRole="button"
-          accessibilityLabel={L('{x} : prochaine révision {s}', { x: L(x.label), s: L(x.sub) })}
+          accessibilityLabel={L('{x} : prochaine révision {s}', { x: L(x.label), s: L(x.sub) })} accessibilityHint={L('{x} : prochaine révision {s}', { x: L(x.label), s: L(x.sub) })}
           onPress={() => onGrade(x.g)}
           style={({ pressed }) => ({ flex: 1, minHeight: small ? 36 : 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(x.color, pressed ? 0.3 : 0.15), borderWidth: 1, borderColor: alpha(x.color, 0.5) })}
         >
@@ -163,9 +163,9 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
               <Pressable
                 key={a}
                 accessibilityRole="button"
-                accessibilityLabel={L('Verset {a}. Toucher pour écouter à partir d’ici', { a })}
+                accessibilityLabel={L('Verset {a}. Toucher pour écouter à partir d’ici', { a })} accessibilityHint={L('Verset {a}. Toucher pour écouter à partir d’ici', { a })}
                 onPress={() => begin(i)}
-                style={{ backgroundColor: playing ? alpha(pal.accent, 0.1) : pal.card, borderRadius: 18, borderWidth: playing ? 2 : 1, borderColor: playing ? pal.accent : pal.line, padding: 14, gap: 8 }}
+                style={{ minHeight: 44, backgroundColor: playing ? alpha(pal.accent, 0.1) : pal.card, borderRadius: 18, borderWidth: playing ? 2 : 1, borderColor: playing ? pal.accent : pal.line, padding: 14, gap: 8 }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Text style={{ color: pal.accent, fontWeight: '900' }}>{`${s}:${a}`}</Text>

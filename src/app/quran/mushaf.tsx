@@ -188,10 +188,10 @@ export default function Mushaf() {
           headerTintColor: pal.ink,
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: 4 }}>
-              <Pressable accessibilityRole="button" accessibilityLabel={L("Mode verset par verset")} hitSlop={8} onPress={() => router.push({ pathname: '/quran/[n]', params: { n: String(s0), a: String(fromIndex(pageRange(page)[0])[1]) } })} style={{ padding: 8 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L("Mode verset par verset")} accessibilityHint={L("Mode verset par verset")} hitSlop={8} onPress={() => router.push({ pathname: '/quran/[n]', params: { n: String(s0), a: String(fromIndex(pageRange(page)[0])[1]) } })} style={{ minHeight: 44, padding: 8 }}>
                 <Ionicons name="list-outline" size={22} color={pal.ink} />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={L("Réglages d’affichage")} hitSlop={8} onPress={() => setSettings(true)} style={{ padding: 8 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L("Réglages d’affichage")} accessibilityHint={L("Réglages d’affichage")} hitSlop={8} onPress={() => setSettings(true)} style={{ minHeight: 44, padding: 8 }}>
                 <Ionicons name="text-outline" size={22} color={pal.ink} />
               </Pressable>
             </View>

@@ -31,7 +31,7 @@ export function ErrorScreen({ error, retry }: { error: Error; retry: () => void 
       <Pressable
         onPress={retry}
         accessibilityRole="button"
-        accessibilityLabel={again}
+        accessibilityLabel={again} accessibilityHint={again}
         style={{ backgroundColor: '#2E7D5B', borderRadius: 12, minHeight: 48, padding: 14, alignItems: 'center', justifyContent: 'center' }}
       >
         <Text maxFontSizeMultiplier={1.6} style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{again}</Text>

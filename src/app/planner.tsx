@@ -66,18 +66,18 @@ export default function Planner() {
               </View>
               {list.map((t) => (
                 <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
-                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} aria-checked={t.done} accessibilityLabel={t.title} onPress={() => g.toggleTask(t.id)} style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: PURPLE, backgroundColor: t.done ? PURPLE : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} aria-checked={t.done} accessibilityLabel={t.title} accessibilityHint={t.title} onPress={() => g.toggleTask(t.id)} hitSlop={8} style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: PURPLE, backgroundColor: t.done ? PURPLE : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                     {t.done ? <Ionicons name="checkmark" size={18} color="#fff" /> : null}
                   </Pressable>
                   <Text style={{ flex: 1, color: t.done ? b.inkMuted : b.ink, textDecorationLine: t.done ? 'line-through' : 'none' }}>{t.title}</Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel={L('Supprimer {x}', { x: t.title })} onPress={() => g.removeTask(t.id)} style={{ padding: 6 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={L('Supprimer {x}', { x: t.title })} accessibilityHint={L('Supprimer {x}', { x: t.title })} onPress={() => g.removeTask(t.id)} style={{ minHeight: 44, padding: 6 }}>
                     <Ionicons name="close" size={18} color={b.inkMuted} />
                   </Pressable>
                 </View>
               ))}
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 8 }}>
-                <TextInput value={draft[bl.key] ?? ''} onChangeText={(v) => setDraft((d) => ({ ...d, [bl.key]: v }))} onSubmitEditing={add} returnKeyType="done" placeholder={L("Ajouter une tâche…")} placeholderTextColor={b.inkMuted} accessibilityLabel={L('Ajouter une tâche {x}', { x: L(bl.fr) })} style={{ flex: 1, borderWidth: 1, borderColor: b.line, borderRadius: 10, paddingHorizontal: 10, minHeight: 40, color: b.ink, backgroundColor: b.cream }} />
-                <Pressable accessibilityRole="button" accessibilityLabel={L("Ajouter")} onPress={add} style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: PURPLE, alignItems: 'center', justifyContent: 'center' }}>
+                <TextInput value={draft[bl.key] ?? ''} onChangeText={(v) => setDraft((d) => ({ ...d, [bl.key]: v }))} onSubmitEditing={add} returnKeyType="done" placeholder={L("Ajouter une tâche…")} placeholderTextColor={b.inkMuted} accessibilityLabel={L('Ajouter une tâche {x}', { x: L(bl.fr) })} style={{ flex: 1, borderWidth: 1, borderColor: b.line, borderRadius: 10, paddingHorizontal: 10, minHeight: 44, color: b.ink, backgroundColor: b.cream }} />
+                <Pressable accessibilityRole="button" accessibilityLabel={L("Ajouter")} accessibilityHint={L("Ajouter")} onPress={add} style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: PURPLE, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="add" size={22} color="#fff" />
                 </Pressable>
               </View>

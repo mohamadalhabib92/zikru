@@ -39,7 +39,7 @@ function Icon({ icon, label, onPress, disabled, color = b.inkMuted }: { icon: Ic
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={L(label)}
+      accessibilityLabel={L(label)} accessibilityHint={L(label)}
       accessibilityState={{ disabled: !!disabled }}
       onPress={disabled ? undefined : onPress}
       hitSlop={4}
@@ -239,7 +239,7 @@ export default function EditZikr() {
                 ) : null}
               </View>
               {it.photo ? (
-                <Pressable accessibilityRole="imagebutton" accessibilityLabel={L(photoOpen === it.id ? 'Réduire la photo d’origine' : 'Agrandir la photo d’origine')} onPress={() => setPhotoOpen((x) => (x === it.id ? null : it.id))} hitSlop={6}>
+                <Pressable accessibilityRole="imagebutton" accessibilityLabel={L(photoOpen === it.id ? 'Réduire la photo d’origine' : 'Agrandir la photo d’origine')} accessibilityHint={L(photoOpen === it.id ? 'Réduire la photo d’origine' : 'Agrandir la photo d’origine')} onPress={() => setPhotoOpen((x) => (x === it.id ? null : it.id))} hitSlop={6}>
                   <Image source={{ uri: it.photo }} style={{ width: 48, height: 48, borderRadius: 8, backgroundColor: b.paper }} />
                 </Pressable>
               ) : null}

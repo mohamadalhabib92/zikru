@@ -40,7 +40,7 @@ export function MiniPlayer({ path }: { path: string }) {
       <View style={{ paddingVertical: 4, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={st ? L('Ouvrir la sourate {n}', { n: SURAHS[st.s - 1][2] }) : L('Récitation')}
+          accessibilityLabel={st ? L('Ouvrir la sourate {n}', { n: SURAHS[st.s - 1][2] }) : L('Récitation')} accessibilityHint={st ? L('Ouvrir la sourate {n}', { n: SURAHS[st.s - 1][2] }) : L('Récitation')}
           onPress={() => st && router.push(`/quran/${st.s}`)}
           style={{ flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', paddingLeft: 6 }}
         >
@@ -53,13 +53,13 @@ export function MiniPlayer({ path }: { path: string }) {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={rec.playing ? L('Pause') : L('Lecture')}
+          accessibilityLabel={rec.playing ? L('Pause') : L('Lecture')} accessibilityHint={rec.playing ? L('Pause') : L('Lecture')}
           onPress={() => (rec.playing ? rec.pause() : rec.resume())}
           style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: pal.accent, alignItems: 'center', justifyContent: 'center' }}
         >
           {rec.loading && rec.playing ? <ActivityIndicator color={fg} /> : <Ionicons name={rec.playing ? 'pause' : 'play'} size={20} color={fg} />}
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={L('Arrêter la récitation')} onPress={rec.stop} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={L('Arrêter la récitation')} accessibilityHint={L('Arrêter la récitation')} onPress={rec.stop} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="close" size={20} color={pal.muted} />
         </Pressable>
       </View>

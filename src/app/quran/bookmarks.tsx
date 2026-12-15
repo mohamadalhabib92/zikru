@@ -48,7 +48,7 @@ export default function Bookmarks() {
           <Pressable
             key={r.key}
             accessibilityRole="button"
-            accessibilityLabel={L('{x}. Ouvrir le verset', { x: r.title })}
+            accessibilityLabel={L('{x}. Ouvrir le verset', { x: r.title })} accessibilityHint={L('{x}. Ouvrir le verset', { x: r.title })}
             onPress={() => router.push({ pathname: '/quran/[n]', params: { n: String(r.s), a: String(r.a) } })}
             style={({ pressed }) => ({ backgroundColor: b.paper, borderRadius: 18, borderWidth: 1, borderColor: b.line, borderLeftWidth: 5, borderLeftColor: r.color, padding: 14, gap: 6, opacity: pressed ? 0.9 : 1 })}
           >
@@ -59,7 +59,7 @@ export default function Bookmarks() {
               </Text>
               {tab === 'bm' ? <Text style={{ color: b.inkMuted, fontSize: 12 }}>{`${r.s}:${r.a}`}</Text> : null}
               {r.onRemove ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={L("Supprimer le marque-page")} hitSlop={10} onPress={r.onRemove} style={{ padding: 4 }}>
+                <Pressable accessibilityRole="button" accessibilityLabel={L("Supprimer le marque-page")} accessibilityHint={L("Supprimer le marque-page")} hitSlop={10} onPress={r.onRemove} style={{ minHeight: 44, padding: 4 }}>
                   <Ionicons name="trash-outline" size={18} color={b.inkMuted} />
                 </Pressable>
               ) : null}

@@ -106,7 +106,7 @@ export default function Jeux() {
 function WordChip({ w, onPress, state }: { w: string; onPress?: () => void; state?: 'wrong' | 'ok' }) {
   const c = state === 'wrong' ? b.rust : state === 'ok' ? b.green : b.line;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={w} {...arLang} onPress={onPress} style={({ pressed }) => ({ minHeight: 48, minWidth: 48, paddingHorizontal: 14, paddingVertical: 4, borderRadius: 16, borderWidth: state ? 2 : 1, borderColor: c, backgroundColor: state === 'wrong' ? alpha(b.rust, 0.1) : b.paper, justifyContent: 'center', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={w} accessibilityHint={w} {...arLang} onPress={onPress} style={({ pressed }) => ({ minHeight: 48, minWidth: 48, paddingHorizontal: 14, paddingVertical: 4, borderRadius: 16, borderWidth: state ? 2 : 1, borderColor: c, backgroundColor: state === 'wrong' ? alpha(b.rust, 0.1) : b.paper, justifyContent: 'center', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
       <Text maxFontSizeMultiplier={1.5} style={{ fontFamily: fonts.quran, fontSize: 24, lineHeight: 44, color: b.ink, writingDirection: 'rtl', textAlign: 'center' }}>{w}</Text>
     </Pressable>
   );

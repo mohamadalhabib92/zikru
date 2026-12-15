@@ -116,7 +116,7 @@ export default function LiveScreen() {
       <Pressable
         disabled={!live}
         accessibilityRole="button"
-        accessibilityLabel={L("Compter un dhikr")}
+        accessibilityLabel={L("Compter un dhikr")} accessibilityHint={L("Compter un dhikr")}
         onPress={() => {
           tap(1);
           feedback('tap', { sound: false, haptics: true });

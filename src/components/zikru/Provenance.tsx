@@ -25,7 +25,7 @@ export function gradingSummary(p: ProvenanceItem) {
 
 function Link({ label, url, icon = 'open-outline' }: { label: string; url: string; icon?: 'open-outline' | 'mail-outline' | 'search-outline' }) {
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={() => Linking.openURL(url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, minHeight: 44 }}>
+    <Pressable accessibilityRole="link" accessibilityLabel={label} accessibilityHint={label} onPress={() => Linking.openURL(url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, minHeight: 44 }}>
       <Ionicons name={icon} size={15} color={b.brown} />
       <Text style={{ color: b.brown, fontWeight: '700', fontSize: 13, textDecorationLine: 'underline', flexShrink: 1 }}>{label}</Text>
     </Pressable>

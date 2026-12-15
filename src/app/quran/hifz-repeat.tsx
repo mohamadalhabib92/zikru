@@ -137,9 +137,9 @@ function HifzRepeat() {
             return (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={L('Verset {a}. Toucher pour écouter à partir d’ici', { a: item.a })}
+                accessibilityLabel={L('Verset {a}. Toucher pour écouter à partir d’ici', { a: item.a })} accessibilityHint={L('Verset {a}. Toucher pour écouter à partir d’ici', { a: item.a })}
                 onPress={() => lock.guard(() => playAt(index))}
-                style={{ backgroundColor: on ? alpha(pal.accent, 0.12) : pal.card, borderRadius: 16, borderWidth: on ? 2 : 1, borderColor: on ? pal.accent : pal.line, padding: 12, gap: 6 }}
+                style={{ minHeight: 44, backgroundColor: on ? alpha(pal.accent, 0.12) : pal.card, borderRadius: 16, borderWidth: on ? 2 : 1, borderColor: on ? pal.accent : pal.line, padding: 12, gap: 6 }}
               >
                 <Text style={{ color: on ? pal.accent : pal.muted, fontWeight: '900' }}>{`${item.s}:${item.a}`}</Text>
                 <Text {...arLang} style={{ color: pal.ink, fontFamily: fontsAreReady() ? fonts.quran : undefined, fontSize: rp.arSize, lineHeight: rp.arSize * rp.lineH, textAlign: 'right' }}>

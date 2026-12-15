@@ -56,7 +56,7 @@ function BlessingLine({ x, n, onRemove }: { x: Blessing; n: number; onRemove?: (
       {onRemove ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={L('Retirer le bienfait {n}', { n })}
+          accessibilityLabel={L('Retirer le bienfait {n}', { n })} accessibilityHint={L('Retirer le bienfait {n}', { n })}
           hitSlop={6}
           onPress={onRemove}
           style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
@@ -180,7 +180,7 @@ export default function Gratitude() {
                     key={c.id}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: on, disabled: off }} aria-checked={on}
-                    accessibilityLabel={L(c.label)}
+                    accessibilityLabel={L(c.label)} accessibilityHint={L(c.label)}
                     disabled={off}
                     onPress={() => onChip(c.id)}
                     style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: on ? 2 : 1, borderColor: on ? b.goldDeep : b.line, backgroundColor: on ? alpha(b.goldDeep, 0.16) : b.paper, opacity: off ? 0.45 : pressed ? 0.8 : 1, transform: [{ scale: pressed && !reduce ? 0.97 : 1 }] })}

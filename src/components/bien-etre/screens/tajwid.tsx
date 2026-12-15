@@ -54,7 +54,7 @@ export default function Tajwid() {
         const c = l.group === 'izhar' || l.group === 'qamariyya' ? b.ink : colorOf(l.group);
         return (
           <View key={l.id} style={{ backgroundColor: b.paper, borderRadius: 18, borderWidth: 1, borderColor: b.line, overflow: 'hidden' }}>
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={l.title} onPress={() => { softHaptic('select'); setOpen(on ? null : l.id); }} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 }}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={l.title} accessibilityHint={l.title} onPress={() => { softHaptic('select'); setOpen(on ? null : l.id); }} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c }} />
               <Text style={{ flex: 1, color: b.ink, fontWeight: '800', fontSize: 15 }}>{l.title}</Text>
               <Text {...arLang} style={{ fontFamily: fonts.arabic, color: b.inkMuted, fontSize: 16 }}>{l.ar}</Text>

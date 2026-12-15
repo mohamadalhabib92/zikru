@@ -86,7 +86,7 @@ export function Card({ children, style, onPress, accessibilityLabel }: { childre
     const inner = <View style={[{ padding: 16 }, style]}>{children}</View>;
     if (onPress)
       return (
-        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel} style={({ pressed }) => [{ marginBottom: 12, borderRadius: 18 }, pressed && { opacity: 0.92 }]}>
+        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel} accessibilityHint={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel} style={({ pressed }) => [{ marginBottom: 12, borderRadius: 18, minHeight: 44 }, pressed && { opacity: 0.92 }]}>
           <GlassLayers radius={18}>{inner}</GlassLayers>
         </Pressable>
       );
@@ -97,10 +97,10 @@ export function Card({ children, style, onPress, accessibilityLabel }: { childre
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel}
+        accessibilityLabel={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel} accessibilityHint={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel}
         style={(state) => {
           const { pressed, hovered, focused } = state as { pressed: boolean; hovered?: boolean; focused?: boolean };
-          return [S().card, pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] }, (hovered || focused) && { borderColor: t.primary }, style];
+          return [S().card, { minHeight: 44 }, pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] }, (hovered || focused) && { borderColor: t.primary }, style];
         }}
       >
         {children}

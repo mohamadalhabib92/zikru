@@ -22,7 +22,7 @@ export type AyahAction = 'play' | 'tafsir' | 'zikr' | 'hifz' | 'ab' | 'repeat' |
 
 function Act({ icon, label, onPress, pal }: { icon: IconName; label: string; onPress: () => void; pal: Pal }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={typeof label === "string" ? L(label) : label} onPress={onPress} style={({ pressed }) => ({ flexBasis: '30%', flexGrow: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 16, backgroundColor: pal.card, borderWidth: 1, borderColor: pal.line, opacity: pressed ? 0.75 : 1 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={typeof label === "string" ? L(label) : label} accessibilityHint={typeof label === "string" ? L(label) : label} onPress={onPress} style={({ pressed }) => ({ flexBasis: '30%', flexGrow: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 16, backgroundColor: pal.card, borderWidth: 1, borderColor: pal.line, opacity: pressed ? 0.75 : 1 })}>
       <Ionicons name={icon} size={22} color={pal.accent} />
       <Text style={{ color: pal.ink, fontSize: 12, fontWeight: '700', textAlign: 'center' }}>{label}</Text>
     </Pressable>
@@ -108,10 +108,10 @@ export function AyahActions({ target, onClose, onAction, pal }: { target: AyahTa
             <Pressable
               key={c.hex}
               accessibilityRole="button"
-              accessibilityLabel={on ? L('Retirer le marque-page {c}', { c: L(c.label) }) : L('Marque-page {c}', { c: L(c.label) })}
+              accessibilityLabel={on ? L('Retirer le marque-page {c}', { c: L(c.label) }) : L('Marque-page {c}', { c: L(c.label) })} accessibilityHint={on ? L('Retirer le marque-page {c}', { c: L(c.label) }) : L('Marque-page {c}', { c: L(c.label) })}
               accessibilityState={{ selected: on }}
               onPress={() => (on && bm ? removeBookmark(bm.id) : saveBookmark(target.s, target.a, name, c.hex))}
-              style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.hex, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 3 : 0, borderColor: pal.ink }}
+              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.hex, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 3 : 0, borderColor: pal.ink }}
             >
               {on ? <Ionicons name="bookmark" size={16} color="#fff" /> : null}
             </Pressable>
@@ -135,7 +135,7 @@ export function AyahActions({ target, onClose, onAction, pal }: { target: AyahTa
         {HIGHLIGHTS.map((h) => {
           const on = m.hl[k] === h.hex;
           return (
-            <Pressable key={h.hex} accessibilityRole="button" accessibilityLabel={L('Surligner en {c}', { c: L(h.label) })} accessibilityState={{ selected: on }} onPress={() => setHighlight(target.s, target.a, on ? null : h.hex)} style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: alpha(h.hex, 0.45), borderWidth: on ? 3 : 1, borderColor: on ? pal.ink : alpha(h.hex, 0.8) }} />
+            <Pressable key={h.hex} accessibilityRole="button" accessibilityLabel={L('Surligner en {c}', { c: L(h.label) })} accessibilityHint={L('Surligner en {c}', { c: L(h.label) })} accessibilityState={{ selected: on }} onPress={() => setHighlight(target.s, target.a, on ? null : h.hex)} style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: alpha(h.hex, 0.45), borderWidth: on ? 3 : 1, borderColor: on ? pal.ink : alpha(h.hex, 0.8) }} />
           );
         })}
         {m.hl[k] ? <QBtn small icon="close" label="Retirer" onPress={() => setHighlight(target.s, target.a, null)} pal={pal} /> : null}

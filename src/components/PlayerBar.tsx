@@ -58,10 +58,10 @@ export function PlayerBar({ player, st, onPrev, onNext, onPlay, onPause }: { pla
     <View style={{ direction: 'ltr' }}>
       <Pressable
         accessibilityRole="adjustable"
-        accessibilityLabel={L('Position {a} sur {b}', { a: fmt(st.currentTime), b: fmt(st.duration) })}
+        accessibilityLabel={L('Position {a} sur {b}', { a: fmt(st.currentTime), b: fmt(st.duration) })} accessibilityHint={L('Position {a} sur {b}', { a: fmt(st.currentTime), b: fmt(st.duration) })}
         onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width || 1)}
         onPress={(e) => st.duration > 0 && safe(() => player.seekTo((e.nativeEvent.locationX / w) * st.duration))()}
-        style={{ paddingVertical: 10 }}
+        style={{ minHeight: 44, paddingVertical: 10 }}
       >
         <View style={{ height: 6, backgroundColor: t.surfaceAlt, borderRadius: 3 }}>
           <View style={{ width: `${pct * 100}%`, height: 6, backgroundColor: t.primary, borderRadius: 3 }} />
@@ -106,7 +106,7 @@ export function PlayPauseButton({ playing, onPress, size = PLAY_BUTTON_SIZE, col
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={playing ? L('Pause') : L('Lecture')}
+      accessibilityLabel={playing ? L('Pause') : L('Lecture')} accessibilityHint={playing ? L('Pause') : L('Lecture')}
       accessibilityState={{ selected: playing }}
       onPress={onPress}
       hitSlop={6}

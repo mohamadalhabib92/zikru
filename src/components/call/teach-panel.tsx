@@ -94,10 +94,10 @@ function Reading({ board }: { board: Exclude<TeachBoard, { kind: 'off' }> }) {
       </ScrollView>
       <Row style={{ justifyContent: 'space-between', paddingHorizontal: 12, paddingBottom: 10 }}>
         <Row gap={8}>
-          <Pressable accessibilityRole="button" accessibilityLabel={L('Réduire')} onPress={() => setZoom((z) => nextZoom(z, -1))} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={L('Réduire')} accessibilityHint={L('Réduire')} onPress={() => setZoom((z) => nextZoom(z, -1))} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
             <Text style={{ color: plate.muted, fontWeight: '700' }}>A−</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={L('Agrandir')} onPress={() => setZoom((z) => nextZoom(z, 1))} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={L('Agrandir')} accessibilityHint={L('Agrandir')} onPress={() => setZoom((z) => nextZoom(z, 1))} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
             <Text style={{ color: plate.muted, fontWeight: '700' }}>A+</Text>
           </Pressable>
         </Row>

@@ -82,7 +82,7 @@ export default function Home() {
     <FadeIn>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${tr.next_prayer} : ${tr[next.key]} ${hhmm(next.time)}, ${tr.in} ${countdownClock(leftMs)}`}
+        accessibilityLabel={`${tr.next_prayer} : ${tr[next.key]} ${hhmm(next.time)}, ${tr.in} ${countdownClock(leftMs)}`} accessibilityHint={`${tr.next_prayer} : ${tr[next.key]} ${hhmm(next.time)}, ${tr.in} ${countdownClock(leftMs)}`}
         onPress={go('/prayers')}
         style={({ pressed }) => ({ backgroundColor: b.hero, borderRadius: 24, overflow: 'hidden', transform: [{ scale: pressed ? 0.99 : 1 }] })}
       >
@@ -172,7 +172,7 @@ function RoundBtn({ icon, label, onPress }: { icon: IconName; label: string; onP
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={label} accessibilityHint={label}
       onPress={onPress}
       style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundColor: isGlass() ? glassSolidColor() : b.paper, borderWidth: StyleSheet.hairlineWidth, borderColor: isGlass() ? glassHairline() : b.line, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
     >

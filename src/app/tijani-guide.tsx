@@ -278,7 +278,7 @@ function Counter({
       </LCard>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={cur.uncounted ? L('Compter. {n}', { n: st.count }) : L('Compter. {a} sur {b}', { a: st.count, b: cur.reps })}
+        accessibilityLabel={cur.uncounted ? L('Compter. {n}', { n: st.count }) : L('Compter. {a} sur {b}', { a: st.count, b: cur.reps })} accessibilityHint={cur.uncounted ? L('Compter. {n}', { n: st.count }) : L('Compter. {a} sur {b}', { a: st.count, b: cur.reps })}
         onPress={increment}
         style={({ pressed }) => [
           {
