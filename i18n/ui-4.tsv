@@ -298,7 +298,7 @@ En direct	Live	مباشر
 Session terminée	Session ended	انتهت الجلسة
 Total ensemble	Total together	المجموع معًا
 Moi	Me	أنا
-Votre bague ou compteur Bluetooth compte aussi ici.	Your Bluetooth ring or counter also counts here.	يُحتسب هنا أيضًا خاتمك أو عدّادك بالبلوتوث.
+Votre compteur Bluetooth compte aussi ici.	Your Bluetooth counter also counts here.	يُحتسب هنا أيضًا عدّادك بالبلوتوث.
 Terminer la session	End the session	إنهاء الجلسة
 Seule la personne qui a lancé la session (ou un responsable) peut la terminer.	Only the person who started the session (or a leader) can end it.	لا يستطيع إنهاء الجلسة إلا من بدأها (أو مسؤول).
 Retour	Back	رجوع
@@ -456,7 +456,7 @@ fiqh maliki shafii jurisprudence	fiqh maliki shafii jurisprudence	فقه مال�
 Réglages	Settings	الإعدادات
 reglages parametres langue theme sombre clair	settings preferences language theme dark light reglages parametres	إعدادات تفضيلات لغة سمة داكن فاتح settings language theme
 Compteur Bluetooth	Bluetooth counter	عدّاد البلوتوث
-bluetooth bague ring compteur	bluetooth ring counter bague compteur	بلوتوث خاتم عداد bluetooth ring
+bluetooth compteur	bluetooth counter	بلوتوث عداد
 mes zikrs composer	my zikrs compose composer	أذكاري تأليف تركيب zikrs compose
 Sections	Sections	الأقسام
 Noms d’Allah	Names of Allah	أسماء الله
@@ -476,7 +476,7 @@ Oui	Yes	نعم
 Non	No	لا
 Ajoute la sourate Al-Fatiha (1×) comme première étape de chaque composition, sans modifier la composition enregistrée.	Adds Surah Al-Fatiha (1×) as the first step of every composition, without changing the saved composition.	تُضاف سورة الفاتحة (مرة واحدة) خطوةً أولى في كل تركيبة، دون تعديل التركيبة المحفوظة.
 Fichier introuvable sur cet appareil. Réimportez-le.	File not found on this device. Import it again.	الملف غير موجود على هذا الجهاز. أعد استيراده.
-Zikru · Chants soufis	Zikru · Sufi chants	Zikru · الأناشيد الصوفية
+Zikru · Musique spirituelle	Zikru · Spiritual music	ذِكرو · موسيقى روحية
 Lecture impossible pour ce fichier.	This file cannot be played.	تعذّر تشغيل هذا الملف.
 Import impossible.	Import failed.	تعذّر الاستيراد.
 URL invalide (http/https).	Invalid URL (http/https).	رابط غير صالح (http/https).
@@ -649,7 +649,7 @@ Rien : vous n’apparaissez pas dans le détail et vos appuis reliés ne sont pa
 Participation : les autres voient seulement que vous avez participé, jamais votre nombre.	Participation: others only see that you took part, never your number.	المشاركة: يرى الآخرون أنك شاركت فقط، دون عددك أبدًا.
 Compteur : votre nombre de dhikr est visible des membres de ce lieu.	Counter: your dhikr count is visible to the members of this space.	العدد: عدد أذكارك ظاهر لأعضاء هذا المكان.
 Zikr du soir	Evening zikr	ذكر المساء
-Récitez ensemble à distance : chacun compte sur son téléphone ou sa bague, le total s’affiche en direct.	Recite together from afar: everyone counts on their phone or ring, and the total is shown live.	اذكروا معًا عن بُعد: يعدّ كلٌّ على هاتفه أو خاتمه، ويظهر المجموع مباشرة.
+Récitez ensemble à distance : chacun compte sur son téléphone ou son compteur Bluetooth, le total s’affiche en direct.	Recite together from afar: everyone counts on their phone or Bluetooth counter, and the total is shown live.	اذكروا معًا عن بُعد: يعدّ كلٌّ على هاتفه أو عدّاده بالبلوتوث، ويظهر المجموع مباشرة.
 Nouvelle session	New session	جلسة جديدة
 Lancer	Start	بدء
 Bravo	Well done	أحسنت

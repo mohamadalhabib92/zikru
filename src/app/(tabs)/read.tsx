@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { Hub, type HubSection } from '@/components/Hub';
 import { useSettings } from '@/lib/settings';
@@ -29,8 +30,13 @@ export default function Read() {
       ],
     },
     {
+      title: 'Bien-être',
+      items: [{ icon: 'leaf', title: 'Respirer, contempler, apprendre', sub: 'Cohérence · tafakkur · jeux · tajwid', href: '/bien-etre', color: b.teal }],
+    },
+    {
       title: 'Savoir',
       items: [
+        { icon: 'book', title: 'Aqida (Ibn ʿĀshir)', sub: 'Ce que l’on doit croire d’Allah', href: '/fiqh-aqida', color: b.brown },
         { icon: 'library', title: 'Hadiths', sub: 'Collection choisie et référencée', href: '/hadiths', color: b.indigo },
         { icon: 'scale', title: 'Fiqh', sub: 'Maliki & Shafi‘i', href: '/fiqh', color: b.rust },
         { icon: 'construct', title: tr.sahw, sub: 'Prosternation de l’oubli', href: '/sahw', color: b.rust },

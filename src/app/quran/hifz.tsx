@@ -1,19 +1,26 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { Sheet, QStepper } from '@/components/quran/Sheet';
 import { readerPalette } from '@/components/quran/palette';
 import { dayKey } from '@/lib/dates';
-import { gIndex, juzRange, OFFSETS, pageOf, pageRange, fromIndex } from '@/lib/quran-nav';
-import { hifzCards } from '@/lib/quran-store';
+import { hifzPlan, hifzStreak } from '@/lib/hifz-wave-store';
+import { deadlineIn, lessonIndexes, markKnownRange, nextLesson, notePractice, practiceCounts, shownStreak } from '@/lib/hifz-wave';
+import { gIndex, juzOfIndex, juzRange, OFFSETS, pageOf, pageRange, fromIndex } from '@/lib/quran-nav';
+import { forgetHifz, hifzCards } from '@/lib/quran-store';
+import { useSettings } from '@/lib/settings';
 import { useShared } from '@/lib/shared-state';
 import { dailyQueue, MATURE, queueSize, rangeStatus, type Status } from '@/lib/srs';
 import { SURAHS } from '@/lib/surahs';
 import { Container, FadeIn, HeroHeader, SectionHeader, useLayout } from '@/ui/ds';
 import { Button, Ionicons, Segmented } from '@/ui/kit';
+import { VerrePanel } from '@/ui/verre';
 import { alpha, brand as b, fonts } from '@/ui/theme';
 import { L } from '@/lib/l10n';
+import { nktubAvailable } from '@/lib/mac';
+import { arLang } from '@/ui/ar-lang';
 
 const statusColor = (s: Status) => (s === 'memorised' ? b.green : s === 'review' ? '#D98A2B' : s === 'learning' ? b.gold : b.line);
 const STATUS_LABEL: Record<Status, string> = { none: 'Pas commencé', learning: 'En cours', review: 'À réviser', memorised: 'Mémorisé' };
@@ -22,7 +29,10 @@ const STATUS_LABEL: Record<Status, string> = { none: 'Pas commencé', learning: 
 export default function HifzHub() {
   const router = useRouter();
   const { tablet } = useLayout();
-  const [cards, , ready] = useShared(hifzCards);
+  const { s: prefs, set: setPrefs, t: tr } = useSettings();
+  const [cards, setCards, ready] = useShared(hifzCards);
+  const [plan, setPlan, planReady] = useShared(hifzPlan);
+  const [streak, setStreak, streakReady] = useShared(hifzStreak);
   const today = dayKey();
   const q = dailyQueue(cards, today);
   const due = queueSize(q);
@@ -40,11 +50,32 @@ export default function HifzHub() {
   }, [s, cards, meta]);
   const [from, setFrom] = useState(firstNew);
   const [to, setTo] = useState(Math.min(meta[4], firstNew + 4));
+  const [placed, setPlaced] = useState(false);
   const [pick, setPick] = useState(false);
   const [view, setView] = useState<'surah' | 'juz'>('surah');
+  const [ask, setAsk] = useState<'forget' | 'known' | null>(null);
+  const [perDay, setPerDay] = useState<3 | 4 | 5>(5);
+  const [horizon, setHorizon] = useState<0 | 30 | 90>(0);
   const pal = readerPalette('auto');
-  useEffect(() => {
-    if (!ready || !keys.length) return;
+  const proposed = nextLesson(cards, plan, today, s);
+  const planSig = plan ? `${plan.perDay}|${plan.deadline ?? ''}|${proposed.surah}:${proposed.from}:${proposed.to}` : '';
+  const [sawPlan, setSawPlan] = useState('');
+  if (planReady && plan && sawPlan !== planSig) {
+    setSawPlan(planSig);
+    setPlaced(true);
+    setS(proposed.surah);
+    setFrom(proposed.from);
+    setTo(proposed.to);
+  }
+  if (streakReady && ready && practiceCounts(cards, today)) {
+    const noted = notePractice(streak, today);
+    if (noted.last !== streak?.last || noted.n !== streak?.n) setStreak(noted);
+  }
+  const days = shownStreak(streak, today);
+  const span = lessonIndexes(s, from, to);
+  const lo = span[0] ?? gIndex(s, from);
+  const hi = (span[span.length - 1] ?? lo) + 1;
+  if (ready && keys.length && !placed) {
     const lastK = keys.map(Number).sort((a, z) => z - a)[0];
     const n = fromIndex(lastK)[0];
     let f = 1;
@@ -53,11 +84,11 @@ export default function HifzHub() {
         f = a;
         break;
       }
+    setPlaced(true);
     setS(n);
     setFrom(f);
     setTo(Math.min(SURAHS[n - 1][4], f + 4));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }
   const chooseSurah = (n: number) => {
     setS(n);
     let f = 1;
@@ -95,7 +126,7 @@ export default function HifzHub() {
       <Container max={980} style={{ padding: 16, gap: 16 }}>
         <FadeIn>
           <HeroHeader>
-            <Text style={{ color: b.gold, fontFamily: fonts.quran, fontSize: 22, lineHeight: 48 }}>حِفْظُ القُرْآنِ</Text>
+            <Text {...arLang} style={{ color: b.gold, fontFamily: fonts.quran, fontSize: 22, lineHeight: 48 }}>حِفْظُ القُرْآنِ</Text>
             <Text style={{ color: b.heroText, fontSize: 22, fontWeight: '900' }}>Mémorisation</Text>
             <Text style={{ color: b.heroMuted, marginTop: 2 }}>Écouter, répéter, masquer, réviser au bon moment (sabaq · sabqi · manzil).</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
@@ -107,12 +138,11 @@ export default function HifzHub() {
         </FadeIn>
 
         <FadeIn delay={60}>
-          <Pressable
-            accessibilityRole="button"
+          <VerrePanel
             accessibilityLabel={L('Révision du jour : {n} versets', { n: due })}
             disabled={!due}
+            borderColor={due ? b.gold : undefined}
             onPress={() => router.push({ pathname: '/quran/hifz-session', params: { mode: 'review' } })}
-            style={({ pressed }) => ({ backgroundColor: b.paper, borderRadius: 20, borderWidth: 1, borderColor: due ? b.gold : b.line, padding: 16, gap: 10, opacity: pressed ? 0.92 : 1 })}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Ionicons name={due ? 'refresh-circle' : 'checkmark-circle'} size={26} color={due ? b.goldDeep : b.green} />
@@ -131,19 +161,92 @@ export default function HifzHub() {
                 </View>
               ))}
             </View>
-          </Pressable>
+          </VerrePanel>
+        </FadeIn>
+
+        <FadeIn delay={80}>
+          <SectionHeader title={L('Rappel actif')} />
+          <VerrePanel>
+            <Text style={{ color: b.ink, fontWeight: '800' }}>{L('Rappel actif')}</Text>
+            <Text style={{ color: b.inkMuted, fontSize: 13 }}>{days > 0 ? L('{n} jours, sans compte public.', { n: days }) : L('Une pratique aujourd’hui ouvre la série. Un jour manqué ne la casse pas.')}</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Button title={L('Rappel actif')} icon="help-circle-outline" onPress={() => router.push({ pathname: '/quran/hifz-recall', params: { keys: span.join(',') } })} />
+              </View>
+              <NktubButton onPress={() => router.push({ pathname: '/quran/hifz-nktub', params: { s: String(s), from: String(from), to: String(to) } })} />
+            </View>
+            <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('à vérifier')}</Text>
+          </VerrePanel>
         </FadeIn>
 
         <View>
+          <SectionHeader title={L('Plan local')} />
+          <VerrePanel>
+            <Text style={{ color: b.inkMuted, fontSize: 13 }}>{L('Le plan ne retire aucune carte.')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Pressable accessibilityRole="button" onPress={() => setPlan({ scope: { kind: 'surah', surah: s }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
+                <Text style={{ color: b.ink, fontWeight: '700' }}>{L('Cette sourate')}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => setPlan({ scope: { kind: 'juz', juz: juzOfIndex(gIndex(s, from)) }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
+                <Text style={{ color: b.ink, fontWeight: '700' }}>{L('Ce juz’')}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => setPlan({ scope: { kind: 'range', from: lo, to: hi - 1 }, perDay, deadline: horizon ? deadlineIn(today, horizon) : undefined })} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
+                <Text style={{ color: b.ink, fontWeight: '700' }}>{L('Cette plage')}</Text>
+              </Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {([3, 4, 5] as const).map((n) => (
+                <Pressable key={n} accessibilityRole="button" onPress={() => { setPerDay(n); if (plan) setPlan({ ...plan, perDay: n }); }} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: (plan?.perDay ?? perDay) === n ? b.green : b.line, backgroundColor: b.cream }}>
+                  <Text style={{ color: b.ink, fontWeight: '700' }}>{n === 3 ? L('3 par jour') : n === 4 ? L('4 par jour') : L('5 par jour')}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {([0, 30, 90] as const).map((n) => (
+                <Pressable key={n} accessibilityRole="button" onPress={() => setHorizon(n)} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: horizon === n ? b.green : b.line, backgroundColor: b.cream }}>
+                  <Text style={{ color: b.ink, fontWeight: '700' }}>{n === 0 ? L('Sans date but') : L('Dans {n} jours', { n })}</Text>
+                </Pressable>
+              ))}
+            </View>
+            {plan ? <Button title={L('Effacer le plan')} variant="secondary" onPress={() => setPlan(null)} /> : null}
+            <Segmented
+              label={tr.notif_quran}
+              options={[{ label: tr.notif_off, value: 'off' as const }, { label: tr.notif_quran_fajr, value: 'fajr' as const }, { label: tr.notif_quran_isha, value: 'isha' as const }]}
+              value={prefs.notif.quran ?? 'off'}
+              onChange={(v) => setPrefs({ notif: { ...prefs.notif, quran: v } })}
+            />
+            <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('Rappel après le Fajr ou le ‘Isha, coupé par défaut. Le même créneau que la lecture du Coran.')}</Text>
+          </VerrePanel>
+        </View>
+
+        <View>
+          <SectionHeader title={L('Cette plage')} />
+          <VerrePanel>
+            {ask ? <Text style={{ color: b.ink }}>{ask === 'forget' ? L('Retirer ces versets du suivi ? Les autres cartes restent.') : L('Marquer cette plage comme déjà mémorisée ? Seuls ces versets passent à 21 jours. Aucun historique inventé.')}</Text> : null}
+            {ask ? (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Button title={L('Confirmer')} onPress={() => { if (ask === 'forget') forgetHifz(lo, hi); else setCards((c) => markKnownRange(c, lo, hi, today)); setAsk(null); }} />
+                <Button title={L('Annuler')} variant="secondary" onPress={() => setAsk(null)} />
+              </View>
+            ) : (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                <Button title={L('Retirer du suivi')} variant="secondary" onPress={() => setAsk('forget')} />
+                <Button title={L('Marquer comme déjà mémorisé')} variant="secondary" onPress={() => setAsk('known')} />
+              </View>
+            )}
+          </VerrePanel>
+        </View>
+
+        <View>
           <SectionHeader title="Nouvelle leçon" />
-          <View style={{ backgroundColor: b.paper, borderRadius: 20, borderWidth: 1, borderColor: b.line, padding: 16, gap: 14 }}>
+          <VerrePanel style={{ gap: 14 }}>
             <Pressable accessibilityRole="button" accessibilityLabel={L('Sourate : {s}. Changer', { s: meta[2] })} onPress={() => setPick(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: b.cream, borderRadius: 14, padding: 12 }}>
               <Text style={{ color: b.green, fontWeight: '900', width: 30, textAlign: 'center' }}>{s}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: b.ink, fontWeight: '800', fontSize: 16 }}>{meta[2]}</Text>
                 <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('{m} · {n} versets', { m: meta[3], n: meta[4] })}</Text>
               </View>
-              <Text style={{ color: b.green, fontFamily: fonts.quran, fontSize: 18, lineHeight: 36 }}>{meta[1].replace(/^سُورَةُ\s*/, '')}</Text>
+              <Text {...arLang} style={{ color: b.green, fontFamily: fonts.quran, fontSize: 18, lineHeight: 36 }}>{meta[1].replace(/^سُورَةُ\s*/, '')}</Text>
               <Ionicons name="chevron-down" size={18} color={b.inkMuted} />
             </Pressable>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
@@ -158,14 +261,21 @@ export default function HifzHub() {
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {([['La page', 'page'], ['5 versets', 5], ['10 versets', 10], ['Toute la sourate', 'all']] as const).map(([l, v]) => (
-                <Pressable key={l} accessibilityRole="button" onPress={() => preset(v)} style={{ paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
+                <Pressable key={l} accessibilityRole="button" onPress={() => preset(v)} style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: b.line, backgroundColor: b.cream }}>
                   <Text style={{ color: b.ink, fontWeight: '700', fontSize: 13 }}>{l}</Text>
                 </Pressable>
               ))}
             </View>
             <Button title={L('Commencer · {s} {a}–{b}', { s: meta[2], a: from, b: to })} icon="play" onPress={() => router.push({ pathname: '/quran/hifz-session', params: { s: String(s), from: String(from), to: String(to) } })} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Button title={L('Répéter la récitation')} icon="repeat" variant="secondary" onPress={() => router.push({ pathname: '/quran/hifz-repeat', params: { s: String(s), scope: 'range', from: String(from), to: String(to) } })} />
+              </View>
+              <NktubButton onPress={() => router.push({ pathname: '/quran/hifz-nktub', params: { s: String(s), from: String(from), to: String(to) } })} />
+            </View>
+            {nktubAvailable() ? <Text style={{ color: b.inkMuted, fontSize: 12 }}>{L('Écrire les versets de mémoire, au crayon ou au doigt.')}</Text> : null}
             <Text style={{ color: b.inkMuted, fontSize: 12 }}>Conseil : 3 à 5 versets par jour, récitateur « Al-Husary (Mu‘allim) », puis masquez progressivement le texte.</Text>
-          </View>
+          </VerrePanel>
         </View>
 
         <View>
@@ -219,5 +329,15 @@ export default function HifzHub() {
         })}
       </Sheet>
     </ScrollView>
+  );
+}
+
+/** Entrée Nktub, à côté des autres pratiques. Absente hors iPad. */
+function NktubButton({ onPress }: { onPress: () => void }) {
+  if (!nktubAvailable()) return null;
+  return (
+    <View style={{ flex: 1 }}>
+      <Button title={L('Nktub')} accessibilityLabel="Nktub, écrire les versets de mémoire" icon="pencil-outline" variant="secondary" onPress={onPress} />
+    </View>
   );
 }

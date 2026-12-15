@@ -1,13 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { AudioPlayer } from '@/components/AudioPlayer';
 import { PatternBg } from '@/components/zikru/Pattern';
 import { SkyArc } from '@/components/zikru/SkyArc';
 import { dayKey as dk, useGrowth } from '@/lib/growth';
 import { formatHijri } from '@/lib/hijri';
-import { AR_NAMES, computeDay, countdown, hhmm, METHODS, withStates, type PrayerKey, type PrayerState } from '@/lib/prayer';
+import { AR_NAMES, computeDay, countdownClock, hhmm, METHODS, prayerClockTick, withStates, type PrayerKey, type PrayerState } from '@/lib/prayer';
+import { examplePlaceMark } from '@/lib/release-content';
 import { useSettings } from '@/lib/settings';
 import { Button, Ionicons, Screen, Spacer } from '@/ui/kit';
 import { Arabic, LCard, LMuted, LTitle } from '@/ui/light';
@@ -23,17 +25,17 @@ export default function Prayers() {
   const router = useRouter();
   const { tablet } = useLayout({ inTabs: true });
   const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-  const day = now.toDateString();
   const { rows, next, list } = useMemo(() => {
-    const today = computeDay(now, s.place, s.method, s.madhab);
-    const tomorrow = computeDay(new Date(now.getTime() + 86400000), s.place, s.method, s.madhab);
+    const today = computeDay(now, s.place, s.method, s.madhab, s.prayer);
+    const tomorrow = computeDay(new Date(now.getTime() + 86400000), s.place, s.method, s.madhab, s.prayer);
     return { ...withStates(today, now, tomorrow[0].time), list: today };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day, Math.floor(now.getTime() / 60000), s.place, s.method, s.madhab]);
+  }, [now, s.place, s.method, s.madhab, s.prayer]);
+  const leftMs = next.time.getTime() - now.getTime();
+  const tickMs = prayerClockTick(leftMs);
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), tickMs);
+    return () => clearInterval(id);
+  }, [tickMs]);
 
   let greg = now.toDateString();
   try {
@@ -51,21 +53,21 @@ export default function Prayers() {
         <Text style={{ color: b.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.4 }}>{tr.next_prayer.toUpperCase()}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
           <View>
-            <Text style={{ color: b.heroText, fontSize: 34, fontWeight: '800', letterSpacing: -0.5 }}>{tr[next.key]}</Text>
+            <Text maxFontSizeMultiplier={2} style={{ color: b.heroText, fontSize: 34, fontWeight: '800', letterSpacing: -0.5 }}>{tr[next.key]}</Text>
             <Arabic size={24} style={{ color: b.gold, textAlign: 'left', lineHeight: 38 }}>
               {AR_NAMES[next.key]}
             </Arabic>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ color: b.heroText, fontSize: 34, fontWeight: '300', fontVariant: ['tabular-nums'] }}>{hhmm(next.time)}</Text>
-            <Text style={{ color: b.gold, fontWeight: '700' }}>
-              {tr.in} {countdown(next.time.getTime() - now.getTime())}
+            <Text maxFontSizeMultiplier={1.8} style={{ color: b.heroText, fontSize: 34, fontWeight: '300', fontVariant: ['tabular-nums'] }}>{hhmm(next.time)}</Text>
+            <Text style={{ color: '#E2C171', fontWeight: '800', fontSize: 16, fontVariant: ['tabular-nums'] }}>
+              {tr.in} {countdownClock(leftMs)}
             </Text>
           </View>
         </View>
         <Text style={{ color: b.heroMuted, marginTop: 10, fontSize: 13 }}>
           {greg} · <Text style={{ color: b.gold }}>{formatHijri(now, s.lang, s.hijriOffset)}</Text> · {s.place.label}
-          {s.place.source === 'example' ? ' (exemple)' : ''}
+          {examplePlaceMark(s.place.source)}
         </Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
           {[
@@ -97,14 +99,24 @@ export default function Prayers() {
           {rows.map((p) => {
             const hi = p.state === 'current' || p.state === 'next';
             return (
-              <View key={p.key} style={{ width: '31%', flexGrow: 1, borderRadius: 14, padding: 10, alignItems: 'center', backgroundColor: hi ? b.gold : b.paper, borderWidth: 1, borderColor: hi ? b.goldDeep : b.line }}>
+              <View
+                key={p.key}
+                accessible
+                accessibilityLabel={`${tr[p.key]}, ${hhmm(p.time)}, ${stateLabel[p.state]}`}
+                style={{ width: '31%', flexGrow: 1, minHeight: 72, borderRadius: 14, padding: 10, alignItems: 'center', backgroundColor: hi ? b.gold : b.paper, borderWidth: 1, borderColor: hi ? b.goldDeep : b.line }}
+              >
                 <Ionicons name={ICONS[p.key] as 'sunny'} size={18} color={hi ? '#13261F' : b.goldDeep} />
-                <Text style={{ color: hi ? '#13261F' : b.ink, fontWeight: '800', marginTop: 4 }}>{tr[p.key]}</Text>
-                <Text style={{ color: hi ? '#13261F' : b.ink, fontVariant: ['tabular-nums'] }}>{hhmm(p.time)}</Text>
+                <Text maxFontSizeMultiplier={2} numberOfLines={2} style={{ color: hi ? '#13261F' : b.ink, fontWeight: '800', marginTop: 4, textAlign: 'center' }}>{tr[p.key]}</Text>
+                <Text maxFontSizeMultiplier={2} style={{ color: hi ? '#13261F' : b.ink, fontVariant: ['tabular-nums'] }}>{hhmm(p.time)}</Text>
               </View>
             );
           })}
         </View>
+        {Platform.OS === 'web' ? (
+          <Text style={{ color: b.inkMuted, fontSize: 13, marginTop: 12, lineHeight: 19 }}>
+            {L('L’adhan automatique dépend du navigateur : il peut être bloqué tant que la page n’a pas été ouverte par un geste. Le bouton d’écoute, lui, joue la voix choisie.')}
+          </Text>
+        ) : null}
         <Spacer h={16} />
         <LCard>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
@@ -129,7 +141,7 @@ export default function Prayers() {
                 ) : (
                   <Pressable
                     accessibilityRole="checkbox"
-                    accessibilityState={{ checked: done }}
+                    accessibilityState={{ checked: done }} aria-checked={done}
                     accessibilityLabel={`${tr[p.key]} ${hhmm(p.time)} — ${done ? L('priée') : L('marquer comme priée')}`}
                     onPress={() => {
                       tapHaptic(done ? 'light' : 'success');
@@ -142,6 +154,7 @@ export default function Prayers() {
                 )}
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: b.ink, fontSize: 16, fontWeight: hi ? '800' : '600' }}>{tr[p.key]}</Text>
+                  {'source' in p && p.source === 'mosque' ? <Text style={{ color: b.inkMuted, fontSize: 12, fontWeight: '600' }}>{L('Horaire de ma mosquée')}</Text> : null}
                   {p.state === 'current' ? <Text style={{ color: b.wirdGreen, fontSize: 12, fontWeight: '700' }}>{tr.current}</Text> : p.state === 'next' ? <Text style={{ color: b.goldDeep, fontSize: 12, fontWeight: '700' }}>{tr.next_prayer}</Text> : null}
                 </View>
                 <Arabic size={18} style={{ color: b.goldDeep, marginRight: 12, lineHeight: 30 }}>
@@ -154,8 +167,11 @@ export default function Prayers() {
           <LMuted style={{ marginTop: 8 }}>Touchez le cercle pour cocher une prière accomplie (enregistré sur cet appareil).</LMuted>
         </LCard>
         <LMuted>
+          {s.prayer?.mosque?.enabled ? `${L('Horaires de ma mosquée')}${s.prayer.mosque.name ? ` (${s.prayer.mosque.name})` : ''} · ` : ''}
           {METHODS[s.method]} · {s.madhab === 'hanafi' ? tr.hanafi : tr.shafi} · {tr.offline_ready}
         </LMuted>
+        <LMuted style={{ marginTop: 4 }}>{L('Horaires calculés : vérifie avec ta mosquée locale.')}</LMuted>
+        <Button title={L('Ajuster les horaires')} variant="secondary" icon="options-outline" onPress={() => router.push('/settings')} />
         <Spacer h={16} />
         <AudioPlayer />
         <Spacer />
