@@ -18,8 +18,8 @@ export function Sheet({ visible, onClose, title, subtitle, pal, children, footer
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <Pressable tvPlain accessibilityLabel={L("Fermer")} onPress={onClose} style={{ flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end', alignItems: 'center' }}>
-          <Pressable tvPlain onPress={() => {}} style={{ width: '100%', maxWidth: 640, maxHeight: '88%', backgroundColor: glass ? 'transparent' : pal.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: glass ? glassHairline() : pal.line, paddingBottom: Math.max(insets.bottom, 12) }}>
+        <Pressable tvPlain accessibilityRole="button" accessibilityLabel={L("Fermer")} accessibilityHint={L("Fermer")} onPress={onClose} style={{ flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end', alignItems: 'center' }}>
+          <Pressable tvPlain accessible={false} importantForAccessibility="no" onPress={() => {}} style={{ width: '100%', maxWidth: 640, maxHeight: '88%', backgroundColor: glass ? 'transparent' : pal.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: glass ? glassHairline() : pal.line, paddingBottom: Math.max(insets.bottom, 12) }}>
             {glass ? <View pointerEvents="none" style={StyleSheet.absoluteFill}><GlassFill /></View> : null}
             <View style={{ alignItems: 'center', paddingTop: 8 }}>
               <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: alpha(pal.muted, 0.4) }} />
@@ -31,7 +31,7 @@ export function Sheet({ visible, onClose, title, subtitle, pal, children, footer
                 </Text>
                 {subtitle ? <Text style={{ color: pal.muted, fontSize: 13, marginTop: 2 }}>{subtitle}</Text> : null}
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={L("Fermer")} onPress={onClose} hitSlop={10} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(pal.muted, 0.15) }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L("Fermer")} accessibilityHint={L("Fermer")} onPress={onClose} hitSlop={10} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(pal.muted, 0.15) }}>
                 <Ionicons name="close" size={20} color={pal.ink} />
               </Pressable>
             </View>
@@ -53,6 +53,7 @@ export function QBtn({ icon, label, onPress, pal, active, solid, small, disabled
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={L(a11y ?? label ?? '')}
+      accessibilityHint={L(a11y ?? label ?? '')}
       accessibilityState={{ selected: !!active, disabled: !!disabled }}
       onPress={disabled ? undefined : onPress}
       hitSlop={4}
@@ -61,8 +62,8 @@ export function QBtn({ icon, label, onPress, pal, active, solid, small, disabled
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
-        minHeight: small ? 36 : 44,
-        minWidth: label ? undefined : small ? 36 : 44,
+        minHeight: 44,
+        minWidth: label ? undefined : 44,
         paddingHorizontal: label ? (small ? 10 : 14) : 0,
         borderRadius: 20,
         borderWidth: 1,
