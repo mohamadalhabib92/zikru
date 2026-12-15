@@ -76,7 +76,7 @@ export function ProvenanceBadges({ set, id, item }: { set?: ProvenanceSet; id?: 
         {p.divergence ? <Badge label="Jugements divergents" tone="warning" /> : null}
         <Badge label={REVIEW_LABEL[p.review.status]} tone={p.review.status === 'valide' ? 'success' : p.review.status === 'a_corriger' ? 'danger' : 'neutral'} />
       </View>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={L("Sources et jugements")} onPress={() => setOpen(!open)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, minHeight: 44 }}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={L("Sources, jugements et signalement")} accessibilityHint={L('Ouvrir')} onPress={() => setOpen(!open)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, minHeight: 44 }}>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={b.inkMuted} />
         <Text style={{ color: b.inkMuted, fontSize: 12, fontWeight: '700' }}>Sources, jugements et signalement</Text>
       </Pressable>
@@ -89,7 +89,7 @@ export function ProvenanceBadges({ set, id, item }: { set?: ProvenanceSet; id?: 
                 ? p.gradings
                     .filter((g) => g.key === s.key)
                     .map((g, j) => (
-                      <Pressable key={j} accessibilityRole="link" onPress={() => Linking.openURL(g.url)} style={{ paddingLeft: 21, paddingVertical: 2 }}>
+                      <Pressable key={j} accessibilityRole="link" accessibilityLabel={`${g.raw} — ${g.site}`} accessibilityHint={L('Ouvrir')} onPress={() => Linking.openURL(g.url)} style={{ paddingLeft: 21, paddingVertical: 2, minHeight: 44, justifyContent: 'center' }}>
                         <Text style={{ color: b.inkMuted, fontSize: 12 }}>
                           {g.raw} — {g.site}
                           {g.book ? ` (${g.book})` : ''}

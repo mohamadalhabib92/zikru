@@ -41,8 +41,8 @@ export function RulingSource({ r }: { r: FiqhRuling }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4, alignItems: 'center' }}>
         <Badge label={REVIEW_LABEL[st]} tone={st === 'valide' ? 'success' : st === 'a_corriger' ? 'danger' : 'warning'} />
         {r.note ? <Badge label="Remarque du relecteur" tone="info" /> : null}
-        <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ paddingVertical: 4, minHeight: 44, justifyContent: 'center' }}>
-          <Text style={{ color: b.brown, fontWeight: '700', fontSize: 12 }}>{open ? 'Masquer le texte source' : 'Texte arabe, édition et signalement'}</Text>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={open ? L('Masquer le texte source') : L('Texte arabe, édition et signalement')} accessibilityHint={L('Ouvrir')} onPress={() => setOpen(!open)} style={{ paddingVertical: 4, minHeight: 44, justifyContent: 'center' }}>
+          <Text style={{ color: b.brown, fontWeight: '700', fontSize: 12 }}>{open ? L('Masquer le texte source') : L('Texte arabe, édition et signalement')}</Text>
         </Pressable>
       </View>
       {open ? (
