@@ -178,7 +178,9 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
   return (
     <Modal transparent animationType="fade" visible onRequestClose={close}>
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel={L("Fermer")}
+        accessibilityHint={L("Fermer")}
         onPress={close}
         style={{
           flex: 1,
@@ -188,6 +190,8 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
         }}
       >
         <Pressable
+          accessible={false}
+          importantForAccessibility="no"
           onPress={() => {}}
           style={{
             width: '100%',
@@ -230,6 +234,7 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
                   key={z.id}
                   accessibilityRole="button"
                   accessibilityLabel={L('Ajouter à {n}', { n: z.name })}
+                  accessibilityHint={L('Ouvrir')}
                   onPress={() => pick(z.id, z.name)}
                   style={({ pressed }) => ({
                     flexDirection: 'row',
@@ -241,6 +246,7 @@ export function AddToZikrSheet({ item, onClose }: { item: DraftItem | null; onCl
                     borderWidth: 1,
                     borderColor: b.line,
                     marginBottom: 8,
+                    minHeight: 44,
                     opacity: pressed ? 0.8 : 1,
                   })}
                 >

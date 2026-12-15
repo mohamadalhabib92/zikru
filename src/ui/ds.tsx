@@ -76,7 +76,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
         {title}
       </Text>
       {action && onAction ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={L(action)} onPress={onAction} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={L(action)} accessibilityHint={L('Ouvrir')} onPress={onAction} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ color: b.green, fontWeight: '700', fontSize: 14 }}>{action}</Text>
         </Pressable>
       ) : null}

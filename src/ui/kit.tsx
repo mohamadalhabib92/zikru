@@ -164,6 +164,7 @@ export function Button({
       onBlur={() => setFocused(false)}
       accessibilityRole="button"
       accessibilityLabel={L(accessibilityLabel ?? title)}
+      accessibilityHint={L(accessibilityLabel ?? title)}
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       hitSlop={6}
       style={(state) => {
@@ -210,6 +211,7 @@ export function IconButton({ icon, onPress, label, color = t.text, size = 22 }: 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={typeof label === "string" ? L(label) : label}
+      accessibilityHint={typeof label === "string" ? L(label) : label}
       hitSlop={4}
       // La boîte suit la taille de l’icône (≥ 44 pt) : une icône de 64 pt dans une boîte fixe de 44 pt était rognée sur iOS.
       style={(state) => {
@@ -231,6 +233,7 @@ export function Chip({ label, active, onPress, color, suggested }: { label: stri
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={L(label)}
+      accessibilityHint={L(label)}
       accessibilityState={{ selected: !!active }}
       style={(state) => {
         const { pressed, hovered, focused } = state as { pressed: boolean; hovered?: boolean; focused?: boolean };
@@ -295,7 +298,8 @@ export function Segmented<T extends string | number>({ options, value, onChange,
               key={String(o.value)}
               onPress={() => onChange(o.value)}
               accessibilityRole="radio"
-              accessibilityLabel={o.label}
+              accessibilityLabel={L(o.label)}
+              accessibilityHint={L(o.label)}
               accessibilityState={{ checked: on }} aria-checked={on}
               style={[S().segItem, on && { backgroundColor: t.surface, ...(glass && !fx.tv ? raisedShadow(false, fx.motion) : shadow(1)) }]}
             >
@@ -315,6 +319,7 @@ export function Toggle({ label, value, onChange, hint }: { label: string; value:
       accessibilityRole="switch"
       accessibilityState={{ checked: value }} aria-checked={value}
       accessibilityLabel={typeof label === "string" ? L(label) : label}
+      accessibilityHint={typeof label === "string" ? L(label) : label}
       style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 12 }}
     >
       <View style={{ flex: 1 }}>
@@ -364,6 +369,7 @@ export function ListItem({ title, subtitle, right, icon, onPress }: { title: str
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={onPress ? (subtitle ? `${L(title)}. ${L(subtitle)}` : L(title)) : undefined}
+      accessibilityHint={onPress ? L('Ouvrir') : undefined}
       style={({ pressed }) => [S().li, pressed && { backgroundColor: t.surfaceAlt }]}
     >
       {icon ? (

@@ -89,6 +89,8 @@ export default function Tajwid() {
               <Pressable
                 key={o}
                 accessibilityRole="button"
+                accessibilityLabel={L(lessonTitle(o))}
+                accessibilityHint={L('Ouvrir')}
                 accessibilityState={{ selected: answer === o, disabled: answer != null }}
                 onPress={() => {
                   if (answer != null) return;
@@ -172,7 +174,7 @@ function ColouredSection() {
             {quiz.options.map((o) => {
               const st = answer == null ? null : o === quiz.answer ? 'ok' : o === answer ? 'bad' : null;
               return (
-                <Pressable key={o} accessibilityRole="button" onPress={() => { if (answer == null) { setAnswer(o); softHaptic(o === quiz.answer ? 'success' : 'medium'); } }} style={{ minHeight: 48, minWidth: 120, flexGrow: 1, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, borderWidth: st ? 2 : 1, borderColor: st === 'ok' ? b.green : st === 'bad' ? b.rust : b.line }}>
+                <Pressable key={o} accessibilityRole="button" accessibilityLabel={L(GROUP_LABEL[o as RuleGroup])} accessibilityHint={L('Ouvrir')} onPress={() => { if (answer == null) { setAnswer(o); softHaptic(o === quiz.answer ? 'success' : 'medium'); } }} style={{ minHeight: 48, minWidth: 120, flexGrow: 1, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, borderWidth: st ? 2 : 1, borderColor: st === 'ok' ? b.green : st === 'bad' ? b.rust : b.line }}>
                   <Text style={{ color: b.ink, fontWeight: '700', textAlign: 'center' }}>{L(GROUP_LABEL[o as RuleGroup]) + (st === 'ok' ? ' ✓' : '')}</Text>
                 </Pressable>
               );
