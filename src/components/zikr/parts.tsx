@@ -37,6 +37,7 @@ export function LBtn({ icon, label, onPress, active, color = b.green, solid, dis
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={typeof label === "string" ? L(label) : label}
+      accessibilityHint={typeof label === "string" ? L(label) : label}
       accessibilityState={{ disabled: !!disabled }}
       onPress={disabled ? undefined : onPress}
       hitSlop={4}
