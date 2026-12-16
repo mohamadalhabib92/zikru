@@ -56,7 +56,7 @@ Ajusté dans `20261110130000_admin_groupe.sql` (fichier local, non appliqué) : 
    - Product ID : `ch.mohamadba.zikru.premium.lifetime` (exactement, sans trait d’union).
    - Reference name : `Zikru Premium lifetime`.
    - Prix : palier Suisse **29 CHF** pour le non consommable à vie, et **12 CHF** par an pour `ch.mohamadba.zikru.premium.annual` (voir `docs/pricing.md`). Pas d’acheteurs publics à migrer. Disponibilité : tous les pays.
-   - Localisations au minimum français et anglais : nom « Zikru Premium », description « Achat unique à vie : créer ses zikrs et ses groupes. Le reste de Zikru reste gratuit. »
+   - Localisations au minimum français et anglais. À vie : « Premium à vie. Sourates 2 à 77 : mémorisation Premium. » et « Lifetime Premium. Memorizing surahs 2-77 needs Premium. » L’annuel garde la mention de renouvellement, et la même règle pour les sourates 2 à 77.
    - Capture d’examen : écran Premium (prix, ce qui est inclus, Restaurer, liens confidentialité et conditions).
 4. Confidentialité de l’app : ajouter **Purchases / Purchase History**, lié à l’utilisateur = Non, suivi = Non, finalité = Fonctionnalité de l’app. Politique : la page confidentialité (section Achats).
 5. Ne pas lancer `eas build` ni `eas submit` tant que ce produit n’existe pas dans App Store Connect.

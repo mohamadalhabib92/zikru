@@ -1,4 +1,5 @@
 // Chaînes Premium et administration de groupe. de = allemand non relu.
+// it (UI_STRINGS_PREMIUM_IT) : écran Premium et conditions, non relu par un natif.
 export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: string]> = {
   "Zikru Premium": ["Zikru Premium", "ذكرو بريميوم", "Zikru Premium"],
   "Achat unique à vie": ["One-time lifetime purchase", "شراء واحد مدى الحياة", "Einmaliger Kauf auf Lebenszeit"],
@@ -146,10 +147,10 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
     "ذكرو بريميوم شراء داخل التطبيق لمرة واحدة مدى الحياة، تعالجه Apple. لا يتلقى ذكرو بطاقتك.",
     "Zikru Premium ist ein einmaliger In-App-Kauf auf Lebenszeit, abgewickelt von Apple. Zikru erhält Ihre Karte nicht.",
   ],
-  "Il débloque seulement la création de zikrs personnels et la création de groupes. Le reste de l’application reste gratuit.": [
-    "It unlocks only creating personal zikrs and creating groups. The rest of the app stays free.",
-    "يفتح فقط إنشاء الأذكار الشخصية وإنشاء المجموعات. يبقى باقي التطبيق مجانيًا.",
-    "Es schaltet nur das Erstellen persönlicher Zikrs und von Gruppen frei. Der Rest der App bleibt kostenlos.",
+  "Il débloque la création de zikrs personnels, la création de groupes, et la mémorisation des sourates 2 à 77. Le reste de l’application reste gratuit.": [
+    "It unlocks creating personal zikrs, creating groups, and memorizing surahs 2 to 77. The rest of the app stays free.",
+    "يفتح إنشاء الأذكار الشخصية وإنشاء المجموعات وحفظ السور من 2 إلى 77. يبقى باقي التطبيق مجانيًا.",
+    "Es schaltet das Erstellen persönlicher Zikrs, das Erstellen von Gruppen und das Auswendiglernen der Suren 2 bis 77 frei. Der Rest der App bleibt kostenlos.",
   ],
   "Vous pouvez restaurer cet achat sur vos appareils avec le même compte Apple, depuis l’écran Premium.": [
     "You can restore this purchase on your devices with the same Apple account, from the Premium screen.",
@@ -180,4 +181,69 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
   "Ce qui reste gratuit": ["What stays free", "ما يبقى مجانيًا", "Was kostenlos bleibt"],
   "Politique de confidentialité": ["Privacy policy", "سياسة الخصوصية", "Datenschutz"],
   "Contrat Apple (EULA)": ["Apple agreement (EULA)", "اتفاقية Apple", "Apple-Vertrag (EULA)"],
+};
+
+/** Italien de l’écran Premium, des conditions et du mur télé. Non relu par un natif. */
+export const UI_STRINGS_PREMIUM_IT: Record<string, string> = {
+  "Zikru Premium": "Zikru Premium",
+  "Achat en attente d’approbation.": "Acquisto in attesa di approvazione.",
+  "Achat annulé. Aucun changement.": "Acquisto annullato. Nessuna modifica.",
+  "L’achat n’a pas abouti. Réessayez quand la connexion sera revenue. Votre droit déjà vérifié reste en place hors ligne.":
+    "L’acquisto non è andato a buon fine. Riprova quando la connessione sarà tornata. Un diritto già verificato resta disponibile offline.",
+  "Un abonnement d’un an, ou un achat unique à vie. Le prix affiché vient de l’App Store.":
+    "Un abbonamento di un anno, oppure un acquisto unico a vita. Il prezzo mostrato viene dall’App Store.",
+  "Premium est actif sur cet appareil.": "Premium è attivo su questo dispositivo.",
+  "Facturation en cours. L’accès reste ouvert le temps qu’Apple termine.":
+    "Fatturazione in corso. L’accesso resta aperto finché Apple non ha terminato.",
+  "Période de grâce. L’accès reste ouvert.": "Periodo di grazia. L’accesso resta aperto.",
+  "Ce qui est inclus": "Cosa è incluso",
+  "Créer vos propres zikrs, avec vos objectifs et vos répétitions.":
+    "Crea i tuoi zikr, con i tuoi obiettivi e le tue ripetizioni.",
+  "Créer des groupes : familles, cercles et programmes de groupe. Vous en êtes l’administrateur.":
+    "Crea gruppi: famiglie, circoli e programmi di gruppo. Ne sei l’amministratore.",
+  "Les appels, l’enseignement, le texte de leçon partagé et l’import par reconnaissance de texte, pour chaque participant.":
+    "Chiamate, insegnamento, testo della lezione condiviso e importazione tramite riconoscimento del testo, per ogni partecipante.",
+  "Ce qui reste gratuit": "Cosa resta gratuito",
+  "Le téléchargement de Zikru reste gratuit.": "Scaricare Zikru resta gratuito.",
+  "Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation.":
+    "Al-Fatiha e il juz’ ‘Amma restano gratuiti, con tutti gli strumenti di memorizzazione.",
+  "Rejoindre avec une invitation ou une demande acceptée reste gratuit, comme les horaires, la qibla, le Coran, l’adhan, le tasbih et les zikrs déjà inclus.":
+    "Unirsi con un invito o una richiesta accettata resta gratuito, come gli orari, la qibla, il Corano, l’adhan, il tasbih e gli zikr già inclusi.",
+  "Paiement sur le web": "Pagamento sul web",
+  "Le paiement web est préparé, mais aucune clé n’est branchée. Aucun montant ne peut être débité depuis le navigateur.":
+    "Il pagamento web è predisposto, ma nessuna chiave è collegata. Nessun importo può essere addebitato dal browser.",
+  "Sur le web, l’achat Premium n’est pas activé. Il s’achète dans l’application iPhone. La discussion, rejoindre un groupe et le compteur restent gratuits.":
+    "Sul web l’acquisto di Premium non è attivato. Si acquista nell’app iPhone. La discussione, unirsi a un gruppo e il contatore restano gratuiti.",
+  "Le prix s’affiche quand l’App Store répond. Aucun montant n’est écrit dans l’application.":
+    "Il prezzo compare quando l’App Store risponde. Nessun importo è scritto nell’applicazione.",
+  "Premium s’achète dans l’application iOS. Aucun paiement n’est proposé sur le web.":
+    "Premium si acquista nell’app iOS. Sul web non è proposto alcun pagamento.",
+  "Restauration terminée.": "Ripristino completato.",
+  "Aucun achat Premium à restaurer pour ce compte Apple.":
+    "Nessun acquisto Premium da ripristinare per questo account Apple.",
+  "S’abonner pour un an": "Abbonati per un anno",
+  "Acheter à vie": "Acquista a vita",
+  "Restaurer les achats": "Ripristina gli acquisti",
+  "Gérer l’abonnement": "Gestisci l’abbonamento",
+  "Le paiement est débité sur votre compte Apple à la confirmation. L’abonnement se renouvelle tout seul, sauf si vous l’annulez au moins 24 heures avant la fin de la période. Le renouvellement est débité dans les 24 heures qui précèdent la fin. Vous pouvez gérer ou annuler dans les réglages de votre compte App Store. Un achat à vie déjà fait reste valable, sans renouvellement.":
+    "Il pagamento viene addebitato sul tuo account Apple alla conferma. L’abbonamento si rinnova da solo, salvo disdetta almeno 24 ore prima della fine del periodo. Il rinnovo viene addebitato nelle 24 ore che precedono la fine. Puoi gestirlo o annullarlo nelle impostazioni del tuo account App Store. Un acquisto a vita già effettuato resta valido, senza rinnovo.",
+  "Politique de confidentialité": "Informativa sulla privacy",
+  "Conditions d’utilisation": "Condizioni d’uso",
+  "Contrat Apple (EULA)": "Contratto Apple (EULA)",
+  "Conditions d’utilisation de Zikru Premium": "Condizioni d’uso di Zikru Premium",
+  "Zikru Premium est un abonnement d’un an ou un achat unique à vie, traité par Apple. Zikru ne reçoit pas votre carte bancaire.":
+    "Zikru Premium è un abbonamento di un anno oppure un acquisto unico a vita, gestito da Apple. Zikru non riceve la tua carta.",
+  "Il débloque la création de zikrs personnels, la création de groupes, et la mémorisation des sourates 2 à 77. Le reste de l’application reste gratuit.":
+    "Sblocca la creazione di zikr personali, la creazione di gruppi e la memorizzazione delle sure da 2 a 77. Il resto dell’applicazione resta gratuito.",
+  "Vous pouvez restaurer cet achat sur vos appareils avec le même compte Apple, depuis l’écran Premium.":
+    "Puoi ripristinare questo acquisto sui tuoi dispositivi con lo stesso account Apple, dalla schermata Premium.",
+  "Le contrat de licence standard d’Apple s’applique à l’application.":
+    "Il contratto di licenza standard di Apple si applica all’applicazione.",
+  "Éditeur : Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Suisse.":
+    "Editore: Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Svizzera.",
+  "Chargement…": "Caricamento…",
+  "Retour": "Indietro",
+  "Même identifiant Apple que sur iPhone": "Lo stesso ID Apple dell’iPhone",
+  "Pas de connexion. Réessayez quand vous serez en ligne.":
+    "Nessuna connessione. Riprova quando sarai online.",
 };

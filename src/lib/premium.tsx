@@ -6,8 +6,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useLatest } from '@/ui/use-latest';
 import { AppState, Platform } from 'react-native';
 import { createdAnyServerGroup } from './community/api';
-import { registerUiStrings } from './l10n';
-import { UI_STRINGS_PREMIUM } from './ui-strings-premium';
+import { registerUiIt, registerUiStrings } from './l10n';
+import { UI_STRINGS_PREMIUM, UI_STRINGS_PREMIUM_IT } from './ui-strings-premium';
 import { premiumStore } from './premium-store';
 import { afterInteractive } from './startup-defer';
 import {
@@ -29,6 +29,7 @@ import { useZikrs } from './zikrs';
 import { useAuth } from './community/auth';
 
 registerUiStrings(UI_STRINGS_PREMIUM);
+registerUiIt(UI_STRINGS_PREMIUM_IT);
 
 const KEY = 'premium-entitlement-v1';
 

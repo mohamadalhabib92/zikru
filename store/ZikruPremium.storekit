@@ -10,12 +10,12 @@
       "internalID" : "LIFETIME",
       "localizations" : [
         {
-          "description" : "Achat unique à vie. Créer ses zikrs et ses groupes. Le reste de Zikru reste gratuit.",
+          "description" : "Premium à vie. Sourates 2 à 77 : mémorisation Premium.",
           "displayName" : "Zikru Premium à vie",
           "locale" : "fr_CH"
         },
         {
-          "description" : "One-time lifetime purchase. Create your zikrs and groups. The rest of Zikru stays free.",
+          "description" : "Lifetime Premium. Memorizing surahs 2-77 needs Premium.",
           "displayName" : "Zikru Premium lifetime",
           "locale" : "en_US"
         }
@@ -97,12 +97,12 @@
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "Abonnement d’un an, renouvelé sauf annulation. La mémorisation reste gratuite.",
+              "description" : "Abonnement d’un an, renouvelé sauf annulation. Sourates 2 à 77 : mémorisation Premium.",
               "displayName" : "Zikru Premium un an",
               "locale" : "fr_CH"
             },
             {
-              "description" : "One-year subscription, renews unless cancelled. Memorisation stays free.",
+              "description" : "One-year subscription, renews unless cancelled. Memorizing surahs 2-77 needs Premium.",
               "displayName" : "Zikru Premium yearly",
               "locale" : "en_US"
             }

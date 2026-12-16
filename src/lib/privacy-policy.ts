@@ -137,7 +137,7 @@ const fr: Policy = {
       li: [
         'Zikru Premium est un abonnement d’un an ou un achat unique à vie, traité par Apple (App Store). Le même type d’achat pourra plus tard passer par Google Play. Un achat à vie déjà fait reste valable. Zikru ne reçoit ni numéro de carte ni coordonnées bancaires.',
         'L’application mémorise sur l’appareil que Premium est débloqué (identifiant du produit et identifiant de transaction), pour que l’accès reste disponible hors ligne. Dans cette version, ce reçu n’est pas envoyé aux serveurs de Zikru.',
-        'Apple conserve l’historique d’achat selon ses propres règles. Cet achat sert uniquement à débloquer la création de zikrs personnels et de groupes. Il n’est pas utilisé pour la publicité ni pour le pistage.',
+        'Apple conserve l’historique d’achat selon ses propres règles. Cet achat débloque la création de zikrs personnels, la création de groupes, et la mémorisation des sourates 2 à 77. Al-Fatiha et le juz’ ‘Amma restent gratuits. Il n’est pas utilisé pour la publicité ni pour le pistage.',
       ],
     },
     {
@@ -273,7 +273,7 @@ const en: Policy = {
       li: [
         'Zikru Premium is a one-year subscription or a one-time lifetime purchase processed by Apple (App Store). The same kind of purchase may later go through Google Play. A lifetime purchase already made stays valid. Zikru does not receive a card number or bank details.',
         'The app remembers on the device that Premium is unlocked (product identifier and transaction identifier), so access stays available offline. In this version, that receipt is not sent to Zikru’s servers.',
-        'Apple keeps the purchase history under its own rules. The purchase only unlocks creating personal zikrs and creating groups. It is not used for advertising or tracking.',
+        'Apple keeps the purchase history under its own rules. The purchase unlocks creating personal zikrs, creating groups, and memorizing surahs 2 to 77. Al-Fatiha and Juz’ ‘Amma stay free. It is not used for advertising or tracking.',
       ],
     },
     {
@@ -410,7 +410,7 @@ const ar: Policy = {
       li: [
         'ذكرو بريميوم اشتراك لسنة أو شراء واحد مدى الحياة تعالجه Apple (آب ستور). ويمكن لاحقًا أن يمر النوع نفسه عبر Google Play. ويبقى الشراء مدى الحياة الذي تم سابقًا صالحًا. لا يتلقى ذكرو رقم البطاقة ولا بيانات مصرفية.',
         'يتذكر التطبيق على الجهاز أن بريميوم مفتوح (معرّف المنتج ومعرّف العملية)، ليبقى الوصول متاحًا دون اتصال. في هذه النسخة لا يُرسَل هذا الإيصال إلى خوادم ذكرو.',
-        'تحتفظ Apple بسجل الشراء وفق قواعدها. ولا يُستخدم هذا الشراء إلا لفتح إنشاء الأذكار الشخصية وإنشاء المجموعات. ولا يُستعمل للإعلان ولا للتتبّع.',
+        'تحتفظ Apple بسجل الشراء وفق قواعدها. يفتح هذا الشراء إنشاء الأذكار الشخصية وإنشاء المجموعات وحفظ السور من 2 إلى 77. وتبقى الفاتحة وجزء عمّ مجانيين. ولا يُستعمل للإعلان ولا للتتبّع.',
       ],
     },
     {
