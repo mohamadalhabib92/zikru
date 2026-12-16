@@ -12,6 +12,17 @@ assert.equal(M.shouldUseSidebar(900, false), false, 'l’iPad étroit garde les 
 M.setIosAppOnMac(true);
 assert.equal(M.shouldUseSidebar(900, true), true);
 assert.equal(M.shouldUseSidebar(899, true), false);
+assert.equal(M.shouldUseSidebar(834, false), false, 'iPad 11 portrait : onglets');
+assert.equal(M.shouldUseSidebar(768, false), false, 'iPad portrait étroit : onglets');
+assert.equal(M.shouldUseSidebar(320, false), false, 'Slide Over : onglets');
+assert.equal(M.shouldUseSidebar(678, false), false, 'Split View moitié : onglets');
+assert.equal(M.shouldUseSidebar(1194, false), true, 'iPad 11 paysage : barre');
+assert.equal(M.shouldUseSidebar(1366, false), true, 'iPad 12,9 paysage : barre');
+assert.equal(M.sidebarChromeWidth(1024, false), M.SIDEBAR_WIDTH);
+assert.equal(M.sidebarChromeWidth(834, false), 0);
+assert.equal(M.sidebarChromeWidth(320, false), 0);
+assert.ok(M.sidebarChromeWidth(1194, false) <= M.SIDEBAR_WIDTH);
+assert.ok(1194 - M.sidebarChromeWidth(1194, false) >= M.SIDEBAR_CONTENT_MIN);
 assert.equal(M.sidebarMin(true), 900);
 assert.equal(M.sidebarMin(false), 1024);
 assert.equal(M.CONTENT_MAX >= 900 && M.CONTENT_MAX <= 1100, true);

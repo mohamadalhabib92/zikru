@@ -12,7 +12,7 @@ export default function TermsScreen() {
         <Muted>{L('Zikru Premium est un abonnement d’un an ou un achat unique à vie, traité par Apple. Zikru ne reçoit pas votre carte bancaire.')}</Muted>
         <Spacer />
         <Muted>{L('Un abonnement d’un an, ou un achat unique à vie. Le prix affiché vient de l’App Store.')}</Muted>
-        <Muted>{L('Il débloque seulement la création de zikrs personnels et la création de groupes. Le reste de l’application reste gratuit.')}</Muted>
+        <Muted>{L('Il débloque la création de zikrs personnels, la création de groupes, et la mémorisation des sourates 2 à 77. Le reste de l’application reste gratuit.')}</Muted>
         <Muted>{L('Al-Fatiha et le juz’ ‘Amma restent gratuits, avec tous les outils de mémorisation.')}</Muted>
         <Spacer />
         <Muted>{L('Vous pouvez restaurer cet achat sur vos appareils avec le même compte Apple, depuis l’écran Premium.')}</Muted>

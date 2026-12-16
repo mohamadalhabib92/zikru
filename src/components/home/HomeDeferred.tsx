@@ -202,7 +202,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
         ))}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${tr.streak} : ${st} ${tr.days}. ${L('{n} dhikr', { n: dhikrToday })}`}
+          accessibilityLabel={`${tr.streak} : ${st} ${tr.days}. ${L('{n} dhikr', { n: dhikrToday })}`} accessibilityHint={`${tr.streak} : ${st} ${tr.days}. ${L('{n} dhikr', { n: dhikrToday })}`}
           onPress={go('/journey')}
           style={({ pressed }) => ({ flex: 1, backgroundColor: b.goldSoft, borderRadius: 18, padding: 12, alignItems: 'center', justifyContent: 'center', gap: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: isGlass() ? glassHairline() : 'transparent', opacity: pressed ? 0.9 : 1 })}
         >
@@ -213,7 +213,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
           </Text>
         </Pressable>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={L('Constance')} onPress={go('/constance')} style={{ minHeight: 44, justifyContent: 'center' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={L('Constance')} accessibilityHint={L('Constance')} onPress={go('/constance')} style={{ minHeight: 44, justifyContent: 'center' }}>
         <Text style={{ color: b.teal, fontWeight: '800' }}>{L('Constance')} →</Text>
       </Pressable>
     </FadeIn>
@@ -235,7 +235,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
       <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={surah ? L('Continuer la lecture : {s}, verset {a}', { s: surah[2], a: quranLast!.ayah }) : L('Commencer la lecture du Coran')}
+          accessibilityLabel={surah ? L('Continuer la lecture : {s}, verset {a}', { s: surah[2], a: quranLast!.ayah }) : L('Commencer la lecture du Coran')} accessibilityHint={surah ? L('Continuer la lecture : {s}, verset {a}', { s: surah[2], a: quranLast!.ayah }) : L('Commencer la lecture du Coran')}
           onPress={go(lastHref)}
           style={({ pressed }) => ({ flex: 1, minWidth: 150, backgroundColor: b.hero, borderRadius: 18, padding: 14, gap: 6, opacity: pressed ? 0.92 : 1 })}
         >
@@ -290,7 +290,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
           <Pressable
             key={r.title + i}
             accessibilityRole="button"
-            accessibilityLabel={`${r.title}. ${r.sub}`}
+            accessibilityLabel={`${r.title}. ${r.sub}`} accessibilityHint={`${r.title}. ${r.sub}`}
             onPress={go(r.href)}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: i ? 1 : 0, borderTopColor: b.line, opacity: pressed ? 0.7 : 1 })}
           >
@@ -337,7 +337,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
           ))}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={L('Composer un zikr')}
+            accessibilityLabel={L('Composer un zikr')} accessibilityHint={L('Composer un zikr')}
             onPress={composeZikr}
             style={({ pressed }) => ({ width: 120, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: b.line, alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.8 : 1 })}
           >
@@ -404,7 +404,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
           <Pressable
             key={x.label}
             accessibilityRole="button"
-            accessibilityLabel={x.label}
+            accessibilityLabel={x.label} accessibilityHint={x.label}
             onPress={go(x.href)}
             style={({ pressed }) => ({ alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 16, backgroundColor: pressed ? alpha(x.color, 0.08) : 'transparent' })}
           >
@@ -438,7 +438,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
             <Text style={{ color: b.ink, fontSize: 15, lineHeight: 23 }}>{reflection}</Text>
             <LMuted style={{ marginTop: 6 }}>Un mot de Bilal · {tr.reflection}</LMuted>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={L('Nouvelle réflexion')} onPress={() => void refresh(true)} hitSlop={8} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={L('Nouvelle réflexion')} accessibilityHint={L('Nouvelle réflexion')} onPress={() => void refresh(true)} hitSlop={8} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
             {aiBusy ? <ActivityIndicator color={b.inkMuted} size="small" /> : <Ionicons name="refresh" size={20} color={b.inkMuted} />}
           </Pressable>
         </View>
@@ -451,10 +451,10 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
               <Text style={{ color: b.ink, fontWeight: '800', fontSize: 16 }}>{pt.weather_title}</Text>
               <LMuted>{pt.weather_text}</LMuted>
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-                <Pressable accessibilityRole="button" accessibilityLabel={pt.weather_accept} onPress={() => choose('weather', true)} style={{ backgroundColor: b.green, borderRadius: 18, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' }}>
+                <Pressable accessibilityRole="button" accessibilityLabel={pt.weather_accept} accessibilityHint={pt.weather_accept} onPress={() => choose('weather', true)} style={{ backgroundColor: b.green, borderRadius: 18, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' }}>
                   <Text style={{ color: b.onGreen, fontWeight: '700' }}>{pt.weather_accept}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={pt.weather_decline} onPress={() => choose('weather', false)} style={{ borderRadius: 18, borderWidth: 1, borderColor: b.line, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' }}>
+                <Pressable accessibilityRole="button" accessibilityLabel={pt.weather_decline} accessibilityHint={pt.weather_decline} onPress={() => choose('weather', false)} style={{ borderRadius: 18, borderWidth: 1, borderColor: b.line, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' }}>
                   <Text style={{ color: b.ink, fontWeight: '600' }}>{pt.weather_decline}</Text>
                 </Pressable>
               </View>
@@ -474,7 +474,7 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
           ) : wErr ? (
             <View style={{ gap: 4 }}>
               <LMuted>Météo indisponible hors ligne</LMuted>
-              <Pressable accessibilityRole="button" accessibilityLabel={L('Réessayer')} onPress={() => setWeatherTry((n) => n + 1)} hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L('Réessayer')} accessibilityHint={L('Réessayer')} onPress={() => setWeatherTry((n) => n + 1)} hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
                 <Text style={{ color: b.green, fontWeight: '700' }}>{L('Réessayer')}</Text>
               </Pressable>
             </View>

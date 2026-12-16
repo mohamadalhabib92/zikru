@@ -329,7 +329,7 @@ export default function Discussion() {
             key={s.id}
             onPress={() => router.push(`/live/${s.id}`)}
             accessibilityRole="button"
-            accessibilityLabel={L('Rejoindre le zikr en direct : {title}', { title: s.title })}
+            accessibilityLabel={L('Rejoindre le zikr en direct : {title}', { title: s.title })} accessibilityHint={L('Rejoindre le zikr en direct : {title}', { title: s.title })}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, backgroundColor: t.successBg }}
           >
             <Ionicons name="radio-outline" size={18} color={t.success} />
@@ -485,7 +485,7 @@ export default function Discussion() {
                 <Pressable
                   onPress={send}
                   accessibilityRole="button"
-                  accessibilityLabel={L('Envoyer')}
+                  accessibilityLabel={L('Envoyer')} accessibilityHint={L('Envoyer')}
                   accessibilityState={{ disabled: !draft.trim() }}
                   style={({ pressed }) => ({
                     width: 44,

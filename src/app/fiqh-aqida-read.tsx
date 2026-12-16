@@ -79,7 +79,7 @@ export default function AqidaRead() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, maxWidth: 760, width: '100%', alignSelf: 'center', gap: 12 }}>
         <Flag text={AQIDA_SCHOLAR_FLAG} />
         {section.sanusi ? <Text style={{ color: b.brown, fontWeight: '800' }}>{L('Bloc distinct : structure d’Umm al-Barāhīn. Ce n’est pas un vers d’Ibn ʿĀshir.')}</Text> : null}
-        <Pressable accessibilityRole="button" onPress={() => setShowAr((v) => !v)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={showAr ? L('Masquer l’arabe') : L('Afficher l’arabe')} accessibilityHint={showAr ? L('Masquer l’arabe') : L('Afficher l’arabe')} onPress={() => setShowAr((v) => !v)} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ color: b.green, fontWeight: '800' }}>{showAr ? L('Masquer l’arabe') : L('Afficher l’arabe')}</Text>
         </Pressable>
         {section.verses.map((n) => {
@@ -91,10 +91,10 @@ export default function AqidaRead() {
               <Block role="matn" map={verse.translation} locale="ar" showArabic={showAr ? verse.arabic : undefined} />
               {locale !== 'ar' ? <Block role="translation" map={verse.translation} locale={locale} /> : null}
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-                <Pressable accessibilityRole="button" onPress={() => read(verse.translation)} style={{ flex: 1, backgroundColor: b.green, borderRadius: 10, padding: 10, alignItems: 'center' }}>
+                <Pressable accessibilityRole="button" accessibilityLabel={L('Lire à voix haute')} accessibilityHint={L('Lire à voix haute')} onPress={() => read(verse.translation)} style={{ flex: 1, minHeight: 44, backgroundColor: b.green, borderRadius: 10, padding: 10, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: '#fff', fontWeight: '800' }}>{L('Lire à voix haute')}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" onPress={() => premiumOk() && setOpenNote(noteOpen ? null : n)} style={{ flex: 1, backgroundColor: b.brown, borderRadius: 10, padding: 10, alignItems: 'center' }}>
+                <Pressable accessibilityRole="button" accessibilityLabel={L('Expliquer ce passage')} accessibilityHint={L('Expliquer ce passage')} onPress={() => premiumOk() && setOpenNote(noteOpen ? null : n)} style={{ flex: 1, minHeight: 44, backgroundColor: b.brown, borderRadius: 10, padding: 10, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: '#fff', fontWeight: '800' }}>{L('Expliquer ce passage')}</Text>
                 </Pressable>
               </View>
@@ -112,7 +112,7 @@ export default function AqidaRead() {
             <Text style={{ color: b.ink, fontWeight: '800' }}>{a.opposite.arabic}</Text>
             <Text style={{ color: b.inkMuted, fontSize: 12 }}>{a.opposite.sourceRef}</Text>
             <Flag text={a.opposite.scholarFlag} />
-            <Pressable accessibilityRole="button" onPress={() => premiumOk() && setOpenNote(openNote === a.id ? null : a.id)} style={{ backgroundColor: b.brown, borderRadius: 10, padding: 10, alignItems: 'center' }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={L('Expliquer ce passage')} accessibilityHint={L('Expliquer ce passage')} onPress={() => premiumOk() && setOpenNote(openNote === a.id ? null : a.id)} style={{ minHeight: 44, backgroundColor: b.brown, borderRadius: 10, padding: 10, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: '#fff', fontWeight: '800' }}>{L('Expliquer ce passage')}</Text>
             </Pressable>
             {openNote === a.id ? (
@@ -120,7 +120,7 @@ export default function AqidaRead() {
                 <Text style={{ color: b.brown, fontWeight: '800' }}>{L('Commentaire — ce n’est pas le matn')}</Text>
                 <Text style={{ color: b.ink, lineHeight: 24 }}>{resolveSlot(a.gloss, locale).text}</Text>
                 <Flag text={resolveSlot(a.gloss, locale).flag} />
-                <Pressable accessibilityRole="button" onPress={() => read(a.gloss)}>
+                <Pressable accessibilityRole="button" accessibilityLabel={L('Lire à voix haute')} accessibilityHint={L('Lire à voix haute')} onPress={() => read(a.gloss)} style={{ minHeight: 44, justifyContent: 'center' }}>
                   <Text style={{ color: b.green, fontWeight: '800' }}>{L('Lire à voix haute')}</Text>
                 </Pressable>
               </View>
@@ -133,7 +133,7 @@ export default function AqidaRead() {
           </Text>
         ) : null}
       </ScrollView>
-      <Pressable accessibilityRole="button" onPress={() => void Speech.stop()} style={{ position: 'absolute', right: 16, bottom: 16, backgroundColor: b.paper, borderRadius: 20, padding: 10, borderWidth: 1, borderColor: b.line }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={L('Arrêter')} accessibilityHint={L('Arrêter')} onPress={() => void Speech.stop()} style={{ position: 'absolute', right: 16, bottom: 16, minWidth: 44, minHeight: 44, backgroundColor: b.paper, borderRadius: 22, padding: 10, borderWidth: 1, borderColor: b.line, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name="stop" size={22} color={b.ink} />
       </Pressable>
     </View>

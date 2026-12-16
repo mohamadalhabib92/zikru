@@ -125,7 +125,7 @@ export default function TasbihScreen() {
           <Pressable
             onPress={tap}
             accessibilityRole="button"
-            accessibilityLabel={`${tr.tap_to_count}. ${tasbih.count} / ${tasbih.target || '∞'}`}
+            accessibilityLabel={`${tr.tap_to_count}. ${tasbih.count} / ${tasbih.target || '∞'}`} accessibilityHint={`${tr.tap_to_count}. ${tasbih.count} / ${tasbih.target || '∞'}`}
             style={{ width: ring, height: ring, borderRadius: ring / 2, alignItems: 'center', justifyContent: 'center' }}
           >
             <ProgressRing size={ring} stroke={10} progress={progress} color={done ? b.gold : t.primary}>

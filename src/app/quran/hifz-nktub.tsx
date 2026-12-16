@@ -253,7 +253,7 @@ function GradeRow({ pal, onGrade }: { pal: Pal; onGrade: (g: Grade) => void }) {
         <Pressable
           key={x.g}
           accessibilityRole="button"
-          accessibilityLabel={L('{x} : prochaine révision {s}', { x: L(x.label), s: L(x.sub) })}
+          accessibilityLabel={L('{x} : prochaine révision {s}', { x: L(x.label), s: L(x.sub) })} accessibilityHint={L('{x} : prochaine révision {s}', { x: L(x.label), s: L(x.sub) })}
           onPress={() => onGrade(x.g)}
           style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(x.color, pressed ? 0.3 : 0.15), borderWidth: 1, borderColor: alpha(x.color, 0.5) })}
         >

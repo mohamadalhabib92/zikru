@@ -69,11 +69,11 @@ export default function Habits() {
                     🔥 {s} j · {h.done.length} fois au total
                   </Text>
                 </View>
-                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: ok }} aria-checked={ok} accessibilityLabel={L('{x} fait aujourd’hui', { x: h.title })} onPress={() => g.toggleHabit(h.id)} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: TEAL, backgroundColor: ok ? TEAL : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: ok }} aria-checked={ok} accessibilityLabel={L('{x} fait aujourd’hui', { x: h.title })} accessibilityHint={L('{x} fait aujourd’hui', { x: h.title })} onPress={() => g.toggleHabit(h.id)} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: TEAL, backgroundColor: ok ? TEAL : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   {ok ? <Ionicons name="checkmark" size={24} color="#fff" /> : null}
                 </Pressable>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={L('Supprimer {x}', { x: h.title })} onPress={() => confirm(L('Supprimer « {x} » ?', { x: h.title }), () => g.removeHabit(h.id))} style={{ alignSelf: 'flex-end', marginTop: 4, padding: 4 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L('Supprimer {x}', { x: h.title })} accessibilityHint={L('Supprimer {x}', { x: h.title })} onPress={() => confirm(L('Supprimer « {x} » ?', { x: h.title }), () => g.removeHabit(h.id))} style={{ minHeight: 44, alignSelf: 'flex-end', marginTop: 4, padding: 4 }}>
                 <Text style={{ color: b.inkMuted, fontSize: 12 }}>Supprimer</Text>
               </Pressable>
             </LCard>

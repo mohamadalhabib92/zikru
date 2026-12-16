@@ -88,7 +88,7 @@ export function DayGrid({ days, render, selected, onSelect, label }: { days: str
             key={k}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={r.a11y}
+            accessibilityLabel={r.a11y} accessibilityHint={r.a11y}
             onPress={() => {
               softHaptic('select');
               onSelect(k);

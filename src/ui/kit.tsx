@@ -1,7 +1,7 @@
 import { useMiniPlayerInset } from '@/lib/recitation-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, I18nManager, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { GlassLayers, raisedShadow, useGlassLook } from './glass';
 import { currentFinish, currentScheme, elevation, isDark, isGlass, space, theme as t, type as typo, type Scheme } from './theme';
 import { isRTL } from '@/lib/i18n';
 import { L, useUiLang } from "@/lib/l10n";
+import { BUTTON_LABEL_LINES, BUTTON_MIN_HEIGHT } from '@/lib/button-metrics';
 import { isIosAppOnMac } from '@/lib/mac';
 import { KbInput } from './keyboard-done';
 
@@ -85,7 +86,7 @@ export function Card({ children, style, onPress, accessibilityLabel }: { childre
     const inner = <View style={[{ padding: 16 }, style]}>{children}</View>;
     if (onPress)
       return (
-        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel} style={({ pressed }) => [{ marginBottom: 12, borderRadius: 18 }, pressed && { opacity: 0.92 }]}>
+        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel} accessibilityHint={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel} style={({ pressed }) => [{ marginBottom: 12, borderRadius: 18, minHeight: 44 }, pressed && { opacity: 0.92 }]}>
           <GlassLayers radius={18}>{inner}</GlassLayers>
         </Pressable>
       );
@@ -96,10 +97,10 @@ export function Card({ children, style, onPress, accessibilityLabel }: { childre
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel}
+        accessibilityLabel={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel} accessibilityHint={typeof accessibilityLabel === "string" ? L(accessibilityLabel) : accessibilityLabel}
         style={(state) => {
           const { pressed, hovered, focused } = state as { pressed: boolean; hovered?: boolean; focused?: boolean };
-          return [S().card, pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] }, (hovered || focused) && { borderColor: t.primary }, style];
+          return [S().card, { minHeight: 44 }, pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] }, (hovered || focused) && { borderColor: t.primary }, style];
         }}
       >
         {children}
@@ -163,6 +164,7 @@ export function Button({
       onBlur={() => setFocused(false)}
       accessibilityRole="button"
       accessibilityLabel={L(accessibilityLabel ?? title)}
+      accessibilityHint={L(accessibilityLabel ?? title)}
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       hitSlop={6}
       style={(state) => {
@@ -189,7 +191,14 @@ export function Button({
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={fg} /> : null}
-          <Text maxFontSizeMultiplier={1.35} style={[S().btnText, small && { fontSize: 14 }, { color: fg }]}>{title}</Text>
+          <Text
+            maxFontSizeMultiplier={2}
+            numberOfLines={BUTTON_LABEL_LINES}
+            adjustsFontSizeToFit={false}
+            style={[S().btnText, small && { fontSize: 14 }, { color: fg, writingDirection: I18nManager.isRTL ? 'rtl' : 'ltr' }]}
+          >
+            {title}
+          </Text>
         </>
       )}
     </Pressable>
@@ -202,6 +211,7 @@ export function IconButton({ icon, onPress, label, color = t.text, size = 22 }: 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={typeof label === "string" ? L(label) : label}
+      accessibilityHint={typeof label === "string" ? L(label) : label}
       hitSlop={4}
       // La boîte suit la taille de l’icône (≥ 44 pt) : une icône de 64 pt dans une boîte fixe de 44 pt était rognée sur iOS.
       style={(state) => {
@@ -223,6 +233,7 @@ export function Chip({ label, active, onPress, color, suggested }: { label: stri
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={L(label)}
+      accessibilityHint={L(label)}
       accessibilityState={{ selected: !!active }}
       style={(state) => {
         const { pressed, hovered, focused } = state as { pressed: boolean; hovered?: boolean; focused?: boolean };
@@ -287,7 +298,8 @@ export function Segmented<T extends string | number>({ options, value, onChange,
               key={String(o.value)}
               onPress={() => onChange(o.value)}
               accessibilityRole="radio"
-              accessibilityLabel={o.label}
+              accessibilityLabel={L(o.label)}
+              accessibilityHint={L(o.label)}
               accessibilityState={{ checked: on }} aria-checked={on}
               style={[S().segItem, on && { backgroundColor: t.surface, ...(glass && !fx.tv ? raisedShadow(false, fx.motion) : shadow(1)) }]}
             >
@@ -307,6 +319,7 @@ export function Toggle({ label, value, onChange, hint }: { label: string; value:
       accessibilityRole="switch"
       accessibilityState={{ checked: value }} aria-checked={value}
       accessibilityLabel={typeof label === "string" ? L(label) : label}
+      accessibilityHint={typeof label === "string" ? L(label) : label}
       style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 12 }}
     >
       <View style={{ flex: 1 }}>
@@ -356,6 +369,7 @@ export function ListItem({ title, subtitle, right, icon, onPress }: { title: str
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={onPress ? (subtitle ? `${L(title)}. ${L(subtitle)}` : L(title)) : undefined}
+      accessibilityHint={onPress ? L('Ouvrir') : undefined}
       style={({ pressed }) => [S().li, pressed && { backgroundColor: t.surfaceAlt }]}
     >
       {icon ? (
@@ -434,21 +448,22 @@ const makeStyles = () => StyleSheet.create({
     ...shadow(1),
   },
   btn: {
-    minHeight: 48,
-    minWidth: 44,
+    minHeight: Math.max(48, BUTTON_MIN_HEIGHT),
+    minWidth: BUTTON_MIN_HEIGHT,
     paddingHorizontal: 18,
     borderRadius: t.radius - 2,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     maxWidth: '100%',
     paddingVertical: 8,
     flexShrink: 1,
   },
-  btnSmall: { minHeight: 44, paddingHorizontal: 14 },
-  // flexShrink : un libellé long (allemand, arabe, Dynamic Type) passe à la ligne au lieu d'être rogné.
-  btnText: { fontSize: 16, fontWeight: '700', letterSpacing: 0.2, flexShrink: 1, textAlign: 'center' },
+  btnSmall: { minHeight: BUTTON_MIN_HEIGHT, paddingHorizontal: 14 },
+  // Le libellé passe sur deux lignes. La police ne rétrécit pas.
+  btnText: { fontSize: 16, fontWeight: '700', letterSpacing: 0.2, flexGrow: 1, flexShrink: 1, textAlign: 'center' },
   iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 44, maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start' },

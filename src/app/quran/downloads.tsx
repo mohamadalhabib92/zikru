@@ -142,7 +142,7 @@ export default function Downloads() {
           );
         })}
 
-        <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(RECITATION_SOURCE.url)} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Pressable accessibilityRole="link" accessibilityLabel={RECITATION_SOURCE.name} accessibilityHint={RECITATION_SOURCE.name} onPress={() => void Linking.openURL(RECITATION_SOURCE.url)} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ color: b.inkMuted, fontSize: 12 }}>
             {L('Source audio : {s}. Les fichiers restent sur cet appareil et ne sont pas partagés. Conditions de réutilisation hors ligne : {l}.', { s: RECITATION_SOURCE.name, l: RECITATION_SOURCE.licence })}
           </Text>
@@ -163,7 +163,7 @@ function Bar({ v }: { v: number }) {
 function Btn({ icon, label, onPress, danger, disabled }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; danger?: boolean; disabled?: boolean }) {
   const c = danger ? t.danger : b.green;
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: alpha(c, 0.4), opacity: disabled ? 0.5 : pressed ? 0.8 : 1 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: alpha(c, 0.4), opacity: disabled ? 0.5 : pressed ? 0.8 : 1 })}>
       <Ionicons name={icon} size={18} color={c} />
       <Text style={{ color: c, fontWeight: '700' }}>{label}</Text>
     </Pressable>
@@ -172,7 +172,7 @@ function Btn({ icon, label, onPress, danger, disabled }: { icon: keyof typeof Io
 
 function IconBtn({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? alpha(b.green, 0.1) : 'transparent' })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={label} onPress={onPress} hitSlop={4} style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? alpha(b.green, 0.1) : 'transparent' })}>
       <Ionicons name={icon} size={20} color={b.green} />
     </Pressable>
   );

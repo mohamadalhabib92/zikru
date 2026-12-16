@@ -54,7 +54,7 @@ export default function Tajwid() {
         const c = l.group === 'izhar' || l.group === 'qamariyya' ? b.ink : colorOf(l.group);
         return (
           <View key={l.id} style={{ backgroundColor: b.paper, borderRadius: 18, borderWidth: 1, borderColor: b.line, overflow: 'hidden' }}>
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={l.title} onPress={() => { softHaptic('select'); setOpen(on ? null : l.id); }} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 }}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={l.title} accessibilityHint={l.title} onPress={() => { softHaptic('select'); setOpen(on ? null : l.id); }} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c }} />
               <Text style={{ flex: 1, color: b.ink, fontWeight: '800', fontSize: 15 }}>{l.title}</Text>
               <Text {...arLang} style={{ fontFamily: fonts.arabic, color: b.inkMuted, fontSize: 16 }}>{l.ar}</Text>
@@ -89,6 +89,8 @@ export default function Tajwid() {
               <Pressable
                 key={o}
                 accessibilityRole="button"
+                accessibilityLabel={L(lessonTitle(o))}
+                accessibilityHint={L('Ouvrir')}
                 accessibilityState={{ selected: answer === o, disabled: answer != null }}
                 onPress={() => {
                   if (answer != null) return;
@@ -172,7 +174,7 @@ function ColouredSection() {
             {quiz.options.map((o) => {
               const st = answer == null ? null : o === quiz.answer ? 'ok' : o === answer ? 'bad' : null;
               return (
-                <Pressable key={o} accessibilityRole="button" onPress={() => { if (answer == null) { setAnswer(o); softHaptic(o === quiz.answer ? 'success' : 'medium'); } }} style={{ minHeight: 48, minWidth: 120, flexGrow: 1, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, borderWidth: st ? 2 : 1, borderColor: st === 'ok' ? b.green : st === 'bad' ? b.rust : b.line }}>
+                <Pressable key={o} accessibilityRole="button" accessibilityLabel={L(GROUP_LABEL[o as RuleGroup])} accessibilityHint={L('Ouvrir')} onPress={() => { if (answer == null) { setAnswer(o); softHaptic(o === quiz.answer ? 'success' : 'medium'); } }} style={{ minHeight: 48, minWidth: 120, flexGrow: 1, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, borderWidth: st ? 2 : 1, borderColor: st === 'ok' ? b.green : st === 'bad' ? b.rust : b.line }}>
                   <Text style={{ color: b.ink, fontWeight: '700', textAlign: 'center' }}>{L(GROUP_LABEL[o as RuleGroup]) + (st === 'ok' ? ' ✓' : '')}</Text>
                 </Pressable>
               );

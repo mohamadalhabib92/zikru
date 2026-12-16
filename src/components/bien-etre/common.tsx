@@ -159,7 +159,7 @@ export function Choice<T extends string | number>({
             key={String(o.value)}
             accessibilityRole="radio"
             accessibilityState={{ selected: on, checked: on }} aria-checked={on}
-            accessibilityLabel={L(o.label) + (o.sub ? ", " + L(o.sub) : "")}
+            accessibilityLabel={L(o.label) + (o.sub ? ", " + L(o.sub) : "")} accessibilityHint={L(o.label) + (o.sub ? ", " + L(o.sub) : "")}
             onPress={() => {
               softHaptic("select");
               onChange(o.value);

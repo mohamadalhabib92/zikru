@@ -211,7 +211,7 @@ export default function Constance() {
             <Button title={L('Voir Premium')} variant="secondary" onPress={() => router.push('/premium')} />
           </LCard>
         )}
-        <Pressable accessibilityRole="button" accessibilityLabel={L('Objectifs du jour')} onPress={() => router.push('/goals')} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={L('Objectifs du jour')} accessibilityHint={L('Objectifs du jour')} onPress={() => router.push('/goals')} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ color: b.teal, fontWeight: '800' }}>{L('Objectifs du jour')} →</Text>
         </Pressable>
       </View>

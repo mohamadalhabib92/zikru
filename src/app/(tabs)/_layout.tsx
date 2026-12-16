@@ -2,7 +2,8 @@ import { Redirect, Tabs } from 'expo-router';
 import { useEffect, useState, type ComponentType } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { TVPressable, type TVPressableProps } from '@/ui/tv-pressable';
-import { hasSidebar, SIDEBAR_WIDTH } from '@/ui/ds';
+import { sidebarChromeWidth } from '@/lib/mac';
+import { isIosAppOnMac } from '@/lib/mac';
 import { Ionicons, type IconName } from '@/ui/kit';
 import { afterInteractive } from '@/lib/startup-defer';
 import { useOnboardingGate } from '@/lib/use-onboarding-gate';
@@ -32,7 +33,8 @@ export default function TabsLayout() {
   const { width } = useWindowDimensions();
   const glass = isGlass();
   // iPad paysage / grand iPad / ordinateur : barre latérale ; iPhone, iPad portrait et Split View étroit : onglets en bas.
-  const sidebar = hasSidebar(width);
+  const bar = sidebarChromeWidth(width, isIosAppOnMac());
+  const sidebar = bar > 0;
   const rtl = isRTL(s.lang);
   const landscape = sanitizeLandscape(s.landscape);
   // Avant l’onboarding : sur Apple TV cet arbre ne doit jamais dessiner la barre d’onglets ni l’assistant iPhone.
@@ -65,7 +67,7 @@ export default function TabsLayout() {
         tabBarLabelPosition: sidebar ? 'beside-icon' : undefined,
         tabBarBackground: glass ? () => <GlassFill /> : undefined,
         tabBarStyle: sidebar
-          ? { backgroundColor: glass ? 'transparent' : t.surface, borderColor: glass ? glassHairline() : t.border, borderWidth: StyleSheet.hairlineWidth, minWidth: SIDEBAR_WIDTH, width: SIDEBAR_WIDTH, paddingTop: 24 }
+          ? { backgroundColor: glass ? 'transparent' : t.surface, borderColor: glass ? glassHairline() : t.border, borderWidth: StyleSheet.hairlineWidth, width: bar, maxWidth: bar, paddingTop: 24 }
           : { backgroundColor: glass ? 'transparent' : t.surface, borderTopColor: glass ? glassHairline() : t.border, borderTopWidth: StyleSheet.hairlineWidth, minHeight: 60 },
         tabBarActiveTintColor: sidebar ? t.onPrimary : t.primary,
         tabBarActiveBackgroundColor: sidebar ? t.primary : undefined,
@@ -77,11 +79,11 @@ export default function TabsLayout() {
         ...(Platform.isTV ? { tabBarButton: (props) => <TVPressable {...(props as unknown as TVPressableProps)} /> } : {}),
       }}
     >
-      <Tabs.Screen name="index" options={{ headerShown: false, title: tr.tab_home, tabBarIcon: icon('home-outline', 'home') }} />
-      <Tabs.Screen name="prayers" options={{ title: tr.prayer_times, tabBarLabel: tr.tab_prayers, tabBarIcon: icon('time-outline', 'time') }} />
-      <Tabs.Screen name="tasbih" options={{ title: tr.tab_tasbih, tabBarIcon: icon('ellipse-outline', 'radio-button-on') }} />
-      <Tabs.Screen name="read" options={{ headerShown: false, title: tr.tab_read, tabBarIcon: icon('book-outline', 'book') }} />
-      <Tabs.Screen name="more" options={{ headerShown: false, title: tr.tab_more, tabBarIcon: icon('grid-outline', 'grid') }} />
+      <Tabs.Screen name="index" options={{ headerShown: false, title: tr.tab_home, tabBarAccessibilityLabel: tr.tab_home, tabBarIcon: icon('home-outline', 'home') }} />
+      <Tabs.Screen name="prayers" options={{ title: tr.prayer_times, tabBarLabel: tr.tab_prayers, tabBarAccessibilityLabel: tr.tab_prayers, tabBarIcon: icon('time-outline', 'time') }} />
+      <Tabs.Screen name="tasbih" options={{ title: tr.tab_tasbih, tabBarAccessibilityLabel: tr.tab_tasbih, tabBarIcon: icon('ellipse-outline', 'radio-button-on') }} />
+      <Tabs.Screen name="read" options={{ headerShown: false, title: tr.tab_read, tabBarAccessibilityLabel: tr.tab_read, tabBarIcon: icon('book-outline', 'book') }} />
+      <Tabs.Screen name="more" options={{ headerShown: false, title: tr.tab_more, tabBarAccessibilityLabel: tr.tab_more, tabBarIcon: icon('grid-outline', 'grid') }} />
     </Tabs>
     </View>
   );

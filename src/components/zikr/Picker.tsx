@@ -131,7 +131,7 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
               <Pressable
                 key={`${v.s}:${v.a}`}
                 accessibilityRole="button"
-                accessibilityLabel={L('Verset {s}:{a}', { s: v.s, a: v.a })}
+                accessibilityLabel={L('Verset {s}:{a}', { s: v.s, a: v.a })} accessibilityHint={L('Verset {s}:{a}', { s: v.s, a: v.a })}
                 onPress={() => pick(v)}
                 style={({ pressed }) => ({ paddingVertical: 10, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: b.line, opacity: pressed ? 0.7 : 1 })}
               >
@@ -153,7 +153,7 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
             <Pressable
               key={m[0]}
               accessibilityRole="button"
-              accessibilityLabel={L('Sourate {n} {s}', { n: m[0], s: m[2] })}
+              accessibilityLabel={L('Sourate {n} {s}', { n: m[0], s: m[2] })} accessibilityHint={L('Sourate {n} {s}', { n: m[0], s: m[2] })}
               onPress={() => setN(m[0])}
               style={({ pressed }) => ({
                 flexDirection: 'row',
@@ -187,7 +187,7 @@ function VersePicker({ onAdd }: { onAdd: (d: DraftItem) => void }) {
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={L("Changer de sourate")} onPress={() => setN(null)} hitSlop={8}>
+        <Pressable accessibilityRole="button" accessibilityLabel={L("Changer de sourate")} accessibilityHint={L("Changer de sourate")} onPress={() => setN(null)} hitSlop={8}>
           <Ionicons name="chevron-back" size={22} color={b.ink} />
         </Pressable>
         <Text style={{ color: b.ink, fontWeight: '800', flex: 1 }}>{L('{n}. {s} · {v} versets', { n, s: meta[2], v: meta[4] })}</Text>
@@ -333,7 +333,7 @@ export function ItemPicker({ visible, onAdd, onClose }: { visible: boolean; onAd
           <Text style={{ color: b.heroText, fontWeight: '900', fontSize: 18, flex: 1 }}>Ajouter un élément</Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={L("Terminer")}
+            accessibilityLabel={L("Terminer")} accessibilityHint={L("Terminer")}
             onPress={onClose}
             hitSlop={8}
             style={{

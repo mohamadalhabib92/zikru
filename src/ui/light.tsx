@@ -17,7 +17,7 @@ export function LCard({ children, style, onPress, label }: { children: ReactNode
     const inner = <View style={[pad, style]}>{children}</View>;
     if (onPress)
       return (
-        <Pressable accessibilityRole="button" accessibilityLabel={typeof label === "string" ? L(label) : label} onPress={onPress} style={({ pressed }) => [{ marginBottom: 12, borderRadius: 18 }, pressed && { opacity: 0.92, transform: [{ scale: 0.985 }] }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={typeof label === "string" ? L(label) : label} accessibilityHint={L('Ouvrir')} onPress={onPress} style={({ pressed }) => [{ marginBottom: 12, borderRadius: 18, minHeight: 44 }, pressed && { opacity: 0.92, transform: [{ scale: 0.985 }] }]}>
           <GlassLayers radius={18}>{inner}</GlassLayers>
         </Pressable>
       );
@@ -30,7 +30,7 @@ export function LCard({ children, style, onPress, label }: { children: ReactNode
   const base: ViewStyle = { backgroundColor: b.paper, borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: b.line, ...elevation(1) };
   if (onPress)
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={typeof label === "string" ? L(label) : label} onPress={onPress} style={({ pressed }) => [base, pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] }, style]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={typeof label === "string" ? L(label) : label} accessibilityHint={L('Ouvrir')} onPress={onPress} style={({ pressed }) => [base, { minHeight: 44 }, pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] }, style]}>
         {children}
       </Pressable>
     );
@@ -81,6 +81,7 @@ export function Pill({ label, active, onPress, color = b.green }: { label: strin
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={L(label)}
+      accessibilityHint={L(label)}
       accessibilityState={{ selected: !!active }}
       onPress={onPress}
       style={({ pressed }) => [

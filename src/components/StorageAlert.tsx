@@ -40,6 +40,8 @@ export function StorageAlert() {
         {write ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={busy ? L('Essai…') : L('Réessayer')}
+            accessibilityHint={busy ? L('Essai…') : L('Réessayer')}
             disabled={busy}
             hasTVPreferredFocus={arm}
             onPress={() => {
@@ -53,6 +55,8 @@ export function StorageAlert() {
         ) : (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={L('Compris')}
+            accessibilityHint={L('Compris')}
             hasTVPreferredFocus={arm}
             onPress={() => issues.filter((i) => i.op === 'read').forEach((i) => storageIssues.dismissFull(i.key))}
             style={[{ backgroundColor: '#fff', borderRadius: 10, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }, tv ? { height: 72, paddingHorizontal: 22, backgroundColor: '#1A2420', borderRadius: 18 } : null]}

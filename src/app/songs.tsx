@@ -134,7 +134,7 @@ export default function Songs() {
             Ma liste · {tracks.length} piste{tracks.length > 1 ? 's' : ''}
           </H2>
           {tracks.map((tk, i) => (
-            <Pressable key={tk.id} accessibilityRole="button" accessibilityLabel={L('Lire {x}', { x: tk.title })} onPress={() => void play(i)}>
+            <Pressable key={tk.id} accessibilityRole="button" accessibilityLabel={L('Lire {x}', { x: tk.title })} accessibilityHint={L('Lire {x}', { x: tk.title })} onPress={() => void play(i)}>
               <Card style={cur === i ? { borderColor: t.primary } : undefined}>
                 <Row gap={12}>
                   <Ionicons name={cur === i && st.playing ? 'volume-high' : tk.kind === 'url' ? 'link-outline' : 'musical-note'} size={22} color={cur === i ? t.primary : t.muted} />

@@ -131,8 +131,9 @@ export function seededFor(lang: string): QfLang | null {
 }
 
 /** Choix proposés pour une langue : défaut, variantes, puis la liste vivante de la même langue. */
-export function translationChoices(lang: string): { id: string; label: string; pending: boolean }[] {
+export function translationChoices(lang: string, release = storeRelease()): { id: string; label: string; pending: boolean }[] {
   const seed = seededFor(lang);
+  if (release && seed?.pending) return [];
   const ids: number[] = [];
   if (seed?.id) ids.push(seed.id, ...(seed.alternates ?? []));
   for (const row of live) if (row.language === lang && !ids.includes(row.id)) ids.push(row.id);

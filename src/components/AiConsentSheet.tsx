@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSettings } from '@/lib/settings';
+import { L } from '@/lib/l10n';
 import { privacyText } from '@/lib/privacy-text';
 import { Button, Ionicons } from '@/ui/kit';
 import { brand as b, onColor } from '@/ui/theme';
@@ -32,7 +33,7 @@ export function AiConsentSheet({ onAccept, onDecline }: { onAccept: () => void; 
             </View>
           ))}
         </View>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/privacy')} style={{ paddingVertical: 10 }}>
+        <Pressable accessibilityRole="link" accessibilityLabel={p.policy_link} accessibilityHint={L('Ouvrir')} onPress={() => router.push('/privacy')} style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 10 }}>
           <Text style={[{ color: b.purple, fontWeight: '700', textDecorationLine: 'underline' }, dir]}>{p.policy_link}</Text>
         </Pressable>
         <Button title={p.ai_accept} icon="checkmark" onPress={onAccept} />

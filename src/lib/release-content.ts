@@ -31,6 +31,12 @@ export function fontFamilyAllowed(family: string | null | undefined, release = s
   return !KFGQPC_FONT.test(family);
 }
 
+/**
+ * Traductions Quran Foundation sans permission écrite (malais, kazakh, sindhi, russe, italien, coréen).
+ * Présentes en développement. Le build App Store ne les demande pas.
+ */
+export const STORE_HIDDEN_QF_IDS = [39, 222, 238, 79, 153, 219] as const;
+
 const STORE_BLOCKED_EDITIONS = new Set([
   'fr.hamidullah',
   'en.pickthall',
@@ -49,6 +55,8 @@ const STORE_BLOCKED_EDITIONS = new Set([
 export function editionFetchAllowed(edition: string, release = storeRelease()): boolean {
   if (edition === 'en.transliteration' || edition === 'ar.muyassar' || edition === 'qf:none') return false;
   if (!release) return true;
+  const qf = /^qf:(\d+)$/.exec(edition);
+  if (qf && (STORE_HIDDEN_QF_IDS as readonly number[]).includes(Number(qf[1]))) return false;
   if (edition.startsWith('qe:') || STORE_BLOCKED_EDITIONS.has(edition)) return false;
   return /^qf:\d+$/.test(edition);
 }

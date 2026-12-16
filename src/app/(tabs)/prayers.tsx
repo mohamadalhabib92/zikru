@@ -77,12 +77,12 @@ export default function Prayers() {
             <Pressable
               key={x.href}
               accessibilityRole="button"
-              accessibilityLabel={x.label}
+              accessibilityLabel={x.label} accessibilityHint={x.label}
               onPress={() => {
                 tapHaptic('select');
                 router.push(x.href);
               }}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: alpha('#FFFFFF', pressed ? 0.2 : 0.12) })}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 20, backgroundColor: alpha('#FFFFFF', pressed ? 0.2 : 0.12) })}
             >
               <Ionicons name={x.icon} size={16} color={b.gold} />
               <Text style={{ color: b.heroText, fontWeight: '700' }}>{x.label}</Text>
@@ -142,7 +142,7 @@ export default function Prayers() {
                   <Pressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: done }} aria-checked={done}
-                    accessibilityLabel={`${tr[p.key]} ${hhmm(p.time)} — ${done ? L('priée') : L('marquer comme priée')}`}
+                    accessibilityLabel={`${tr[p.key]} ${hhmm(p.time)} — ${done ? L('priée') : L('marquer comme priée')}`} accessibilityHint={`${tr[p.key]} ${hhmm(p.time)} — ${done ? L('priée') : L('marquer comme priée')}`}
                     onPress={() => {
                       tapHaptic(done ? 'light' : 'success');
                       g.togglePrayed(p.key);

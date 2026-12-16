@@ -315,7 +315,7 @@ export function SharedReading({
               }}
               style={{ marginBottom: 12 }}
             >
-              <Pressable disabled={!driving} onPress={() => focusAt(line.ayah, null)} hitSlop={6}>
+              <Pressable accessibilityRole="button" accessibilityLabel={L('Verset {n}', { n: line.ayah })} accessibilityHint={L('Ouvrir')} disabled={!driving} onPress={() => focusAt(line.ayah, null)} hitSlop={6} style={{ minHeight: 44, justifyContent: 'center' }}>
                 <Text style={{ color: ayahOn ? t.primary : t.muted, fontSize: 13, textAlign: 'right' }}>{L('Verset {n}', { n: line.ayah })}</Text>
               </Pressable>
               {intact ? (

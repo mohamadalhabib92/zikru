@@ -39,8 +39,10 @@ export default function AkhdariChapters() {
         renderItem={({ item, index }) => (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={item.title}
+            accessibilityHint={L('Ouvrir')}
             onPress={() => router.push({ pathname: '/fiqh-akhdari-read', params: { i: String(index) } })}
-            style={{ backgroundColor: b.paper, borderRadius: 16, borderWidth: 1, borderColor: b.line, padding: 14, marginBottom: 10 }}
+            style={{ backgroundColor: b.paper, borderRadius: 16, borderWidth: 1, borderColor: b.line, padding: 14, marginBottom: 10, minHeight: 44 }}
           >
             <Arabic size={22} style={{ color: b.ink, textAlign: 'right' }}>{item.title}</Arabic>
             {item.subs.map((s) => (

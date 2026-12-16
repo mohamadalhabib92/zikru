@@ -13,7 +13,7 @@ import { L, useUiLang } from '@/lib/l10n';
 const Chip = ({ label, onPress, primary }: { label: string; onPress: () => void; primary?: boolean }) => (
   <Pressable
     accessibilityRole="button"
-    accessibilityLabel={label}
+    accessibilityLabel={label} accessibilityHint={label}
     onPress={() => {
       tapHaptic('select');
       onPress();
@@ -73,7 +73,7 @@ export function RamadanBanner() {
   const title = st.active ? L('Ramadan Mubarak · jour {d} sur {n}', { d: st.day, n: st.length }) : st.phase === 'before' ? L('Ramadan {y} : dans {n} j (estimation)', { y: st.year, n: st.daysUntil }) : L('Ramadan {y}', { y: st.year });
   return (
     <View style={{ marginBottom: 14, padding: 14, gap: 10, borderRadius: 20, borderWidth: 1, borderColor: alpha(b.gold, 0.45), backgroundColor: alpha(b.gold, 0.1) }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={title + ', ' + L('Suhur et iftar')} onPress={() => router.push(st.active ? '/ramadan?s=compte' : '/ramadan')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={title + ', ' + L('Suhur et iftar')} accessibilityHint={title + ', ' + L('Suhur et iftar')} onPress={() => router.push(st.active ? '/ramadan?s=compte' : '/ramadan')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
         <Ionicons name="moon" size={22} color={b.goldDeep} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: b.ink, fontWeight: '900', fontSize: 16 }}>{title}</Text>

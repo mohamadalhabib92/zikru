@@ -42,8 +42,10 @@ const Row = memo(function Row({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={item.subheading || item.text}
+      accessibilityHint={L('Lire à voix haute')}
       onPress={() => onSelect(item.id)}
-      style={{ borderRadius: 16, padding: 14, marginBottom: 10, backgroundColor: selected ? b.goldSoft : b.paper, borderWidth: 1, borderColor: selected ? b.gold : b.line }}
+      style={{ borderRadius: 16, padding: 14, marginBottom: 10, minHeight: 44, backgroundColor: selected ? b.goldSoft : b.paper, borderWidth: 1, borderColor: selected ? b.gold : b.line }}
     >
       {showSub ? <Text style={{ color: b.brown, fontFamily: font, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl', marginBottom: 6 }}>{item.subheading}</Text> : null}
       <Text style={{ color: b.ink, fontFamily: font, fontSize: size, lineHeight: Math.round(size * 1.9), textAlign: 'right', writingDirection: 'rtl' }}>
@@ -160,13 +162,13 @@ export default function AkhdariRead() {
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pressable accessibilityRole="button" onPress={read} style={{ flex: 1, backgroundColor: b.green, borderRadius: 12, padding: 12, alignItems: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={L('Lire à voix haute')} accessibilityHint={L('Lire à voix haute')} onPress={read} style={{ flex: 1, minHeight: 44, backgroundColor: b.green, borderRadius: 12, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: '#fff', fontWeight: '800' }}>{L('Lire à voix haute')}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => void Speech.stop()} style={{ padding: 12 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={L('Arrêter')} accessibilityHint={L('Arrêter')} onPress={() => void Speech.stop()} style={{ minWidth: 44, minHeight: 44, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="stop" size={22} color={b.ink} />
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => premiumOk() && setExplain(true)} style={{ flex: 1, backgroundColor: b.brown, borderRadius: 12, padding: 12, alignItems: 'center' }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={L('Expliquer ce passage')} accessibilityHint={L('Expliquer ce passage')} onPress={() => premiumOk() && setExplain(true)} style={{ flex: 1, minHeight: 44, backgroundColor: b.brown, borderRadius: 12, padding: 12, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: '#fff', fontWeight: '800' }}>{L('Expliquer ce passage')}</Text>
           </Pressable>
         </View>

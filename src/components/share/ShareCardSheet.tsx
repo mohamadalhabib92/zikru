@@ -117,7 +117,7 @@ export function ShareCardSheet({ visible, draft, onClose }: { visible: boolean; 
             <Text style={{ flex: 1, color: dark ? '#ECE7DC' : '#15211C', fontWeight: '800', fontSize: 18 }} accessibilityRole="header">
               Partager en image
             </Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={L('Fermer')} onPress={onClose} hitSlop={8} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={L('Fermer')} accessibilityHint={L('Fermer')} onPress={onClose} hitSlop={8} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={22} color={dark ? '#ECE7DC' : '#15211C'} />
             </Pressable>
           </View>
@@ -148,6 +148,7 @@ export function ShareCardSheet({ visible, draft, onClose }: { visible: boolean; 
                     accessibilityRole="button"
                     accessibilityState={{ selected: on }}
                     accessibilityLabel={code === 'fr' ? 'Français' : code === 'en' ? 'English' : 'العربية'}
+                    accessibilityHint={L('Ouvrir')}
                     onPress={() => setLang(code)}
                     style={{
                       minWidth: 64,
@@ -169,6 +170,7 @@ export function ShareCardSheet({ visible, draft, onClose }: { visible: boolean; 
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={L('Partager en image')}
+              accessibilityHint={L('Partager en image')}
               accessibilityState={{ disabled: busy }}
               onPress={() => void share()}
               style={{ minHeight: 48, borderRadius: 16, backgroundColor: '#0E6B4F', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, opacity: busy ? 0.6 : 1 }}

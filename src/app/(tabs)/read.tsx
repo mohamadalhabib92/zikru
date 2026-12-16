@@ -49,7 +49,7 @@ export default function Read() {
   const top = surah ? (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={L('{c} : {s}, verset {a}', { c: tr.continue_where, s: surah[2], a: last!.ayah })}
+      accessibilityLabel={L('{c} : {s}, verset {a}', { c: tr.continue_where, s: surah[2], a: last!.ayah })} accessibilityHint={L('{c} : {s}, verset {a}', { c: tr.continue_where, s: surah[2], a: last!.ayah })}
       onPress={() => router.push(`/quran/${surah[0]}`)}
       style={({ pressed }) => ({ marginTop: 14, borderRadius: 20, backgroundColor: b.hero, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14, opacity: pressed ? 0.92 : 1 })}
     >

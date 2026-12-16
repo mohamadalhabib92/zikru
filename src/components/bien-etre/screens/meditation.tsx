@@ -79,9 +79,9 @@ export default function Meditation() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={running ? (state === 'run' ? L('Mettre en pause') : L('Reprendre')) : L('Commencer')}
+        accessibilityLabel={running ? (state === 'run' ? L('Mettre en pause') : L('Reprendre')) : L('Commencer')} accessibilityHint={running ? (state === 'run' ? L('Mettre en pause') : L('Reprendre')) : L('Commencer')}
         onPress={() => (state === 'run' ? setState('pause') : state === 'pause' ? setState('run') : start())}
-        style={{ backgroundColor: b.paper, borderRadius: 24, borderWidth: 1, borderColor: b.line, padding: 20, gap: 14, alignItems: 'center' }}
+        style={{ minHeight: 44, backgroundColor: b.paper, borderRadius: 24, borderWidth: 1, borderColor: b.line, padding: 20, gap: 14, alignItems: 'center' }}
       >
         {running ? (
           <ProgressRing size={84} stroke={4} progress={st.progress} color={b.indigo}>

@@ -100,7 +100,7 @@ export default function Bilal() {
           <View style={{ gap: 8, marginBottom: 12 }}>
             <LMuted>Pour commencer :</LMuted>
             {STARTERS.map((s) => (
-              <Pressable key={s} accessibilityRole="button" onPress={() => send(s)} style={{ backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12 }}>
+              <Pressable key={s} accessibilityRole="button" accessibilityLabel={s} accessibilityHint={s} onPress={() => send(s)} style={{ minHeight: 44, backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, padding: 12 }}>
                 <Text style={{ color: IND, fontWeight: '700' }}>{s}</Text>
               </Pressable>
             ))}
@@ -114,14 +114,14 @@ export default function Bilal() {
         {busy ? <ActivityIndicator color={IND} style={{ alignSelf: 'flex-start', margin: 8 }} /> : null}
         {err ? <Text style={{ color: b.rust, marginTop: 6 }}>{err}</Text> : null}
         {msgs.length ? (
-          <Pressable accessibilityRole="button" onPress={() => setMsgs([])} style={{ alignSelf: 'center', padding: 8, marginTop: 6 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={L('Effacer la conversation')} accessibilityHint={L('Effacer la conversation')} onPress={() => setMsgs([])} style={{ minHeight: 44, alignSelf: 'center', padding: 8, marginTop: 6, justifyContent: 'center' }}>
             <Text style={{ color: b.inkMuted, fontSize: 12 }}>Effacer la conversation</Text>
           </Pressable>
         ) : null}
       </ScrollView>
       <View style={{ flexDirection: 'row', gap: 8, padding: 10, borderTopWidth: 1, borderTopColor: b.line, backgroundColor: b.paper }}>
         <TextInput value={input} onChangeText={setInput} placeholder={L("Écrivez à Bilal…")} placeholderTextColor={b.inkMuted} multiline maxLength={1000} accessibilityLabel={L("Message à Bilal")} style={{ flex: 1, maxHeight: 120, minHeight: 44, borderRadius: 22, borderWidth: 1, borderColor: b.line, paddingHorizontal: 14, paddingVertical: 10, color: b.ink, backgroundColor: b.cream }} />
-        <Pressable accessibilityRole="button" accessibilityLabel={L("Envoyer")} disabled={busy || !input.trim()} onPress={() => send(input)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: busy || !input.trim() ? b.line : IND, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={L("Envoyer")} accessibilityHint={L("Envoyer")} disabled={busy || !input.trim()} onPress={() => send(input)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: busy || !input.trim() ? b.line : IND, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' }}>
           <Ionicons name="send" size={20} color="#fff" />
         </Pressable>
       </View>

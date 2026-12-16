@@ -105,6 +105,7 @@ function Icon({ icon, label, onPress, disabled }: { icon: IconName; label: strin
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={label}
       accessibilityState={{ disabled: !!disabled }}
       onPress={disabled ? undefined : onPress}
       hitSlop={4}
@@ -598,8 +599,9 @@ export default function ImportProgram() {
                       accessibilityRole="tab"
                       accessibilityState={{ selected: i === sel }}
                       accessibilityLabel={L('Page {n}', { n: i + 1 }) + (p.on ? '' : ' · ' + L('non utilisée'))}
+                      accessibilityHint={L('Ouvrir')}
                       onPress={() => setSel(i)}
-                      style={{ minHeight: 40, paddingHorizontal: 12, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: i === sel ? b.green : b.line, backgroundColor: i === sel ? b.green : b.paper, opacity: p.on ? 1 : 0.6 }}
+                      style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: i === sel ? b.green : b.line, backgroundColor: i === sel ? b.green : b.paper, opacity: p.on ? 1 : 0.6 }}
                     >
                       <Text style={{ color: i === sel ? '#fff' : b.ink, fontWeight: '700', fontSize: 13 }}>{L('Page {n}', { n: i + 1 })}{p.state === 'scanned' ? ' ·  ⎙' : ''}</Text>
                     </Pressable>
@@ -670,7 +672,7 @@ export default function ImportProgram() {
                             <Badge m={r} raw={m} s={s} />
                           </View>
                           {multi ? (
-                            <Pressable accessibilityRole="button" accessibilityLabel={L('Voir la page {n}', { n: s.page + 1 })} onPress={() => setSel(s.page)} hitSlop={6} style={{ minHeight: 32, justifyContent: 'center' }}>
+                            <Pressable accessibilityRole="button" accessibilityLabel={L('Voir la page {n}', { n: s.page + 1 })} accessibilityHint={L('Ouvrir')} onPress={() => setSel(s.page)} hitSlop={6} style={{ minHeight: 44, justifyContent: 'center' }}>
                               <Text style={{ color: b.green, fontWeight: '700', fontSize: 12 }}>{L('Page {n}', { n: s.page + 1 })}</Text>
                             </Pressable>
                           ) : null}
@@ -792,11 +794,13 @@ export default function ImportProgram() {
                       setDest(null);
                     }}
                     accessibilityRole="checkbox"
+                    accessibilityLabel={L('Partager aussi avec un groupe')}
+                    accessibilityHint={L('Partager aussi avec un groupe')}
                     accessibilityState={{ checked: shareOptIn }}
-                    style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 4 }}
+                    style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', minHeight: 44, paddingVertical: 4 }}
                   >
                     <Ionicons name={shareOptIn ? 'checkbox' : 'square-outline'} size={22} color={b.ink} />
-                    <Text style={{ color: b.ink, flex: 1 }}>Partager aussi avec un groupe</Text>
+                    <Text style={{ color: b.ink, flex: 1 }}>{L('Partager aussi avec un groupe')}</Text>
                   </Pressable>
                   {destNote ? <LMuted style={{ fontSize: 12 }}>{destNote}</LMuted> : null}
                   {!shareOptIn ? (
@@ -864,10 +868,10 @@ export default function ImportProgram() {
                       )}
                       {canSetWird(dest) ? (
                         wird ? (
-                          <Pressable onPress={() => setWithWird(!withWird)} accessibilityRole="checkbox" accessibilityState={{ checked: withWird }} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 4 }}>
+                          <Pressable onPress={() => setWithWird(!withWird)} accessibilityRole="checkbox" accessibilityLabel={L('Remplacer aussi le wird familial par ce résumé')} accessibilityHint={L('Remplacer aussi le wird familial par ce résumé')} accessibilityState={{ checked: withWird }} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', minHeight: 44, paddingVertical: 4 }}>
                             <Ionicons name={withWird ? 'checkbox' : 'square-outline'} size={22} color={b.ink} />
                             <View style={{ flex: 1, gap: 2 }}>
-                              <Text style={{ color: b.ink }}>Remplacer aussi le wird familial par ce résumé</Text>
+                              <Text style={{ color: b.ink }}>{L('Remplacer aussi le wird familial par ce résumé')}</Text>
                               <LMuted style={{ fontSize: 12 }}>{wird}</LMuted>
                               {dest.wird ? <LMuted style={{ fontSize: 12 }}>{L('Wird actuel (sera remplacé) : {w}', { w: dest.wird })}</LMuted> : null}
                             </View>
@@ -898,7 +902,7 @@ export default function ImportProgram() {
 
 function DestChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={label} style={{ minHeight: 40, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: on ? b.ink : b.line, backgroundColor: on ? b.ink : b.paper }}>
+    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={label} accessibilityHint={L('Ouvrir')} style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: on ? b.ink : b.line, backgroundColor: on ? b.ink : b.paper }}>
       <Text style={{ color: on ? b.paper : b.ink, fontWeight: on ? '700' : '500' }}>{label}</Text>
     </Pressable>
   );
