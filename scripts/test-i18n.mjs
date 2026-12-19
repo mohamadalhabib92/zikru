@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import { loadLib } from './load-lib.mjs';
 import { extractDeep, walk } from './i18n-scan.mjs';
 
-const { i18n, 'ui-cat/en': UEN, 'ui-cat/ar': UAR, 'ui-cat/de': UDE, 'ui-strings-bien-etre': UBE, 'ui-strings-ramadan': URA, 'ui-strings-chat': UCH, 'ui-strings-call': UCA, 'ui-strings-premium': UPR, 'ui-strings-web': UWEB, 'ui-strings-about': UAB } = await loadLib(
-  ['i18n', 'ui-cat/en', 'ui-cat/ar', 'ui-cat/de', 'ui-strings-bien-etre', 'ui-strings-ramadan', 'ui-strings-chat', 'ui-strings-call', 'ui-strings-premium', 'ui-strings-web', 'ui-strings-about'],
+const { i18n, 'ui-cat/en': UEN, 'ui-cat/ar': UAR, 'ui-cat/de': UDE, 'ui-strings-bien-etre': UBE, 'ui-strings-ramadan': URA, 'ui-strings-chat': UCH, 'ui-strings-call': UCA, 'ui-strings-premium': UPR, 'ui-strings-web': UWEB, 'ui-strings-about': UAB, 'ui-strings-download': UDL, 'ui-strings-shop': USH, 'ui-strings-official': UOF } = await loadLib(
+  ['i18n', 'ui-cat/en', 'ui-cat/ar', 'ui-cat/de', 'ui-strings-bien-etre', 'ui-strings-ramadan', 'ui-strings-chat', 'ui-strings-call', 'ui-strings-premium', 'ui-strings-web', 'ui-strings-about', 'ui-strings-download', 'ui-strings-shop', 'ui-strings-official'],
   'i18n',
 );
 // Catalogue principal reconstitué [en, ar, de] (un fichier par langue depuis la passe 6).
@@ -49,7 +49,7 @@ for (const code of Object.keys(i18n.DICTS)) {
 assert.equal('songs' in fr && 'sec_songs' in fr, true);
 
 // 2) Catalogue : chaque entrée a en + ar (arabe en écriture arabe), mêmes variables {…}.
-const CAT = { ...UBE.UI_STRINGS_BIEN_ETRE, ...URA.UI_STRINGS_RAMADAN, ...UCH.UI_STRINGS_CHAT, ...UCA.UI_STRINGS_CALL, ...U.UI_STRINGS, ...UPR.UI_STRINGS_PREMIUM, ...UWEB.UI_STRINGS_WEB, ...UAB.UI_STRINGS_ABOUT };
+const CAT = { ...UBE.UI_STRINGS_BIEN_ETRE, ...URA.UI_STRINGS_RAMADAN, ...UCH.UI_STRINGS_CHAT, ...UCA.UI_STRINGS_CALL, ...U.UI_STRINGS, ...UPR.UI_STRINGS_PREMIUM, ...UWEB.UI_STRINGS_WEB, ...UAB.UI_STRINGS_ABOUT, ...UDL.UI_STRINGS_DOWNLOAD, ...USH.UI_STRINGS_SHOP, ...UOF.UI_STRINGS_OFFICIAL };
 let deN = 0;
 const vars = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join();
 for (const [k, [en, ar, de]] of Object.entries(CAT)) {
@@ -90,41 +90,56 @@ console.log(`i18n : dictionnaires en/ar ${dictN}/${dictN} clés · catalogue ${O
 if (process.argv.includes('--list')) console.log(bad.join('\n'));
 assert.equal(bad.length, 0, `${bad.length} chaîne(s) française(s) non traduite(s) dans les écrans couverts :\n` + bad.slice(0, 40).join('\n'));
 
-// Mission Mauritanie : À propos seulement, jamais l’écran d’achat. Ton non promissif, pas de dons.
+// Mission Mauritanie : À propos, descriptions et Boutique seulement, jamais l’écran d’achat.
 const aboutSrc = readFileSync(new URL('../src/app/about.tsx', import.meta.url), 'utf8');
-const missionKeys = Object.keys(UAB.UI_STRINGS_ABOUT);
-assert.equal(missionKeys.length, 2);
-for (const k of missionKeys) {
-  assert.ok(aboutSrc.includes(k), 'À propos : chaîne absente de l’écran');
+const aboutKeys = Object.keys(UAB.UI_STRINGS_ABOUT);
+assert.ok(aboutKeys.length >= 7);
+for (const k of aboutKeys) {
   assert.equal(typeof UAB.UI_STRINGS_ABOUT_IT[k], 'string');
   assert.ok(UAB.UI_STRINGS_ABOUT_IT[k].trim(), 'italien vide');
 }
-const [missionFr, donationFr] = missionKeys;
+const missionFr = aboutKeys.find((k) => k.includes('Mauritanie'));
+const donationFr = aboutKeys.find((k) => k.includes('ne collecte pas de dons'));
+assert.ok(missionFr && donationFr);
+assert.ok(aboutSrc.includes(missionFr), 'À propos : mission absente de l’écran');
+assert.ok(aboutSrc.includes(donationFr), 'À propos : dons absents de l’écran');
+assert.match(aboutSrc, /12 CHF par an/);
+assert.match(aboutSrc, /29 CHF à vie/);
+assert.doesNotMatch(aboutSrc, /sans abonnement/);
+assert.doesNotMatch(JSON.stringify(UAB.UI_STRINGS_ABOUT), /sans abonnement|no subscriptions|بلا اشتراكات/);
 assert.equal(
   UAB.UI_STRINGS_ABOUT[missionFr][0],
-  'Zikru is an independent app with no subscriptions and no ads. Our ambition: as soon as app revenue allows, to fund the construction of wells and dignified classrooms in Mauritania, with transparent updates on every project.',
+  'Zikru is an independent project, with no ads. A portion of the revenues goes toward creating water boreholes and Islamic education centers in Mauritania.',
 );
 assert.equal(
   UAB.UI_STRINGS_ABOUT[missionFr][1],
-  'زِكرو مشروع مستقل، بلا اشتراكات وبلا إعلانات. طموحنا، متى ما سمحت عائدات التطبيق، هو تمويل بناء آبار وفصول دراسية لائقة في موريتانيا، مع متابعة شفافة لكل مشروع.',
+  'زِكرو مشروع مستقل، بلا إعلانات. يُخصَّص جزء من العائدات لإنشاء آبار مياه ومراكز للتعليم الإسلامي في موريتانيا.',
 );
+assert.match(readFileSync(new URL('../src/app/(tabs)/boutique.tsx', import.meta.url), 'utf8'), /Une partie des revenus sert à créer des forages d’eau et des centres d’éducation islamique en Mauritanie/);
+assert.match(readFileSync(new URL('../src/app/(tabs)/boutique.tsx', import.meta.url), 'utf8'), /SHOP_URL/);
+assert.equal(USH.SHOP_URL, 'https://zikru.app');
+assert.doesNotMatch(readFileSync(new URL('../src/app/(tabs)/boutique.tsx', import.meta.url), 'utf8'), /bague/i);
 assert.equal(
   UAB.UI_STRINGS_ABOUT[donationFr][0],
-  'Zikru does not collect donations: the one-time Premium purchase pays for the app and its development.',
+  'Zikru does not collect donations: the annual Premium subscription or the lifetime purchase pays for the app and its development.',
 );
 assert.equal(
   UAB.UI_STRINGS_ABOUT[donationFr][1],
-  'زِكرو لا يجمع التبرعات: الشراء لمرة واحدة يغطي التطبيق وتطويره.',
+  'زِكرو لا يجمع التبرعات: الاشتراك السنوي أو الشراء مدى الحياة لبريميوم يغطي التطبيق وتطويره.',
 );
+assert.match(aboutSrc, /https:\/\/mohamadalhabib92\.github\.io\/zikru\/privacy\/|PRIVACY_URL/);
+assert.match(readFileSync(new URL('../src/lib/legal-links.ts', import.meta.url), 'utf8'), /https:\/\/mohamadalhabib92\.github\.io\/zikru\/privacy\//);
+assert.match(readFileSync(new URL('../src/lib/legal-links.ts', import.meta.url), 'utf8'), /https:\/\/mohamadalhabib92\.github\.io\/zikru\/support\//);
+assert.match(readFileSync(new URL('../src/lib/legal-links.ts', import.meta.url), 'utf8'), /https:\/\/mohamadalhabib92\.github\.io\/zikru\/terms\//);
 const paywall = readFileSync(new URL('../src/app/premium.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../src/components/premium/paywall.tsx', import.meta.url), 'utf8');
 assert.doesNotMatch(paywall, /Mauritanie|Mauritania|موريتانيا|Mauretanien|Mauritania/);
 assert.match(readFileSync(new URL('../src/app/(tabs)/more.tsx', import.meta.url), 'utf8'), /href: '\/about'/);
 const STORE_LINE = {
-  'fr-FR': 'Projet indépendant — notre ambition en cas de succès : financer des puits et des salles de classe dignes en Mauritanie.',
-  'en-GB': 'Independent project — our ambition if Zikru succeeds: funding wells and dignified classrooms in Mauritania.',
-  'ar-SA': 'مشروع مستقل — طموحنا عند النجاح: تمويل بناء آبار وفصول دراسية لائقة في موريتانيا.',
-  'de-DE': 'Unabhängiges Projekt — unsere Ambition, wenn Zikru Erfolg hat: Brunnen und würdige Klassenzimmer in Mauretanien finanzieren.',
-  it: 'Progetto indipendente — la nostra ambizione se Zikru riesce: finanziare pozzi e aule scolastiche dignitose in Mauritania.',
+  'fr-FR': 'Une partie des revenus sert à créer des forages d’eau et des centres d’éducation islamique en Mauritanie.',
+  'en-GB': 'A portion of the revenues goes toward creating water boreholes and Islamic education centers in Mauritania.',
+  'ar-SA': 'يُخصَّص جزء من العائدات لإنشاء آبار مياه ومراكز للتعليم الإسلامي في موريتانيا.',
+  'de-DE': 'Ein Teil der Einnahmen dient dazu, Wasserbohrungen und islamische Bildungszentren in Mauretanien zu schaffen.',
+  it: 'Una parte dei ricavi serve a creare pozzi d’acqua e centri di educazione islamica in Mauritania.',
 };
 for (const [loc, line] of Object.entries(STORE_LINE)) {
   const t = readFileSync(new URL(`../fastlane/metadata/${loc}/description.txt`, import.meta.url), 'utf8');
@@ -135,7 +150,7 @@ for (const [loc, line] of Object.entries(STORE_LINE)) {
 const { l10n } = await loadLib(['l10n'], 'about-mission');
 l10n.registerUiStrings(UAB.UI_STRINGS_ABOUT);
 l10n.registerUiIt(UAB.UI_STRINGS_ABOUT_IT);
-for (const k of missionKeys) {
+for (const k of aboutKeys) {
   const [en, ar, de] = UAB.UI_STRINGS_ABOUT[k];
   assert.equal(l10n.L(k, undefined, 'fr'), k);
   assert.equal(l10n.L(k, undefined, 'en'), en);

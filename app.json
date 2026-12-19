@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "description": "Zikru — prière, qibla, tasbih et dhikr, hors-ligne.",
+    "description": "Zikru — lecture et écoute du Coran, mémorisation, horaires de prière, qibla, adhkar, duas, tasbih et 99 Noms.",
     "ios": {
       "supportsTablet": true,
       "requireFullScreen": false,

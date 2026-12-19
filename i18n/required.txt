@@ -5,8 +5,12 @@ src/app/(tabs)/more.tsx
 src/app/(tabs)/prayers.tsx
 src/app/(tabs)/read.tsx
 src/app/(tabs)/tasbih.tsx
+src/app/(tabs)/boutique.tsx
 src/app/_layout.tsx
 src/app/about.tsx
+src/app/download.tsx
+src/components/DownloadApp.tsx
+src/components/OfficialLinks.tsx
 src/app/abjad.tsx
 src/app/audit.tsx
 src/app/auth.tsx

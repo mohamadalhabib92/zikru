@@ -13,6 +13,7 @@ import { HeroHeader } from '@/ui/ds';
 import { Button, Card, Field, H2, Ionicons, ListItem, Muted, Notice, Row, Screen, Spacer, type IconName } from '@/ui/kit';
 import { alpha, brand as b, theme as t } from '@/ui/theme';
 import { L } from '@/lib/l10n';
+import { OfficialLinks } from '@/components/OfficialLinks';
 
 /**
  * Communauté : « Ma famille » (niveau 1, Usra) et « Mes cercles » (niveau 2, Ahbab).
@@ -40,6 +41,8 @@ export default function Community() {
         <Spacer />
         <H2>Groupes locaux (sans compte)</H2>
         <LocalGroups />
+        <Spacer />
+        <OfficialLinks />
       </Screen>
     );
   }
@@ -61,6 +64,8 @@ export default function Community() {
       <Spacer />
       <Button variant="ghost" icon="phone-portrait-outline" title={showLocal ? 'Masquer les groupes locaux' : 'Groupes locaux (hors-ligne)'} onPress={() => setShowLocal(!showLocal)} />
       {showLocal ? <LocalGroups /> : null}
+      <Spacer />
+      <OfficialLinks />
     </Screen>
   );
 }

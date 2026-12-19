@@ -31,7 +31,7 @@ import { StorageAlert } from '@/components/StorageAlert';
 import { MiniPlayer } from '@/components/quran/MiniPlayer';
 import { RecitationProvider } from '@/lib/recitation-context';
 import { afterInteractive } from '@/lib/startup-defer';
-import { L, useUiCatalog } from '@/lib/l10n';
+import { L, registerUiIt, registerUiStrings, useUiCatalog } from '@/lib/l10n';
 import { storeRelease } from '@/lib/release-content';
 import { setFontsReady } from '@/ui/fonts-ready';
 import { sanitizeLandscape } from '@/lib/landscapes';
@@ -120,6 +120,13 @@ function Root() {
   useEffect(() => {
     void import('@/lib/qf-client').then((m) => m.refreshQfCatalogIfDue()).catch(() => {});
   }, []);
+  useEffect(() => {
+    void import('@/lib/ui-strings-download').then((m) => {
+      registerUiStrings(m.UI_STRINGS_DOWNLOAD);
+      registerUiIt(m.UI_STRINGS_DOWNLOAD_IT);
+    });
+    if (Platform.OS === 'web') void import('@/lib/pwa-install').then((m) => m.initPwaInstall());
+  }, []);
   // Lien de connexion refusé (expiré, déjà utilisé) arrivé sur n'importe quelle page : écran de connexion avec « Renvoyer un lien ».
   const auth = useAuth();
   const linkFailed = !!auth.linkError && !auth.session;
@@ -160,6 +167,7 @@ function Root() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="about" options={{ title: tr.about }} />
+        <Stack.Screen name="download" options={{ title: L('Télécharger l’application') }} />
         <Stack.Screen name="sources" options={{ title: tr.sources_title }} />
         <Stack.Screen name="sound-credits" options={{ title: L('Crédits et licences des sons') }} />
         <Stack.Screen name="privacy" options={{ title: L("Confidentialité") }} />
