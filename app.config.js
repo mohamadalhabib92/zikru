@@ -79,6 +79,12 @@ module.exports = ({ config }) => {
   config.ios = config.ios || {};
   if (!config.ios.appleTeamId) config.ios.appleTeamId = 'Y9XF9RY2BU';
   config.plugins = [...(config.plugins || []), '@bacons/apple-targets', './plugins/with-watch-version.js'];
+  // R8 Android : LiveKit WebRTC 150.1.1. Actif pour le téléphone et pour Android TV.
+  config.plugins = [...(config.plugins || []), './plugins/with-android-livekit-r8.js'];
+  // Android TV : jamais EXPO_TV, pour laisser Apple TV / react-native-tvos intacts.
+  if (process.env.ZIKRU_ANDROID_TV === '1') {
+    config.plugins = [...(config.plugins || []), './plugins/with-android-tv.js'];
+  }
   return config;
 };
 
