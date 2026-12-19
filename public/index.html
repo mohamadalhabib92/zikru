@@ -5,7 +5,7 @@
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Zikru</title>
-    <meta name="description" content="Zikru — prière, qibla, tasbih et dhikr, hors-ligne." />
+    <meta name="description" content="Zikru — lecture et écoute du Coran, mémorisation, horaires de prière, qibla, adhkar, duas, tasbih et 99 Noms." />
     <meta name="theme-color" content="#181818" />
     <link rel="manifest" href="/zikru/manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="/zikru/icons/icon-192.png" />
@@ -29,6 +29,19 @@
   <body>
     <noscript>Activez JavaScript pour utiliser Zikru.</noscript>
     <div id="root"></div>
+    <script>
+      // Capture avant le bundle React : Chrome peut émettre beforeinstallprompt très tôt.
+      window.__zikruInstall = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__zikruInstall = e;
+        window.dispatchEvent(new Event('zikru-install'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__zikruInstall = null;
+        window.dispatchEvent(new Event('zikru-install'));
+      });
+    </script>
     <script>
       // HTTPS seulement (GitHub Pages). Pas sur localhost, pas dans l'app de bureau
       // (protocole zikru: — l'installation du worker y échoue). Le worker ne touche

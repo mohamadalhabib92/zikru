@@ -345,7 +345,7 @@ export function SharedReading({
     <View>
       <H2>Lecture partagée</H2>
       {boot.data.founder && premium.ready && !premium.canCreate ? (
-        <Muted>Conduire la lecture demande aussi la validation Bissabi. Tout le monde dans la leçon doit avoir Zikru Premium.</Muted>
+        <Muted>Conduire la lecture demande aussi la validation de l’équipe Zikru. Tout le monde dans la leçon doit avoir Zikru Premium.</Muted>
       ) : null}
       <Muted>Le texte est le Hafs de Tanzil, embarqué, sans modification. Une marque ne change pas le verset. La caméra n’est pas nécessaire : le texte reste avec le son.</Muted>
       {state ? (

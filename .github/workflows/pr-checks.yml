@@ -27,6 +27,7 @@ jobs:
       - name: ffmpeg (contraste des paysages)
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npx tsc --noEmit
+      - run: npx expo lint
       - run: npm test
       - name: expo export (web)
         run: npx expo export -p web --output-dir dist

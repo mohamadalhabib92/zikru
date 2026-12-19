@@ -28,7 +28,9 @@ import { DEFAULT_CONSENT } from '@/lib/privacy';
 import { privacyText } from '@/lib/privacy-text';
 import { Badge, Button, Card, Chip, Divider, Eyebrow, H2, ListItem, Muted, Notice, Row, Screen, Segmented, Spacer } from '@/ui/kit';
 import { isIosAppOnMac } from '@/lib/mac';
-import { L } from '@/lib/l10n';
+import { OfficialLinks } from '@/components/OfficialLinks';
+import { L, registerUiIt, registerUiStrings } from '@/lib/l10n';
+import { UI_STRINGS_DOWNLOAD, UI_STRINGS_DOWNLOAD_IT } from '@/lib/ui-strings-download';
 import { usePremium } from '@/lib/premium';
 import { isPremiumActive } from '@/lib/premium-logic';
 import { readerPrefs } from '@/lib/quran-store';
@@ -38,6 +40,9 @@ import { hijriCalendar } from '@/lib/hijri';
 import { ramadanStatus } from '@/lib/ramadan';
 import { ramadanStore } from '@/lib/ramadan-store';
 import { coerceThemeFinish, seasonalHighlight, type ThemeFinish } from '@/lib/theme-finish';
+
+registerUiStrings(UI_STRINGS_DOWNLOAD);
+registerUiIt(UI_STRINGS_DOWNLOAD_IT);
 
 export default function SettingsScreen() {
   const { s, set, t: tr } = useSettings();
@@ -232,6 +237,17 @@ export default function SettingsScreen() {
         />
       </Card>
       <Spacer h={20} />
+      <Card>
+        <ListItem
+          title={L('Télécharger l’application')}
+          subtitle={L('Web, iPhone, iPad, Apple Watch, Apple TV, macOS')}
+          icon="download-outline"
+          onPress={() => router.push('/download')}
+        />
+        <Divider />
+        <ListItem title={tr.about} icon="information-circle-outline" onPress={() => router.push('/about')} />
+      </Card>
+      <Spacer h={20} />
       <H2>Mes zikrs</H2>
       <Segmented
         label="Commencer par Al-Fatiha"
@@ -316,6 +332,7 @@ export default function SettingsScreen() {
         }}
       />
       <Spacer />
+      <OfficialLinks />
       <Muted>Zikru {Constants.expoConfig?.version ?? '1.0.19'} · {pt.local_footer}</Muted>
     </Screen>
   );

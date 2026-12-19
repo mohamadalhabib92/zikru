@@ -26,6 +26,14 @@ for (const rel of copyFiles) {
     assert.equal(product.test(lit), false, `${rel}: ${lit.slice(0, 120)}`);
   }
 }
+const foreignBrand = /Bissabi|بيسّابي/i;
+const brandFiles = [...copyFiles, 'src/lib/community/api.ts', 'src/components/community/classes.tsx', 'src/components/lesson/shared-reading.tsx'];
+for (const name of readdirSync(join(root, 'i18n')).filter((x) => x.endsWith('.tsv'))) brandFiles.push(`i18n/${name}`);
+for (const name of readdirSync(join(root, 'i18n/de')).filter((x) => x.endsWith('.tsv'))) brandFiles.push(`i18n/de/${name}`);
+for (const rel of brandFiles) {
+  assert.equal(foreignBrand.test(read(rel)), false, `${rel}: mention Bissabi visible`);
+}
+
 const app = read('app.json');
 assert.match(app, /Zikru utilise le Bluetooth pour se connecter à des compteurs de dhikr compatibles\./);
 assert.doesNotMatch(app, /anneau|bague|Ring|ZKR-R1/);

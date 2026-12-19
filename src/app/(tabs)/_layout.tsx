@@ -83,6 +83,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="prayers" options={{ title: tr.prayer_times, tabBarLabel: tr.tab_prayers, tabBarAccessibilityLabel: tr.tab_prayers, tabBarIcon: icon('time-outline', 'time') }} />
       <Tabs.Screen name="tasbih" options={{ title: tr.tab_tasbih, tabBarAccessibilityLabel: tr.tab_tasbih, tabBarIcon: icon('ellipse-outline', 'radio-button-on') }} />
       <Tabs.Screen name="read" options={{ headerShown: false, title: tr.tab_read, tabBarAccessibilityLabel: tr.tab_read, tabBarIcon: icon('book-outline', 'book') }} />
+      <Tabs.Screen name="boutique" options={{ headerShown: false, title: tr.tab_shop, tabBarAccessibilityLabel: tr.tab_shop, tabBarIcon: icon('storefront-outline', 'storefront') }} />
       <Tabs.Screen name="more" options={{ headerShown: false, title: tr.tab_more, tabBarAccessibilityLabel: tr.tab_more, tabBarIcon: icon('grid-outline', 'grid') }} />
     </Tabs>
     </View>
