@@ -47,6 +47,8 @@ export const UI_STRINGS_DOWNLOAD: Record<string, [en: string, ar: string, de: st
     'Native Apps werden hier angeboten, sobald sie veröffentlicht sind. Derzeit ist kein öffentlicher Testlink geöffnet.',
   ],
   'Disponible maintenant': ['Available now', 'متاح الآن', 'Jetzt verfügbar'],
+  'Application de bureau': ['Desktop app', 'تطبيق سطح المكتب', 'Desktop-App'],
+  'Application web': ['Web app', 'تطبيق الويب', 'Web-App'],
 };
 
 export const UI_STRINGS_DOWNLOAD_IT: Record<string, string> = {
@@ -73,4 +75,6 @@ export const UI_STRINGS_DOWNLOAD_IT: Record<string, string> = {
   'Les apps natives seront proposées ici dès leur publication. Aucun lien d’essai public n’est ouvert pour le moment.':
     'Le app native saranno proposte qui appena pubblicate. Nessun link di prova pubblico è aperto per ora.',
   'Disponible maintenant': 'Disponibile ora',
+  'Application de bureau': 'App desktop',
+  'Application web': 'App web',
 };

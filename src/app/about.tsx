@@ -1,8 +1,9 @@
+import { router } from 'expo-router';
 import { Linking } from 'react-native';
 import { DownloadApp } from '@/components/DownloadApp';
 import { OfficialLinks } from '@/components/OfficialLinks';
 import { L, registerUiIt, registerUiStrings } from '@/lib/l10n';
-import { PRIVACY_URL, SUPPORT_URL, TERMS_URL } from '@/lib/legal-links';
+import { PRIVACY_URL, SUPPORT_URL } from '@/lib/legal-links';
 import { UI_STRINGS_ABOUT, UI_STRINGS_ABOUT_IT } from '@/lib/ui-strings-about';
 import { useSettings } from '@/lib/settings';
 import { Body, Button, Card, H1, H2, Screen, Spacer } from '@/ui/kit';
@@ -54,7 +55,7 @@ export default function AboutScreen() {
       <Card>
         <Button title={L('Confidentialité')} icon="shield-checkmark-outline" variant="secondary" onPress={() => void Linking.openURL(PRIVACY_URL)} />
         <Button title={L('Assistance')} icon="help-circle-outline" variant="secondary" onPress={() => void Linking.openURL(SUPPORT_URL)} />
-        <Button title={L('Conditions d’utilisation')} icon="document-text-outline" variant="secondary" onPress={() => void Linking.openURL(TERMS_URL)} />
+        <Button title={L('Conditions d’utilisation')} icon="document-text-outline" variant="secondary" onPress={() => router.push('/terms')} />
       </Card>
       <OfficialLinks />
     </Screen>

@@ -12,7 +12,7 @@ const COMING_SOON: { title: string; subtitle: string; icon: 'phone-portrait-outl
   { title: 'iPhone et iPad', subtitle: 'App Store', icon: 'phone-portrait-outline' },
   { title: 'Apple Watch', subtitle: 'Inclus avec l’app iPhone', icon: 'watch-outline' },
   { title: 'Apple TV', subtitle: 'En préparation', icon: 'tv-outline' },
-  { title: 'macOS', subtitle: 'Bientôt disponible', icon: 'laptop-outline' },
+  { title: 'macOS', subtitle: 'Application de bureau', icon: 'laptop-outline' },
 ];
 
 function guideText(guide: InstallGuide): string | null {
@@ -55,7 +55,7 @@ export function DownloadApp({ heading = true }: { heading?: boolean }) {
       </Card>
       {Platform.OS === 'web' ? (
         <Card>
-          <ListItem title={L('Web')} subtitle={L('Disponible maintenant')} icon="globe-outline" right={<Badge label={L('Disponible maintenant')} tone="success" />} />
+          <ListItem title={L('Web')} subtitle={L('Application web')} icon="globe-outline" right={<Badge label={L('Disponible maintenant')} tone="success" />} />
           <Spacer h={8} />
           {showInstall ? (
             <Button

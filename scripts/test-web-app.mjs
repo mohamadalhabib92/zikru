@@ -47,6 +47,8 @@ assert.doesNotMatch(download, /https?:\/\//);
 assert.match(read('src/app/(tabs)/more.tsx'), /href: '\/download'/);
 assert.match(read('src/app/settings.tsx'), /router\.push\('\/download'\)/);
 assert.match(read('src/app/about.tsx'), /DownloadApp/);
+assert.match(read('src/app/about.tsx'), /router\.push\('\/terms'\)/);
+assert.doesNotMatch(read('src/app/about.tsx'), /openURL\(TERMS_URL\)/);
 assert.match(read('public/index.html'), /beforeinstallprompt/);
 assert.match(read('public/index.html'), /__zikruInstall/);
 assert.match(read('src/lib/legal-links.ts'), /https:\/\/zikru\.app/);

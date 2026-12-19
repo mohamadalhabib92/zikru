@@ -131,6 +131,7 @@ assert.match(aboutSrc, /https:\/\/mohamadalhabib92\.github\.io\/zikru\/privacy\/
 assert.match(readFileSync(new URL('../src/lib/legal-links.ts', import.meta.url), 'utf8'), /https:\/\/mohamadalhabib92\.github\.io\/zikru\/privacy\//);
 assert.match(readFileSync(new URL('../src/lib/legal-links.ts', import.meta.url), 'utf8'), /https:\/\/mohamadalhabib92\.github\.io\/zikru\/support\//);
 assert.match(readFileSync(new URL('../src/lib/legal-links.ts', import.meta.url), 'utf8'), /https:\/\/mohamadalhabib92\.github\.io\/zikru\/terms\//);
+assert.match(readFileSync(new URL('../src/app/about.tsx', import.meta.url), 'utf8'), /router\.push\('\/terms'\)/);
 const paywall = readFileSync(new URL('../src/app/premium.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../src/components/premium/paywall.tsx', import.meta.url), 'utf8');
 assert.doesNotMatch(paywall, /Mauritanie|Mauritania|موريتانيا|Mauretanien|Mauritania/);
 assert.match(readFileSync(new URL('../src/app/(tabs)/more.tsx', import.meta.url), 'utf8'), /href: '\/about'/);
