@@ -1,11 +1,11 @@
-# Classes d’enseignement (Premium + validation Bissabi). Le texte du Coran n’est pas modifié.
+# Classes d’enseignement (Premium + validation de l’équipe Zikru). Le texte du Coran n’est pas modifié.
 Classes	Classes	صفوف
-Un enseignant validé par Bissabi, avec Zikru Premium, ouvre une classe. Personne ne s’accorde ce rôle soi-même. Rejoindre reste gratuit.	A teacher validated by Bissabi, with Zikru Premium, opens a class. No one assigns this role to themselves. Joining stays free.	يفتح معلّم معتمد من بيسّابي، مع Zikru Premium، صفًا. لا يمنح أحد هذا الدور لنفسه. والالتحاق يبقى مجانيًا.
+Un enseignant validé par l’équipe Zikru, avec Zikru Premium, ouvre une classe. Personne ne s’accorde ce rôle soi-même. Rejoindre reste gratuit.	A teacher validated by the Zikru team, with Zikru Premium, opens a class. No one assigns this role to themselves. Joining stays free.	يفتح معلّم معتمد من فريق Zikru، مع Zikru Premium، صفًا. لا يمنح أحد هذا الدور لنفسه. والالتحاق يبقى مجانيًا.
 Classe de Coran	Quran class	صف القرآن
 Nom de la classe	Class name	اسم الصف
 Créer une classe	Create a class	إنشاء صف
 Enseignant	Teacher	معلّم
-Bissabi doit d’abord valider votre rôle. Ce n’est pas une case dans l’application.	Bissabi must validate your role first. It is not a switch in the app.	يجب أن يعتمد بيسّابي دورك أولًا. ليست خانة في التطبيق.
+L’équipe Zikru doit d’abord valider votre rôle. Ce n’est pas une case dans l’application.	The Zikru team must validate your role first. It is not a switch in the app.	يجب أن يعتمد فريق Zikru دورك أولًا. ليست خانة في التطبيق.
 Classe	Class	صف
 La leçon en direct utilise l’appel du groupe. Le micro et la caméra restent éteints tant que chacun ne les ouvre pas. Zikru n’écoute pas et ne note pas la récitation.	The live lesson uses the group call. Microphone and camera stay off until each person turns them on. Zikru does not listen to or grade the recitation.	يستخدم الدرس المباشر مكالمة المجموعة. يبقى الميكروفون والكاميرا مغلقين حتى يفتحهما كل شخص. لا يستمع Zikru إلى التلاوة ولا يقيّمها.
 Accueillir des mineurs	Welcome minors	استقبال القاصرين
@@ -29,7 +29,7 @@ Ce passage ne correspond pas à la sourate.	This passage does not match the sura
 Récitations à préparer	Recitations to prepare	تلاوات للتحضير
 Aucune récitation pour l’instant.	No recitation yet.	لا تلاوة حاليًا.
 J’ai récité	I have recited	تلوث
-Le rôle d’enseignant est accordé par Bissabi, pas dans l’application.	The teacher role is granted by Bissabi, not in the app.	يمنح بيسّابي دور المعلّم، وليس من داخل التطبيق.
+Le rôle d’enseignant est accordé par Zikru, pas dans l’application.	The teacher role is granted by Zikru, not in the app.	يمنح Zikru دور المعلّم، وليس من داخل التطبيق.
 Autoriser les classes	Allow classes	السماح بالصفوف
 Fermé par défaut. L’enfant ne rejoint une classe que si vous l’autorisez et si l’enseignant a ouvert sa classe aux mineurs.	Off by default. A child joins a class only if you allow it and the teacher has opened the class to minors.	مغلق افتراضيًا. لا يلتحق الطفل بصف إلا إذا أذنت وإذا فتح المعلّم صفه للقاصرين.
 Les enfants ne rejoignent aucun cercle de proches. Une classe n’est possible qu’avec votre accord.	Children do not join any circle of relatives. A class is possible only with your consent.	لا ينضم الأطفال إلى أي حلقة من الأقرباء. والصف لا يكون إلا بإذنك.

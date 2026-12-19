@@ -43,6 +43,11 @@ assert.equal(relay.includes('QF_CLIENT_SECRET'), true);
 assert.equal(/client_secret\s*[:=]\s*['"][^'"]+['"]/.test(relay), false);
 assert.equal(relay.includes('x-auth-token'), true);
 assert.equal(relay.includes('429'), true);
+assert.equal(relay.includes("'https://mohamadalhabib92.github.io'"), true);
+assert.equal(relay.includes("'https://app.zikru.app'"), true);
+assert.equal(relay.includes("'http://localhost:8081'"), true);
+assert.equal(relay.includes("'http://localhost:19006'"), true);
+assert.match(relay, /ALLOW_ORIGINS\.includes\(origin\)/);
 for (const file of walk(join(root, 'src'))) {
   const text = readFileSync(file, 'utf8');
   assert.equal(/QF_CLIENT_SECRET/.test(text), false, file);

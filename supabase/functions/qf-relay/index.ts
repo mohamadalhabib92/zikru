@@ -21,7 +21,7 @@ const GRANULAR = 'content.quran.read content.translations.read content.tafsirs.r
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 90;
 
-const ALLOW_ORIGINS = ['https://mohamadalhabib92.github.io', 'http://localhost:8081', 'http://localhost:19006'];
+const ALLOW_ORIGINS = ['https://mohamadalhabib92.github.io', 'https://app.zikru.app', 'http://localhost:8081', 'http://localhost:19006'];
 
 type Token = { access: string; exp: number; scope: string };
 

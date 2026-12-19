@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Modal, Platform, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
@@ -64,11 +64,14 @@ export function ShareCardSheet({ visible, draft, onClose }: { visible: boolean; 
   const [busy, setBusy] = useState(false);
   const svgRef = useRef<CaptureSvg>(null);
   const dark = isDark();
-  useEffect(() => {
-    if (!visible) return;
-    setLang(cardLangOf(ui));
-    setStatus(null);
-  }, [visible, ui, draft]);
+  const [opened, setOpened] = useState({ visible, ui, draft });
+  if (visible !== opened.visible || (visible && (opened.ui !== ui || opened.draft !== draft))) {
+    setOpened({ visible, ui, draft });
+    if (visible) {
+      setLang(cardLangOf(ui));
+      setStatus(null);
+    }
+  }
   if (!visible || !draft) return null;
   const model = buildShareCard(draft, lang, dark);
   const maxW = Math.min(winW - 36, 420);
