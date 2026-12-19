@@ -41,7 +41,7 @@ Depuis la racine du dépôt, avec la CLI Supabase déjà reliée au projet :
 supabase functions deploy qf-relay --no-verify-jwt
 ```
 
-`verify_jwt` est désactivé parce que la lecture et l’écoute restent ouvertes sans compte. La fonction limite le débit (90 requêtes par minute et par adresse) et refuse tout chemin qui n’est pas une lecture listée. Les origines CORS autorisées sont l’absence d’origine (application native), `http://localhost:*`, et `https://mohamadalhabib92.github.io`.
+`verify_jwt` est désactivé parce que la lecture et l’écoute restent ouvertes sans compte. La fonction limite le débit (90 requêtes par minute et par adresse) et refuse tout chemin qui n’est pas une lecture listée. Les origines CORS autorisées sont l’absence d’origine (application native), `http://localhost:*`, `https://mohamadalhabib92.github.io`, et `https://app.zikru.app`.
 
 L’app appelle `{EXPO_PUBLIC_SUPABASE_URL}/functions/v1/qf-relay?path=/content/api/v4/…`. On peut remplacer cette adresse avec `EXPO_PUBLIC_QF_RELAY_URL` si le relais est ailleurs.
 

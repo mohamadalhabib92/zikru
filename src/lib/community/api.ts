@@ -103,7 +103,7 @@ export function frError(e: unknown): string {
     case 'ZKP01':
       return L('Créer un groupe est réservé à Zikru Premium.');
     case 'ZKT01':
-      return L('Le rôle d’enseignant est accordé par Bissabi, pas dans l’application.');
+      return L('Le rôle d’enseignant est accordé par Zikru, pas dans l’application.');
     case 'ZKL01':
       return L('La lecture partagée n’est pas ouverte.');
     case 'ZKR01':

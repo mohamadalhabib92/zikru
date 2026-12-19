@@ -45,7 +45,7 @@ export function ClassesHome() {
   return (
     <View>
       <H2>Classes</H2>
-      <Muted>Un enseignant validé par Bissabi, avec Zikru Premium, ouvre une classe. Personne ne s’accorde ce rôle soi-même. Rejoindre reste gratuit.</Muted>
+      <Muted>Un enseignant validé par l’équipe Zikru, avec Zikru Premium, ouvre une classe. Personne ne s’accorde ce rôle soi-même. Rejoindre reste gratuit.</Muted>
       {list.data?.map((c) => (
         <Card key={c.id} onPress={() => router.push(`/circle/${c.id}`)}>
           <H2>{c.name}</H2>
@@ -85,7 +85,7 @@ export function ClassesHome() {
           <Button small variant="secondary" icon="book-outline" title="Créer une classe" onPress={() => { if (!premium.ready) return; if (!premium.canCreate) return router.push('/premium'); setCreating(true); }} />
         )
       ) : premium.canCreate ? (
-        <Notice tone="info" title="Enseignant" text="Bissabi doit d’abord valider votre rôle. Ce n’est pas une case dans l’application." />
+        <Notice tone="info" title="Enseignant" text="L’équipe Zikru doit d’abord valider votre rôle. Ce n’est pas une case dans l’application." />
       ) : null}
       <Spacer />
     </View>

@@ -70,18 +70,16 @@ export function useRepeatSession(params: RepeatParams) {
   const surah = clampSurah(Number(params.s) || 1);
   const max = ayahCount(surah) || 1;
   const routeScope = parseScope(params.scope);
-  const [scope, setScope] = useState<RepeatScope>(routeScope ?? DEFAULT_REPEAT.scope);
+  const [scopePick, setScopePick] = useState<RepeatScope | null>(routeScope);
   const [ayah, setAyahState] = useState(() => clampAyah(surah, Number(params.a || params.from) || 1));
   const [from, setFromState] = useState(() => clampAyah(surah, Number(params.from || params.a) || 1));
   const [to, setToState] = useState(() => clampAyah(surah, Number(params.to || params.from || params.a) || Math.min(max, 5)));
-  const [hydrated, setHydrated] = useState(false);
+  const scope = scopePick ?? (ready ? saved.scope : (routeScope ?? DEFAULT_REPEAT.scope));
 
   useEffect(() => {
-    if (!ready || hydrated) return;
-    setHydrated(true);
-    if (routeScope) setSaved((s) => ({ ...s, scope: routeScope }));
-    else setScope(saved.scope);
-  }, [ready, hydrated, routeScope, saved.scope, setSaved]);
+    if (!ready || !routeScope) return;
+    setSaved((s) => (s.scope === routeScope ? s : { ...s, scope: routeScope }));
+  }, [ready, routeScope, setSaved]);
 
   const each = ready ? saved.each : DEFAULT_REPEAT.each;
   const times = ready ? saved.times : DEFAULT_REPEAT.times;
@@ -109,7 +107,7 @@ export function useRepeatSession(params: RepeatParams) {
     player,
     reciterName: reciterById(player.reciter).name,
     chooseScope: (next: RepeatScope) => {
-      setScope(next);
+      setScopePick(next);
       patch({ scope: next });
     },
     setAyah: (n: number) => setAyahState(clampAyah(surah, n)),
