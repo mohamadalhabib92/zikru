@@ -69,9 +69,10 @@ export default function Prayers() {
           {greg} · <Text style={{ color: b.gold }}>{formatHijri(now, s.lang, s.hijriOffset)}</Text> · {s.place.label}
           {examplePlaceMark(s.place.source)}
         </Text>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
           {[
             { icon: 'compass-outline' as const, label: tr.tab_qibla, href: '/qibla' as const },
+            { icon: 'business-outline' as const, label: L('Mosquées à proximité'), href: '/mosques' as const },
             { icon: 'location-outline' as const, label: tr.location, href: '/settings' as const },
           ].map((x) => (
             <Pressable

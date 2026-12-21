@@ -35,6 +35,12 @@ export default function Sources() {
         <Muted>La boussole du téléphone peut être perturbée par des objets métalliques : calibrez-la et vérifiez l’angle.</Muted>
       </Card>
       <Spacer />
+      <H2>Localisateur de mosquées</H2>
+      <Card>
+        <Body>Lieux de culte musulmans (amenity=place_of_worship, religion=muslim) issus d’OpenStreetMap, interrogés via l’API publique Overpass, sans clé. Distance à vol d’oiseau (Haversine). Les fiches OSM peuvent être incomplètes.</Body>
+        <Muted>Données © les contributeurs OpenStreetMap, licence ODbL. En cas d’échec réseau, Zikru n’invente aucune mosquée.</Muted>
+      </Card>
+      <Spacer />
       <H2>Calendrier hégirien</H2>
       <Card>
         <Body>Calendrier tabulaire arithmétique (cycle de 30 ans, 11 années abondantes, époque civile du 16 juillet 622 julien). Source unique : src/lib/hijri.ts.</Body>

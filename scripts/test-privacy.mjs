@@ -97,7 +97,7 @@ await test('politique : mêmes sections en fr/en/ar, chaque flux nommé', () => 
   for (const l of ['en', 'ar']) assert.deepEqual(POLICY[l].sections.map((s) => s.id), ids, l);
   for (const l of ['fr', 'en', 'ar']) {
     const all = JSON.stringify(POLICY[l]);
-    for (const must of ['Open-Meteo', 'Anthropic', 'Supabase', 'eu-central-2', 'GitHub Pages', 'api.alquran.cloud', 'quranenc.com', 'upload.wikimedia.org', 'api.quran.com', 'everyayah.com', 'mp3quran.net', 'Prilly', 'edoeb.admin.ch']) assert.ok(all.includes(must), `${l} : ${must} manquant`);
+    for (const must of ['Open-Meteo', 'Anthropic', 'Supabase', 'eu-central-2', 'GitHub Pages', 'api.alquran.cloud', 'quranenc.com', 'upload.wikimedia.org', 'api.quran.com', 'everyayah.com', 'mp3quran.net', 'Prilly', 'edoeb.admin.ch', 'Overpass', 'OpenStreetMap']) assert.ok(all.includes(must), `${l} : ${must} manquant`);
   }
   for (const l of ['fr', 'en', 'ar']) {
     const t = PRIVACY_TEXT[l];

@@ -25,7 +25,7 @@
         ],
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "fr",
-        "NSLocationWhenInUseUsageDescription": "Zikru utilise votre position pour calculer sur l’appareil les horaires de prière et la qibla. Si vous activez la météo, une position arrondie (≈ 10 km) est envoyée à Open-Meteo (Suisse). Aucun suivi publicitaire.",
+        "NSLocationWhenInUseUsageDescription": "Zikru utilise votre position pour calculer sur l’appareil les horaires de prière et la qibla, et pour trouver les mosquées proches. Si vous activez la météo, une position arrondie (≈ 10 km) est envoyée à Open-Meteo (Suisse). Si vous ouvrez le localisateur de mosquées, des coordonnées arrondies (≈ 100 m) sont envoyées à OpenStreetMap. Aucun suivi publicitaire.",
         "NSMotionUsageDescription": "Cette app n'utilise pas les données de mouvement ; cette mention est requise par le module de localisation.",
         "NSLocationTemporaryUsageDescriptionDictionary": {
           "ExpoLocationFullAccuracy": "La position précise permet un résultat plus exact."
@@ -213,9 +213,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Zikru utilise votre position pour calculer sur l’appareil les horaires de prière et la qibla. Si vous activez la météo, une position arrondie (≈ 10 km) est envoyée à Open-Meteo (Suisse). Aucun suivi publicitaire.",
-          "locationAlwaysAndWhenInUsePermission": "Zikru utilise votre position pour calculer sur l’appareil les horaires de prière et la qibla. Si vous activez la météo, une position arrondie (≈ 10 km) est envoyée à Open-Meteo (Suisse). Aucun suivi publicitaire.",
-          "locationAlwaysPermission": "Zikru utilise votre position pour calculer sur l’appareil les horaires de prière et la qibla. Si vous activez la météo, une position arrondie (≈ 10 km) est envoyée à Open-Meteo (Suisse). Aucun suivi publicitaire.",
+          "locationWhenInUsePermission": "Zikru utilise votre position pour calculer sur l’appareil les horaires de prière et la qibla, et pour trouver les mosquées proches. Si vous activez la météo, une position arrondie (≈ 10 km) est envoyée à Open-Meteo (Suisse). Si vous ouvrez le localisateur de mosquées, des coordonnées arrondies (≈ 100 m) sont envoyées à OpenStreetMap. Aucun suivi publicitaire.",
+          "locationAlwaysAndWhenInUsePermission": "Zikru utilise votre position pour calculer sur l’appareil les horaires de prière et la qibla, et pour trouver les mosquées proches. Si vous activez la météo, une position arrondie (≈ 10 km) est envoyée à Open-Meteo (Suisse). Si vous ouvrez le localisateur de mosquées, des coordonnées arrondies (≈ 100 m) sont envoyées à OpenStreetMap. Aucun suivi publicitaire.",
+          "locationAlwaysPermission": "Zikru utilise votre position pour calculer sur l’appareil les horaires de prière et la qibla, et pour trouver les mosquées proches. Si vous activez la météo, une position arrondie (≈ 10 km) est envoyée à Open-Meteo (Suisse). Si vous ouvrez le localisateur de mosquées, des coordonnées arrondies (≈ 100 m) sont envoyées à OpenStreetMap. Aucun suivi publicitaire.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }
