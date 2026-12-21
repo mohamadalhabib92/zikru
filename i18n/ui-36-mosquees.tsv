@@ -1,0 +1,28 @@
+Localisateur de mosquées	Mosque locator	محدد المساجد
+Mosquées à proximité	Nearby mosques	مساجد قريبة
+Autour de {place}	Around {place}	حول {place}
+Position et confidentialité	Location and privacy	الموقع والخصوصية
+Les horaires restent calculés sur l’appareil. Pour lister les mosquées, des coordonnées arrondies (~100 m) sont envoyées à OpenStreetMap (Overpass). Zikru n’a pas de serveur de localisation et n’enregistre pas votre position.	Prayer times are still computed on the device. To list mosques, coordinates rounded to ~100 m are sent to OpenStreetMap (Overpass). Zikru has no location server and does not store your position.	تبقى المواقيت محسوبة على الجهاز. ولعرض المساجد تُرسَل إحداثيات مقرَّبة (حوالي 100 م) إلى OpenStreetMap (Overpass). ليس لذكرو خادم للموقع ولا يحفظ موقعك.
+Rayon de recherche	Search radius	نطاق البحث
+2 km	2 km	2 كم
+5 km	5 km	5 كم
+10 km	10 km	10 كم
+25 km	25 km	25 كم
+Avant d’utiliser le GPS, Zikru lit la position au premier plan seulement. Vous pouvez garder la ville des horaires.	Before using GPS, Zikru reads location in the foreground only. You can keep the prayer-times city.	قبل استخدام GPS يقرأ ذكرو الموقع أثناء الاستعمال فقط. ويمكنك الإبقاء على مدينة المواقيت.
+Revenir à la ville des horaires	Back to the prayer-times city	العودة إلى مدينة المواقيت
+Sur le téléviseur, la recherche utilise la ville déjà choisie pour les horaires, sans GPS.	On the TV, search uses the city already chosen for prayer times, without GPS.	على التلفاز يعتمد البحث على المدينة المختارة للمواقيت، دون GPS.
+Recherche des mosquées…	Looking up mosques…	جارٍ البحث عن المساجد…
+Derniers résultats enregistrés	Last saved results	آخر النتائج المحفوظة
+Réseau faible ou hors ligne. Voici la dernière liste reçue, sans mosquée inventée.	Weak network or offline. Here is the last list received, with no invented mosque.	شبكة ضعيفة أو دون اتصال. هذه آخر قائمة وصلت، دون مسجد مختلق.
+Mosquées indisponibles	Mosques unavailable	المساجد غير متاحة
+Hors ligne ou réseau faible. Aucune mosquée n’est inventée. Réessayez lorsque la connexion revient.	Offline or weak network. No mosque is invented. Try again when the connection returns.	دون اتصال أو شبكة ضعيفة. لا يُختلق أي مسجد. أعد المحاولة عند عودة الاتصال.
+Aucune mosquée trouvée dans ce rayon.	No mosque found in this radius.	لم يُعثر على مسجد في هذا النطاق.
+Élargissez le rayon, ou vérifiez le nom du lieu dans OpenStreetMap.	Widen the radius, or check the place name in OpenStreetMap.	وسّع النطاق، أو تحقق من اسم المكان في OpenStreetMap.
+Mosquée	Mosque	مسجد
+Adresse non indiquée dans OpenStreetMap	Address not listed in OpenStreetMap	العنوان غير مذكور في OpenStreetMap
+Itinéraire	Directions	الاتجاهات
+Données © les contributeurs OpenStreetMap, licence ODbL. Les fiches peuvent être incomplètes.	Data © OpenStreetMap contributors, ODbL licence. Records may be incomplete.	البيانات © مساهمو OpenStreetMap، رخصة ODbL. قد تكون البطاقات ناقصة.
+Lieux de culte musulmans proches, d’après OpenStreetMap	Nearby Muslim places of worship, from OpenStreetMap	أماكن عبادة إسلامية قريبة، وفق OpenStreetMap
+mosquee mosquees localisateur masjid itineraire	mosque mosques locator masjid directions	مسجد مساجد محدد اتجاهات
+Lieux de culte musulmans (amenity=place_of_worship, religion=muslim) issus d’OpenStreetMap, interrogés via l’API publique Overpass, sans clé. Distance à vol d’oiseau (Haversine). Les fiches OSM peuvent être incomplètes.	Muslim places of worship (amenity=place_of_worship, religion=muslim) from OpenStreetMap, queried through the public Overpass API, with no key. Straight-line distance (Haversine). OSM records may be incomplete.	أماكن عبادة إسلامية (amenity=place_of_worship، religion=muslim) من OpenStreetMap، عبر واجهة Overpass العامة بلا مفتاح. المسافة بخط مستقيم (هافرساين). قد تكون بطاقات OSM ناقصة.
+Données © les contributeurs OpenStreetMap, licence ODbL. En cas d’échec réseau, Zikru n’invente aucune mosquée.	Data © OpenStreetMap contributors, ODbL licence. If the network fails, Zikru invents no mosque.	البيانات © مساهمو OpenStreetMap، رخصة ODbL. عند فشل الشبكة لا يختلق ذكرو أي مسجد.

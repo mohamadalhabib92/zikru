@@ -1,0 +1,28 @@
+Localisateur de mosquées	Moschee-Finder
+Mosquées à proximité	Moscheen in der Nähe
+Autour de {place}	Rund um {place}
+Position et confidentialité	Standort und Datenschutz
+Les horaires restent calculés sur l’appareil. Pour lister les mosquées, des coordonnées arrondies (~100 m) sont envoyées à OpenStreetMap (Overpass). Zikru n’a pas de serveur de localisation et n’enregistre pas votre position.	Die Gebetszeiten werden weiter auf dem Gerät berechnet. Für die Moscheeliste werden auf ~100 m gerundete Koordinaten an OpenStreetMap (Overpass) gesendet. Zikru hat keinen Standortserver und speichert Ihre Position nicht.
+Rayon de recherche	Suchradius
+2 km	2 km
+5 km	5 km
+10 km	10 km
+25 km	25 km
+Avant d’utiliser le GPS, Zikru lit la position au premier plan seulement. Vous pouvez garder la ville des horaires.	Vor der GPS-Nutzung liest Zikru den Standort nur im Vordergrund. Sie können die Stadt der Gebetszeiten behalten.
+Revenir à la ville des horaires	Zurück zur Stadt der Gebetszeiten
+Sur le téléviseur, la recherche utilise la ville déjà choisie pour les horaires, sans GPS.	Auf dem Fernseher nutzt die Suche die bereits gewählte Stadt der Gebetszeiten, ohne GPS.
+Recherche des mosquées…	Moscheen werden gesucht…
+Derniers résultats enregistrés	Zuletzt gespeicherte Ergebnisse
+Réseau faible ou hors ligne. Voici la dernière liste reçue, sans mosquée inventée.	Schwaches Netz oder offline. Hier ist die zuletzt empfangene Liste, ohne erfundene Moschee.
+Mosquées indisponibles	Moscheen nicht verfügbar
+Hors ligne ou réseau faible. Aucune mosquée n’est inventée. Réessayez lorsque la connexion revient.	Offline oder schwaches Netz. Es wird keine Moschee erfunden. Versuchen Sie es erneut, wenn die Verbindung zurück ist.
+Aucune mosquée trouvée dans ce rayon.	Keine Moschee in diesem Radius gefunden.
+Élargissez le rayon, ou vérifiez le nom du lieu dans OpenStreetMap.	Erweitern Sie den Radius oder prüfen Sie den Ortsnamen in OpenStreetMap.
+Mosquée	Moschee
+Adresse non indiquée dans OpenStreetMap	Adresse in OpenStreetMap nicht angegeben
+Itinéraire	Route
+Données © les contributeurs OpenStreetMap, licence ODbL. Les fiches peuvent être incomplètes.	Daten © OpenStreetMap-Mitwirkende, ODbL-Lizenz. Einträge können unvollständig sein.
+Lieux de culte musulmans proches, d’après OpenStreetMap	Nahe muslimische Gebetsstätten laut OpenStreetMap
+mosquee mosquees localisateur masjid itineraire	moschee moscheen finder masjid route
+Lieux de culte musulmans (amenity=place_of_worship, religion=muslim) issus d’OpenStreetMap, interrogés via l’API publique Overpass, sans clé. Distance à vol d’oiseau (Haversine). Les fiches OSM peuvent être incomplètes.	Muslimische Gebetsstätten (amenity=place_of_worship, religion=muslim) aus OpenStreetMap, abgefragt über die öffentliche Overpass-API, ohne Schlüssel. Luftlinie (Haversine). OSM-Einträge können unvollständig sein.
+Données © les contributeurs OpenStreetMap, licence ODbL. En cas d’échec réseau, Zikru n’invente aucune mosquée.	Daten © OpenStreetMap-Mitwirkende, ODbL-Lizenz. Bei Netzfehlern erfindet Zikru keine Moschee.

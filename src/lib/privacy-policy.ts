@@ -9,12 +9,12 @@ import type { PolicyLang } from './privacy';
 export type PolicySection = { id: string; h: string; p?: string[]; li?: string[] };
 export type Policy = { title: string; updated: string; lead: string; sections: PolicySection[]; prevails?: string };
 
-export const POLICY_UPDATED = '2026-11-10';
+export const POLICY_UPDATED = '2026-12-20';
 export const CONTROLLER = 'Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Suisse';
 
 const fr: Policy = {
   title: 'Politique de confidentialité de Zikru',
-  updated: 'Dernière mise à jour : 10 novembre 2026 (version 1.0.30)',
+  updated: 'Dernière mise à jour : 20 décembre 2026 (version 1.0.30)',
   lead: 'Zikru fonctionne sans compte et sans publicité. Sans compte, vos compteurs, réglages et lectures restent sur votre appareil. Certaines fonctions facultatives envoient des données à des serveurs : elles sont décrites ci-dessous, une par une, et les plus sensibles ne s’activent qu’avec votre accord explicite.',
   sections: [
     {
@@ -42,6 +42,7 @@ const fr: Policy = {
       h: '3. Localisation et météo',
       li: [
         'La localisation est facultative : vous pouvez choisir une ville à la place. Si vous l’autorisez, la position est lue au premier plan seulement, arrondie (~100 m) et conservée sur l’appareil pour les horaires et la qibla.',
+        'Localisateur de mosquées (seulement si vous ouvrez cet écran) : des coordonnées arrondies (~100 m) et le rayon choisi sont envoyés aux serveurs publics Overpass d’OpenStreetMap (overpass-api.de et miroirs). Zikru n’a pas de serveur de localisation, n’enregistre pas ces coordonnées et ne les lie pas à un compte. Les exploitants Overpass peuvent conserver des journaux techniques selon leurs propres règles.',
         'Météo (désactivée tant que vous ne l’activez pas) : une position arrondie au dixième de degré (~10 km) est envoyée à Open-Meteo (OpenMeteo GmbH, Bürglen, Suisse ; serveurs en Europe et en Amérique du Nord). Selon Open-Meteo, ses journaux techniques (adresse IP, coordonnées) sont supprimés après 90 jours.',
         'Le nom de la ville est déterminé sur l’appareil ; aucune position n’est envoyée à un service de géocodage.',
         'La position n’est jamais utilisée pour la publicité ni pour le pistage, et n’est jamais liée à votre compte.',
@@ -150,7 +151,7 @@ const fr: Policy = {
 
 const en: Policy = {
   title: 'Zikru privacy policy',
-  updated: 'Last updated: 10 November 2026 (version 1.0.30)',
+  updated: 'Last updated: 20 December 2026 (version 1.0.30)',
   lead: 'Zikru works without an account and without ads. Without an account, your counters, settings and reading stay on your device. Some optional features send data to servers: each is described below, and the most sensitive ones only turn on with your explicit consent.',
   sections: [
     {
@@ -178,6 +179,7 @@ const en: Policy = {
       h: '3. Location and weather',
       li: [
         'Location is optional: you can pick a city instead. If you allow it, the position is read in the foreground only, rounded (~100 m) and kept on the device for prayer times and qibla.',
+        'Mosque locator (only if you open that screen): coordinates rounded to ~100 m and the chosen radius are sent to the public OpenStreetMap Overpass servers (overpass-api.de and mirrors). Zikru has no location server, does not store these coordinates and does not link them to an account. Overpass operators may keep technical logs under their own rules.',
         'Weather (off until you turn it on): a position rounded to a tenth of a degree (~10 km) is sent to Open-Meteo (OpenMeteo GmbH, Bürglen, Switzerland; servers in Europe and North America). According to Open-Meteo, its technical logs (IP address, coordinates) are deleted after 90 days.',
         'The city name is worked out on the device; no position is sent to a geocoding service.',
         'Location is never used for advertising or tracking and is never linked to your account.',
@@ -287,7 +289,7 @@ const en: Policy = {
 
 const ar: Policy = {
   title: 'سياسة الخصوصية لتطبيق ذكرو',
-  updated: 'آخر تحديث: 10 نوفمبر 2026 (الإصدار 1.0.30)',
+  updated: 'آخر تحديث: 20 ديسمبر 2026 (الإصدار 1.0.30)',
   lead: 'يعمل ذكرو بدون حساب وبدون إعلانات. بدون حساب، تبقى عدّاداتك وإعداداتك وقراءتك على جهازك. بعض الميزات الاختيارية ترسل بيانات إلى خوادم: نصفها أدناه واحدةً واحدة، ولا تعمل أكثرها حساسيةً إلا بموافقتك الصريحة.',
   sections: [
     {
@@ -315,6 +317,7 @@ const ar: Policy = {
       h: '3. الموقع والطقس',
       li: [
         'تحديد الموقع اختياري: يمكنك اختيار مدينة بدلًا منه. إن سمحت به، يُقرأ الموقع أثناء استخدام التطبيق فقط، ويُقرَّب (حوالي 100 م) ويُحفظ على الجهاز للمواقيت والقبلة.',
+        'محدد المساجد (فقط إذا فتحت هذه الشاشة): تُرسَل إحداثيات مقرَّبة (حوالي 100 م) ونطاق البحث إلى خوادم Overpass العامة لدى OpenStreetMap (overpass-api.de والمرايا). ليس لذكرو خادم للموقع، ولا يحفظ هذه الإحداثيات ولا يربطها بحساب. وقد يحتفظ مشغّلو Overpass بسجلات تقنية وفق قواعدهم.',
         'الطقس (متوقف حتى تفعّله): يُرسَل موقع مقرَّب إلى عُشر درجة (حوالي 10 كم) إلى Open-Meteo (شركة OpenMeteo GmbH في بورغلن، سويسرا؛ خوادم في أوروبا وأمريكا الشمالية). وحسب Open-Meteo تُحذف سجلاتها التقنية (عنوان IP والإحداثيات) بعد 90 يومًا.',
         'يُحدَّد اسم المدينة على الجهاز؛ ولا يُرسَل أي موقع إلى خدمة لتحويل الإحداثيات إلى عناوين.',
         'لا يُستعمل الموقع أبدًا للإعلانات أو التتبّع، ولا يُربط بحسابك.',

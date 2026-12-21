@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { TvBack, TvButton, TvMuted, TvPremiumGate, TvRow, TvScroll, TvTitle } from '@/components/tv/ui';
 import { playAdhanSource } from '@/lib/adhan-playback';
@@ -48,6 +49,7 @@ function PrayerBody() {
       <PrayerFace />
       <TvRow>
         <TvButton preferred label={L('Écouter l’adhan')} hint={voice.title} onPress={play} />
+        <TvButton label={L('Mosquées à proximité')} onPress={() => router.push('/tv/mosques')} />
         <TvButton label={L('Choisir une ville')} onPress={() => setCities((v) => !v)} />
         <TvBack />
       </TvRow>

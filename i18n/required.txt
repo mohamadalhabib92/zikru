@@ -49,6 +49,8 @@ src/components/lesson/shared-reading.tsx
 src/components/premium/paywall.tsx
 src/components/WebKeys.tsx
 src/app/qibla.tsx
+src/app/mosques.tsx
+src/app/tv/mosques.tsx
 src/app/quran/[n].tsx
 src/app/quran/bookmarks.tsx
 src/app/quran/hifz-session.tsx
