@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { HifzLockSheet, useHifzLock } from '@/components/quran/HifzLock';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { ABSheet } from '@/components/quran/ABSheet';
@@ -18,6 +18,7 @@ import { arNum, gIndex, hizbOfIndex, juzOfIndex, pageOf, pageOfIndex, rubLabel, 
 import { BASMALA_UTHMANI, surahEdition } from '@/lib/quran-reader-data';
 import { preferSurah } from '@/lib/audio-dl';
 import { keyOf, marks, readerPrefs, recordRead } from '@/lib/quran-store';
+import { readerColumnMax, readerViewportScale, scaledReaderPx } from '@/lib/reader-scale';
 import { buildQueue } from '@/lib/recitation';
 import { useShared } from '@/lib/shared-state';
 import { SURAHS } from '@/lib/surahs';
@@ -49,6 +50,7 @@ const AyahRow = memo(function AyahRow({
   trSize,
   nurani,
   muqattaat,
+  markSize,
   hl,
   note,
   bookmark,
@@ -72,6 +74,7 @@ const AyahRow = memo(function AyahRow({
   trSize: number;
   nurani: boolean;
   muqattaat: boolean;
+  markSize: number;
   hl?: string;
   note?: string;
   bookmark?: { name: string; color: string };
@@ -104,16 +107,16 @@ const AyahRow = memo(function AyahRow({
           onPress={() => onOpen(a)}
           style={{ minHeight: 44, backgroundColor: alpha(pal.accent, 0.12), borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}
         >
-          <Text style={{ color: pal.accent, fontWeight: '800', fontSize: 12 }}>{`${n}:${a}`}</Text>
+          <Text style={{ color: pal.accent, fontWeight: '800', fontSize: markSize }}>{`${n}:${a}`}</Text>
         </Pressable>
         {rubStartAt(gIndex(n, a)) ? (
           <View style={{ backgroundColor: alpha(pal.gold, 0.14), borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}>
-            <Text style={{ color: pal.gold, fontWeight: '800', fontSize: 12 }}>{`۞ ${rubLabel(rubStartAt(gIndex(n, a)))}`}</Text>
+            <Text style={{ color: pal.gold, fontWeight: '800', fontSize: markSize }}>{`۞ ${rubLabel(rubStartAt(gIndex(n, a)))}`}</Text>
           </View>
         ) : null}
         {sajdaAt(gIndex(n, a)) >= 0 ? (
           <View style={{ backgroundColor: alpha(pal.gold, 0.14), borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}>
-            <Text style={{ color: pal.gold, fontWeight: '800', fontSize: 12 }}>{`۩ Sajda ${sajdaAt(gIndex(n, a)) === 1 ? 'obligatoire' : 'recommandée'}`}</Text>
+            <Text style={{ color: pal.gold, fontWeight: '800', fontSize: markSize }}>{`۩ Sajda ${sajdaAt(gIndex(n, a)) === 1 ? 'obligatoire' : 'recommandée'}`}</Text>
           </View>
         ) : null}
         <View style={{ flex: 1 }} />
@@ -150,7 +153,13 @@ export default function SurahReader() {
   const startA = Math.min(meta[4], Math.max(1, parseInt(rawA ?? '1', 10) || 1));
   const router = useRouter();
   const lock = useHifzLock(n);
+  const { width, height } = useWindowDimensions();
   const [p] = useShared(readerPrefs);
+  const arSize = scaledReaderPx(p.arSize, width, height);
+  const trSize = scaledReaderPx(p.trSize, width, height);
+  const markSize = Math.max(12, Math.round(12 * readerViewportScale(width, height)));
+  const titleSize = Math.max(30, Math.round(30 * readerViewportScale(width, height)));
+  const basmalaSize = Math.max(24, Math.round(24 * readerViewportScale(width, height)));
   const [m] = useShared(marks);
   const trId = useTranslationId();
   const ar = useSurahUthmani(n);
@@ -260,10 +269,10 @@ export default function SurahReader() {
   }, []);
   useEffect(() => () => void (saveT.current && clearTimeout(saveT.current)), []);
 
-  const rowH = Math.round(p.arSize * p.lineH + 52 + (p.showTr ? p.trSize * 1.55 + 16 : 0) + (p.showTl ? 28 : 0));
+  const rowH = Math.round(arSize * p.lineH + 52 + (p.showTr ? trSize * 1.55 + 16 : 0) + (p.showTl ? 28 : 0));
   const metrics = useMemo(
-    () => ({ arSize: p.arSize, lineH: p.lineH, trSize: p.trSize, showTr: p.showTr, showTl: p.showTl }),
-    [p.arSize, p.lineH, p.trSize, p.showTr, p.showTl],
+    () => ({ arSize, lineH: p.lineH, trSize, showTr: p.showTr, showTl: p.showTl }),
+    [arSize, p.lineH, trSize, p.showTr, p.showTl],
   );
   const ayahLayout = useMemo(() => (ar ? layoutAyahs(ar, metrics) : null), [ar, metrics]);
   const getItemLayout = useCallback(
@@ -295,11 +304,12 @@ export default function SurahReader() {
           trFailed={tr.failed}
           onRetry={tr.retry}
           pal={pal}
-          arSize={p.arSize}
+          arSize={arSize}
           lineH={p.lineH}
-          trSize={p.trSize}
+          trSize={trSize}
           nurani={p.nurani}
           muqattaat={p.muqattaat}
+          markSize={markSize}
           hl={m.hl[k]}
           note={m.notes[k]?.text}
           bookmark={bm}
@@ -310,22 +320,22 @@ export default function SurahReader() {
         />
       );
     },
-    [n, ar, tr.lines, tr.failed, tr.retry, tl.lines, p.showTr, p.showTl, p.arSize, p.lineH, p.trSize, p.nurani, p.muqattaat, pal, m.hl, m.notes, bookmarkAt, playingA, rec.playing, onOpen, onPlay],
+    [n, ar, tr.lines, tr.failed, tr.retry, tl.lines, p.showTr, p.showTl, arSize, p.lineH, trSize, p.nurani, p.muqattaat, markSize, pal, m.hl, m.notes, bookmarkAt, playingA, rec.playing, onOpen, onPlay],
   );
   const keyAyah = useCallback((a: number) => `${n}-${a}`, [n]);
   const audioOpen = rec.pos >= 0;
   const listPad = useMemo(
-    () => ({ maxWidth: 820, width: '100%' as const, alignSelf: 'center' as const, paddingHorizontal: 14, paddingBottom: audioOpen ? 180 : 40 }),
-    [audioOpen],
+    () => ({ maxWidth: readerColumnMax(width, height), width: '100%' as const, alignSelf: 'center' as const, paddingHorizontal: 14, paddingBottom: audioOpen ? 180 : 40 }),
+    [audioOpen, width, height],
   );
   const gi0 = gIndex(n, top);
   const header = useMemo(() => (
     <View style={{ alignItems: 'center', paddingTop: 8, paddingBottom: 14 }}>
       <View style={{ alignSelf: 'stretch', borderRadius: 20, borderWidth: 1, borderColor: alpha(pal.gold, 0.5), backgroundColor: pal.card, paddingVertical: 16, paddingHorizontal: 14, alignItems: 'center' }}>
-        <Text style={{ color: pal.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.4 }}>{L('SOURATE {n} · {k} · {v} VERSETS', { n, k: L(meta[5] === 'M' ? 'MECQUOISE' : 'MÉDINOISE'), v: meta[4] })}</Text>
-        <Text {...arLang} style={{ color: pal.ink, fontFamily: quranFont, fontSize: 30, lineHeight: 64 }}>{meta[1]}</Text>
-        <Text style={{ color: pal.muted, fontSize: 14, fontWeight: '600' }}>{`${meta[2]} — ${meta[3]}`}</Text>
-        {n !== 1 && n !== 9 ? <Text {...arLang} style={{ color: pal.ink, fontFamily: quranFont, fontSize: 24, lineHeight: 54, marginTop: 6 }}>{BASMALA_UTHMANI}</Text> : null}
+        <Text style={{ color: pal.gold, fontSize: markSize, fontWeight: '800', letterSpacing: 1.4 }}>{L('SOURATE {n} · {k} · {v} VERSETS', { n, k: L(meta[5] === 'M' ? 'MECQUOISE' : 'MÉDINOISE'), v: meta[4] })}</Text>
+        <Text {...arLang} style={{ color: pal.ink, fontFamily: quranFont, fontSize: titleSize, lineHeight: Math.round(titleSize * 2.13) }}>{meta[1]}</Text>
+        <Text style={{ color: pal.muted, fontSize: Math.max(14, Math.round(14 * readerViewportScale(width, height))), fontWeight: '600' }}>{`${meta[2]} — ${meta[3]}`}</Text>
+        {n !== 1 && n !== 9 ? <Text {...arLang} style={{ color: pal.ink, fontFamily: quranFont, fontSize: basmalaSize, lineHeight: Math.round(basmalaSize * 2.25), marginTop: 6 }}>{BASMALA_UTHMANI}</Text> : null}
         {n === 9 ? <Text style={{ color: pal.muted, fontSize: 12, marginTop: 6 }}>Sourate sans basmala d’ouverture</Text> : null}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12, justifyContent: 'center' }}>
@@ -335,7 +345,7 @@ export default function SurahReader() {
         <QBtn icon="book-outline" label="Mode page" onPress={() => router.push({ pathname: '/quran/mushaf', params: { p: String(pageOf(n, top)) } })} pal={pal} />
       </View>
     </View>
-  ), [n, meta, pal, quranFont, router, top, lock]);
+  ), [n, meta, pal, quranFont, router, top, lock, markSize, titleSize, basmalaSize, width, height]);
 
   return (
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
