@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { Switch, useWindowDimensions, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { NURANI_LETTERS, NURANI_MNEMONIC } from '@/lib/nuraniyya';
 import { Text } from '@/ui/Text';
 import { readerPrefs, type ReaderPrefs } from '@/lib/quran-store';
+import { mushafSpreadAvailable, scaledReaderPx } from '@/lib/reader-scale';
 import { listedReciters } from '@/lib/recitation';
 import { useSettings } from '@/lib/settings';
 import { quranEditionLang } from '@/lib/i18n';
@@ -46,14 +47,18 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
   const reciters = listedReciters();
   const warsh = reciters.find((r) => r.id === p.reciter)?.riwaya === 'Warsh';
   const choices = translationChoices(quranEditionLang(s.lang));
+  const { width, height } = useWindowDimensions();
+  const previewAr = scaledReaderPx(p.arSize, width, height);
+  const previewTr = scaledReaderPx(p.trSize, width, height);
+  const spreadOk = mushafSpreadAvailable(width, height);
   return (
     <Sheet visible={visible} onClose={onClose} title="Affichage et récitation" pal={pal}>
       <View style={{ backgroundColor: pal.card, borderRadius: 16, borderWidth: 1, borderColor: pal.line, padding: 14 }}>
-        <Text {...arLang} style={{ color: pal.ink, fontFamily: fonts.quran, fontSize: p.arSize, lineHeight: Math.round(p.arSize * p.lineH), textAlign: 'right', writingDirection: 'rtl' }}>
+        <Text {...arLang} style={{ color: pal.ink, fontFamily: fonts.quran, fontSize: previewAr, lineHeight: Math.round(previewAr * p.lineH), textAlign: 'right', writingDirection: 'rtl' }}>
           <NuraniText text={SAMPLE_MUQ} surah={2} ayah={1} nurani={p.nurani} muqattaat={p.muqattaat} gold={pal.gold} ink={pal.ink} />{' '}
           <NuraniText text={SAMPLE} surah={1} ayah={2} nurani={p.nurani} muqattaat={false} gold={pal.gold} ink={pal.ink} />
         </Text>
-        {p.showTr ? <Text style={{ color: pal.muted, fontSize: p.trSize, lineHeight: Math.round(p.trSize * 1.5) }}>Louange à Allah, Seigneur de l’univers.</Text> : null}
+        {p.showTr ? <Text style={{ color: pal.muted, fontSize: previewTr, lineHeight: Math.round(previewTr * 1.5) }}>Louange à Allah, Seigneur de l’univers.</Text> : null}
       </View>
       <QLabel pal={pal}>THÈME DE LECTURE</QLabel>
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -79,6 +84,20 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
       </View>
       <QLabel pal={pal}>INTERLIGNE</QLabel>
       <QChoice options={[{ label: 'Serré', value: 1.8 }, { label: 'Normal', value: 2.1 }, { label: 'Aéré', value: 2.5 }]} value={p.lineH} onChange={(v) => patch({ lineH: v })} pal={pal} />
+      {spreadOk ? (
+        <>
+          <QLabel pal={pal}>{L('Mushaf grand écran')}</QLabel>
+          <QChoice
+            options={[
+              { label: L('Une page'), value: 0 },
+              { label: L('Deux pages'), value: 1 },
+            ]}
+            value={p.mushafSpread ? 1 : 0}
+            onChange={(v) => patch({ mushafSpread: v === 1 })}
+            pal={pal}
+          />
+        </>
+      ) : null}
       <QLabel pal={pal}>AFFICHAGE</QLabel>
       <Row label="Traduction" value={p.showTr} onChange={(v) => patch({ showTr: v })} pal={pal} />
       {editionFetchAllowed('en.transliteration') ? <Row label="Translittération" value={p.showTl} onChange={(v) => patch({ showTl: v })} pal={pal} hint="Lecture phonétique latine (aide, pas un substitut à l’arabe)" /> : null}

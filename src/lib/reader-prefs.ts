@@ -2,7 +2,6 @@ import { migrateEditionId, migrateReciterChoice } from './qf-catalog';
 import type { ReadingMode } from './recitation-queue';
 import { shared } from './shared-state';
 
-/** Réglages du lecteur, séparés du magasin Coran (cartes, khatma) pour ne pas les charger au démarrage. */
 export type ReaderTheme = 'auto' | 'light' | 'sepia' | 'night';
 export type ReaderPrefs = {
   arSize: number;
@@ -25,10 +24,10 @@ export type ReaderPrefs = {
   autoNext: boolean;
   /** Identifiant d’édition `qf:`. Vide : le défaut de la langue. */
   translationId: string | null;
-  /** Message unique après le repli d’un récitateur Warsh vers Alafasy. */
   warshNotice: boolean;
+  mushafSpread: boolean;
 };
-export const DEFAULT_READER: ReaderPrefs = { arSize: 28, trSize: 15, lineH: 2.1, theme: 'auto', showTr: true, showTl: false, keepAwake: true, reciter: 'alafasy', rate: 1, follow: true, nurani: false, muqattaat: false, readingMode: 'normal', autoNext: true, translationId: null, warshNotice: false };
+export const DEFAULT_READER: ReaderPrefs = { arSize: 28, trSize: 15, lineH: 2.1, theme: 'auto', showTr: true, showTl: false, keepAwake: true, reciter: 'alafasy', rate: 1, follow: true, nurani: false, muqattaat: false, readingMode: 'normal', autoNext: true, translationId: null, warshNotice: false, mushafSpread: false };
 
 export function mergeReaderPrefs(v: Partial<ReaderPrefs> | null | undefined): ReaderPrefs {
   const stored = v ?? {};
@@ -41,6 +40,7 @@ export function mergeReaderPrefs(v: Partial<ReaderPrefs> | null | undefined): Re
     translationId: migrateEditionId(stored.translationId),
     warshNotice: notice,
     readingMode: stored.readingMode === 'meditative' ? 'meditative' : 'normal',
+    mushafSpread: stored.mushafSpread === true,
   };
 }
 
