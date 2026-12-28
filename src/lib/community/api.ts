@@ -284,11 +284,18 @@ export const reportContent = (
 export const blockUser = (userId: string) => q(sb().then((c) => c.rpc('block_user', { p_user: userId })));
 export const unblockUser = (myId: string, userId: string) => q(sb().then((c) => c.from('blocks').delete().eq('blocker_id', myId).eq('blocked_id', userId)));
 export const listBlocks = () => q<Block[]>(sb().then((c) => c.from('blocks').select('blocked_id,blocked_name,created_at').order('created_at', { ascending: false })));
-export const MODERATION_EMAIL_FALLBACK = 'mohamadalhabib@live.com';
+export const MODERATION_EMAIL_FALLBACK = 'contact@zikru.app';
+const LEGACY_PERSONAL_CONTACT = 'mohamadalhabib@live.com';
+/** Contact public unique : l’ancienne adresse personnelle n’est plus affichée. */
+export function publicModerationEmail(email?: string | null): string {
+  const v = (email ?? '').trim();
+  if (!v || v.toLowerCase() === LEGACY_PERSONAL_CONTACT) return MODERATION_EMAIL_FALLBACK;
+  return v;
+}
 export async function moderationContact(): Promise<string> {
   try {
     const r = await q<{ email?: string }>(sb().then((c) => c.rpc('moderation_contact')));
-    return r?.email || MODERATION_EMAIL_FALLBACK;
+    return publicModerationEmail(r?.email);
   } catch {
     return MODERATION_EMAIL_FALLBACK;
   }

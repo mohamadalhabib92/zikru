@@ -11,6 +11,16 @@ export const UI_STRINGS_ABOUT: Record<string, [en: string, ar: string, de: strin
     "زِكرو لا يجمع التبرعات: الشراء لمرة واحدة يغطي التطبيق وتطويره.",
     "Zikru sammelt keine Spenden: Der einmalige Premium-Kauf bezahlt die App und ihre Entwicklung.",
   ],
+  "Éditeur : Mohamed El Habib Ba, Suisse.": [
+    "Publisher: Mohamed El Habib Ba, Switzerland.",
+    "الناشر: Mohamed El Habib Ba، سويسرا.",
+    "Herausgeber: Mohamed El Habib Ba, Schweiz.",
+  ],
+  "Contact : contact@zikru.app": [
+    "Contact: contact@zikru.app",
+    "للتواصل: contact@zikru.app",
+    "Kontakt: contact@zikru.app",
+  ],
 };
 
 export const UI_STRINGS_ABOUT_IT: Record<string, string> = {
@@ -18,4 +28,8 @@ export const UI_STRINGS_ABOUT_IT: Record<string, string> = {
     "Zikru è un’app indipendente, senza abbonamenti e senza pubblicità. La nostra ambizione: non appena i ricavi dell’app lo permetteranno, finanziare la costruzione di pozzi e di aule scolastiche dignitose in Mauritania, con aggiornamenti trasparenti su ogni progetto.",
   "Zikru ne collecte pas de dons : l’achat unique Premium paie l’application et son développement.":
     "Zikru non raccoglie donazioni: l’acquisto unico Premium paga l’applicazione e il suo sviluppo.",
+  "Éditeur : Mohamed El Habib Ba, Suisse.":
+    "Editore: Mohamed El Habib Ba, Svizzera.",
+  "Contact : contact@zikru.app":
+    "Contatto: contact@zikru.app",
 };

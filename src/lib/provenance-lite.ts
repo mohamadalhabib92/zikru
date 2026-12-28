@@ -41,7 +41,7 @@ export const SET_LABEL: Record<ProvenanceSet, string> = {
   'quran-duas': 'Du‘as coraniques',
 };
 
-export const REPORT_EMAIL = 'mohamadalhabib@live.com';
+export const REPORT_EMAIL = 'contact@zikru.app';
 export function reportUrl(uid: string, title: string, version: string): string {
   const subject = `[Zikru] Erreur – ${uid}`;
   const body = `Élément : ${title} (${uid})\nVersion : ${version}\n\nErreur constatée (texte, traduction, source ou jugement) :\n\nSource à l’appui (livre, numéro, lien) :\n`;

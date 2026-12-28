@@ -19,7 +19,8 @@ export default function TermsScreen() {
         <Spacer />
         <Muted>{L('Le contrat de licence standard d’Apple s’applique à l’application.')}</Muted>
         <Spacer />
-        <Muted>{L('Éditeur : Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Suisse.')}</Muted>
+        <Muted>{L('Éditeur : Mohamed El Habib Ba, Suisse.')}</Muted>
+        <Muted>{L('Contact : contact@zikru.app')}</Muted>
       </Card>
       <Spacer />
       <Button title={L('Contrat Apple (EULA)')} icon="open-outline" variant="secondary" onPress={() => void Linking.openURL(EULA)} />

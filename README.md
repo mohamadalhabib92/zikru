@@ -2,6 +2,8 @@
 
 Application de compagnon spirituel (Expo / React Native + PWA) : horaires de prière calculés **hors-ligne**, boussole de qibla, compteur de tasbih persistant, dhikr sourcés, calendrier hégirien unifié. Interface en français par défaut (EN, DE, DE-CH, AR ; Pulaar et Wolof en attente).
 
+Éditeur : **Mohamed El Habib Ba, Suisse**. Contact public : **contact@zikru.app**. Politique de confidentialité : https://mohamadalhabib92.github.io/zikru/privacy/
+
 ## Démarrer
 ```bash
 npm install

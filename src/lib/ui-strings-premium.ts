@@ -120,10 +120,15 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
     "تسري اتفاقية ترخيص Apple القياسية على التطبيق.",
     "Apples Standard-Lizenzvertrag gilt für die App.",
   ],
-  "Éditeur : Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Suisse.": [
-    "Publisher: Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Switzerland.",
-    "الناشر: محمد الحبيب با، Chemin de la Suettaz 17، 1008 Prilly، سويسرا.",
-    "Herausgeber: Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Schweiz.",
+  "Éditeur : Mohamed El Habib Ba, Suisse.": [
+    "Publisher: Mohamed El Habib Ba, Switzerland.",
+    "الناشر: Mohamed El Habib Ba، سويسرا.",
+    "Herausgeber: Mohamed El Habib Ba, Schweiz.",
+  ],
+  "Contact : contact@zikru.app": [
+    "Contact: contact@zikru.app",
+    "للتواصل: contact@zikru.app",
+    "Kontakt: contact@zikru.app",
   ],
   "Enregistrer le nombre": ["Save the count", "حفظ العدد", "Zahl speichern"],
   "Monter": ["Move up", "إلى الأعلى", "Nach oben"],

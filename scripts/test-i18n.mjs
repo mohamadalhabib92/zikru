@@ -93,13 +93,14 @@ assert.equal(bad.length, 0, `${bad.length} chaîne(s) française(s) non traduite
 // Mission Mauritanie : À propos seulement, jamais l’écran d’achat. Ton non promissif, pas de dons.
 const aboutSrc = readFileSync(new URL('../src/app/about.tsx', import.meta.url), 'utf8');
 const missionKeys = Object.keys(UAB.UI_STRINGS_ABOUT);
-assert.equal(missionKeys.length, 2);
+assert.equal(missionKeys.length, 4);
 for (const k of missionKeys) {
   assert.ok(aboutSrc.includes(k), 'À propos : chaîne absente de l’écran');
   assert.equal(typeof UAB.UI_STRINGS_ABOUT_IT[k], 'string');
   assert.ok(UAB.UI_STRINGS_ABOUT_IT[k].trim(), 'italien vide');
 }
 const [missionFr, donationFr] = missionKeys;
+assert.ok(aboutSrc.includes('Mohamed El Habib Ba') && aboutSrc.includes('contact@zikru.app'), 'À propos : éditeur et contact publics');
 assert.equal(
   UAB.UI_STRINGS_ABOUT[missionFr][0],
   'Zikru is an independent app with no subscriptions and no ads. Our ambition: as soon as app revenue allows, to fund the construction of wells and dignified classrooms in Mauritania, with transparent updates on every project.',

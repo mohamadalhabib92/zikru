@@ -1,6 +1,6 @@
 # Zikru 1.0.30 — réponses « App Privacy » (App Store Connect), « Data safety » (Google Play) et classification par âge
 
-Source de vérité : `src/lib/privacy-policy.ts` (politique publiée sur https://mohamadalhabib92.github.io/zikru/privacy/, version 1.0.30, 10 novembre 2026).
+Source de vérité : `src/lib/privacy-policy.ts` (politique publiée sur https://mohamadalhabib92.github.io/zikru/privacy/, version 1.0.30, 28 décembre 2026). Tableau des domaines et réponses stores : `docs/store-privacy-alignment.md`.
 Ces réponses décrivent le comportement **réel** de la version 1.0.30, y compris l’iPhone, l’iPad, le Mac (app iPad sur Apple Silicon), l’Apple Watch embarquée et l’Apple TV (tvOS, même fiche `6773032754`).
 
 Faits techniques qui fondent les réponses :
@@ -9,7 +9,7 @@ Faits techniques qui fondent les réponses :
 - Météo (facultative, consentement) : position **arrondie à 0,1°** (≈ 10 km) envoyée à Open-Meteo (OpenMeteo GmbH, Bürglen, Suisse ; serveurs en Europe et en Amérique du Nord). Pas d’identifiant. Le nom de ville est calculé sur l’appareil. Journaux Open-Meteo : 90 jours, selon eux.
 - Compte (facultatif, Communauté / Famille / Bilal) : Supabase Inc. (États-Unis, sous-traitant), base à Zurich (`eu-central-2`). E-mail (code à usage unique), nom affiché, identifiant, familles, cercles, messages d’encouragement, objectifs, séances, agenda, contrôles parentaux. Suppression du compte dans l’app.
 - Messages et séances : chiffrés **en transit**, pas encore de bout en bout. Liens refusés, filtre d’insultes graves. Un enfant n’écrit par défaut qu’à ses parents.
-- Signalement et blocage : un signalement envoie à l’équipe (mohamadalhabib@live.com) une copie du contenu, l’identifiant du compte, le motif et la précision. La personne signalée n’est pas prévenue. Conservation : 365 jours après traitement.
+- Signalement et blocage : un signalement envoie à l’équipe (contact@zikru.app) une copie du contenu, l’identifiant du compte, le motif et la précision. La personne signalée n’est pas prévenue. Conservation : 365 jours après traitement.
 - Appels de groupe (audio / vidéo, quand ils sont ouverts) : serveur **LiveKit que nous hébergeons en Europe** (pas un nuage LiveKit aux États-Unis). La ville exacte sera écrite dans la politique à l’ouverture du service. Le serveur reçoit l’identifiant, le nom affiché et l’adresse IP le temps de l’appel. Son et image : chiffrés en transit, pas encore de bout en bout, **non enregistrés**. Zikru ne garde qu’une trace technique (heure, groupe, vidéo oui/non), 30 jours.
 - Bilal (facultatif, consentement) : messages → fonction Supabase (Zurich) → Anthropic PBC (États-Unis, Claude). L’identifiant sert au quota et **n’est pas transmis** à Anthropic. Le contenu n’est pas enregistré sur nos serveurs. Anthropic : suppression en principe sous 30 jours, pas d’entraînement.
 - Contenus et CDN, seulement quand la personne ouvre la fonction. Aucun identifiant de compte :
@@ -25,7 +25,7 @@ Faits techniques qui fondent les réponses :
 - Bluetooth : appuis du compteur, en local. Notifications : locales, pas de push serveur (`enableRemoteNotifications: false`).
 - Achat Premium à vie : Apple (plus tard Google Play). Zikru ne reçoit pas la carte. L’identifiant de produit et de transaction **restent sur l’appareil**. Le reçu n’est pas envoyé aux serveurs Zikru. Ce n’est donc pas une donnée « collectée » au sens Apple (elle ne quitte pas l’appareil).
 - Aucune publicité, aucun SDK d’analyse ou de crash, aucun IDFA/AAID, aucune revente.
-- Contact données : **mohamadalhabib@live.com**. Réponse sous 30 jours.
+- Contact données : **contact@zikru.app**. Éditeur : **Mohamed El Habib Ba, Suisse**. Réponse sous 30 jours.
 
 Écart corrigé par rapport à la fiche 1.0.24 : l’historique d’achat n’est plus déclaré collecté (il ne quitte pas l’appareil, comme le dit déjà la politique §13). Le son et l’image des appels LiveKit, les signalements, la montre et la télé sont maintenant nommés. `quranenc.com` reste nommé, avec la précision qu’il n’est pas appelé dans le build App Store.
 
@@ -109,7 +109,7 @@ Pourquoi pas 4+ ni 9+ : des personnes peuvent s’écrire et déposer du texte. 
 
 Pourquoi pas 16+ ni 18+ : pas de violence, pas de contenu sexuel, pas de jeux d’argent, pas de web ouvert. Bilal est cadré, sans contenu mature, et demande un consentement.
 
-Guideline 1.2 : filtre, signalement, blocage et contact publié (mohamadalhabib@live.com) sont décrits dans la politique 1.0.30 et présents dans l’app. Ça ne change pas le 13+.
+Guideline 1.2 : filtre, signalement, blocage et contact publié (contact@zikru.app) sont décrits dans la politique 1.0.30 et présents dans l’app. Ça ne change pas le 13+.
 
 Google Play → IARC : « Users can interact » = **Yes** ; « Shares location with other users » = No ; « Digital purchases » = **Yes** (`ch.mohamadba.zikru.premium.lifetime`, produit Play pas encore créé).
 
