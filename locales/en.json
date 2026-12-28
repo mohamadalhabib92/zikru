@@ -1,7 +1,9 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Zikru uses the camera when you photograph a zikr (the text is recognised on your phone and the photo stays on the device) or when you yourself turn on video during a group call: the image is then sent to the participants through our call server, without recording.",
-    "NSPhotoLibraryUsageDescription": "Zikru opens the photo you choose to recognise its text on the device. Nothing is uploaded.",
-    "NSMicrophoneUsageDescription": "Zikru uses the microphone only if you turn it on during a group call: your voice is sent to the participants through our call server, without recording."
+    "NSCameraUsageDescription": "Zikru uses the camera to read the text of a photographed zikr, or for call video if you turn it on.",
+    "NSPhotoLibraryUsageDescription": "Zikru reads only the photo you choose, to recognise its text on the device.",
+    "NSMicrophoneUsageDescription": "Zikru uses the microphone only if you turn it on during a group call.",
+    "NSLocationWhenInUseUsageDescription": "Zikru uses your location on the device for prayer times and the qibla. Weather, if you turn it on, sends a rounded position to Open-Meteo.",
+    "NSBluetoothAlwaysUsageDescription": "Zikru uses Bluetooth to read presses from a compatible dhikr counter."
   }
 }

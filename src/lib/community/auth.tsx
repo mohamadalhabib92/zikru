@@ -7,6 +7,7 @@ import { AUTH_REDIRECT, getSupabase, supabaseConfigured } from '../supabase';
 import { linkErrorMessage, parseAuthReturn } from '../auth-link';
 import { deleteMyAccount, getProfile, updateProfile } from './api';
 import { disableGroupPush, refreshGroupPush } from '../group-push';
+import { isReviewDemoEmail } from '../review-demo';
 
 type Profile = { id: string; display_name: string; is_minor: boolean };
 type Ctx = {
@@ -20,6 +21,8 @@ type Ctx = {
   displayName: string;
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
+  /** Mot de passe : uniquement l’e-mail de démonstration configuré. Les autres comptes restent en code e-mail. */
+  signInReviewDemo: (email: string, password: string) => Promise<void>;
   setDisplayName: (n: string) => Promise<void>;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -181,6 +184,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!supabase) throw new Error('Serveur non configuré.');
       const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.replace(/\s/g, ''), type: 'email' });
       if (error) throw new Error('Code incorrect ou expiré.');
+      setLinkError(null);
+    },
+    signInReviewDemo: async (email, password) => {
+      const e = email.trim().toLowerCase();
+      if (!isReviewDemoEmail(e)) throw new Error('Ce compte se connecte par code e-mail.');
+      if (!password) throw new Error('Mot de passe incorrect.');
+      const supabase = await client();
+      if (!supabase) throw new Error('Serveur non configuré.');
+      const { error } = await supabase.auth.signInWithPassword({ email: e, password });
+      if (error) throw new Error('Mot de passe incorrect.');
+      setLastEmail(e);
+      void AsyncStorage.setItem(LAST_EMAIL, e).catch(() => {});
       setLinkError(null);
     },
     setDisplayName: async (n) => {

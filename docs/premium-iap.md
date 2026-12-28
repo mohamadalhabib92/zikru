@@ -56,7 +56,7 @@ Ajusté dans `20261110130000_admin_groupe.sql` (fichier local, non appliqué) : 
    - Prix : palier **CHF 15** (achat unique à vie, pas un abonnement ; le palier Apple le plus proche si 15 n’existe pas tel quel). Les textes publics de l’app et de la fiche disent 15 CHF à vie. Disponibilité : tous les pays.
    - Localisations au minimum français et anglais : nom « Zikru Premium », description « Achat unique à vie : créer ses zikrs et ses groupes. Le reste de Zikru reste gratuit. »
    - Capture d’examen : écran Premium (prix, ce qui est inclus, Restaurer, liens confidentialité et conditions).
-4. Confidentialité de l’app : ajouter **Purchases / Purchase History**, lié à l’utilisateur = Non, suivi = Non, finalité = Fonctionnalité de l’app. Politique : la page confidentialité (section Achats).
+4. Confidentialité de l’app : **ne pas** cocher Purchase History. Le reçu StoreKit reste sur l’appareil et n’est pas envoyé aux serveurs Zikru (`src/lib/premium-store.native.ts`, politique §13, manifeste `app.json`).
 5. Ne pas lancer `eas build` ni `eas submit` tant que ce produit n’existe pas dans App Store Connect.
 
 ## Essai sandbox (notes de révision)

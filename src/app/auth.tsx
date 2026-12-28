@@ -13,6 +13,7 @@ import { useSettings } from '@/lib/settings';
 import { brand as b } from '@/ui/theme';
 import { Button, Card, Field, H1, Ionicons, Muted, Notice, Screen, Spacer } from '@/ui/kit';
 import { L } from '@/lib/l10n';
+import { isReviewDemoEmail } from '@/lib/review-demo';
 
 /** Connexion par e-mail : code à usage unique (ou lien magique dans le même e-mail). */
 export default function AuthScreen() {
@@ -25,7 +26,9 @@ export default function AuthScreen() {
   const [typed, setEmail] = useState<string | null>(null);
   const email = typed ?? auth.lastEmail;
   const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
   const [sent, setSent] = useState(false);
+  const reviewDemo = isReviewDemoEmail(email);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [cool, setCool] = useState(0);
@@ -102,7 +105,39 @@ export default function AuthScreen() {
             <Text style={{ color: b.inkMuted, fontSize: 13 }}>{pt.account_required}</Text>
           </View>
         ) : null}
-        {!sent ? (
+        {reviewDemo ? (
+          <>
+            <Muted>{L('Compte de démonstration pour la révision : saisissez le mot de passe fourni dans les notes, sans e-mail.')}</Muted>
+            <Spacer h={8} />
+            <Field
+              label="Mot de passe de démonstration"
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="password"
+              textContentType="password"
+              value={password}
+              onChangeText={setPassword}
+            />
+            <Button
+              title="Connexion de démonstration"
+              icon="checkmark"
+              disabled={!agreed || password.length < 8}
+              loading={busy}
+              onPress={async () => {
+                setBusy(true);
+                setErr(null);
+                try {
+                  await auth.signInReviewDemo(email, password);
+                } catch (e) {
+                  setErr((e as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            />
+          </>
+        ) : !sent ? (
           <Button title="Recevoir un code" icon="mail-outline" disabled={!valid || !agreed} loading={busy} onPress={send} />
         ) : (
           <>
