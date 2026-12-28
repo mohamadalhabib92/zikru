@@ -228,7 +228,7 @@ function MyCircles() {
               loading={busy}
               onPress={async () => {
                 if (!name.trim()) return setErr('Nom requis.');
-                if (!ageOk) return setErr('Indiquez votre date de naissance (16 ans ou plus).');
+                if (!ageOk) return setErr(L('Indiquez votre date de naissance (16 ans ou plus).'));
                 if (!premium.ready) return;
                 if (!premium.canCreate) return router.push('/premium');
                 setBusy(true);
