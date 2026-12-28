@@ -3,6 +3,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { TVPressable, type TVPressableProps } from '@/ui/tv-pressable';
 import { hasSidebar, SIDEBAR_WIDTH } from '@/ui/ds';
+import { tabLabelSize } from '@/lib/ipad-layout';
 import { Ionicons, type IconName } from '@/ui/kit';
 import { afterInteractive } from '@/lib/startup-defer';
 import { useOnboardingGate } from '@/lib/use-onboarding-gate';
@@ -65,14 +66,15 @@ export default function TabsLayout() {
         tabBarLabelPosition: sidebar ? 'beside-icon' : undefined,
         tabBarBackground: glass ? () => <GlassFill /> : undefined,
         tabBarStyle: sidebar
-          ? { backgroundColor: glass ? 'transparent' : t.surface, borderColor: glass ? glassHairline() : t.border, borderWidth: StyleSheet.hairlineWidth, minWidth: SIDEBAR_WIDTH, width: SIDEBAR_WIDTH, paddingTop: 24 }
+          ? { backgroundColor: glass ? 'transparent' : t.surface, borderColor: glass ? glassHairline() : t.border, borderWidth: StyleSheet.hairlineWidth, minWidth: SIDEBAR_WIDTH, width: SIDEBAR_WIDTH, maxWidth: SIDEBAR_WIDTH, paddingTop: 24, overflow: 'hidden' }
           : { backgroundColor: glass ? 'transparent' : t.surface, borderTopColor: glass ? glassHairline() : t.border, borderTopWidth: StyleSheet.hairlineWidth, minHeight: 60 },
         tabBarActiveTintColor: sidebar ? t.onPrimary : t.primary,
         tabBarActiveBackgroundColor: sidebar ? t.primary : undefined,
         tabBarInactiveTintColor: t.muted,
+        tabBarItemStyle: sidebar ? { paddingHorizontal: 8, minHeight: 44 } : { minHeight: 44, paddingHorizontal: 2 },
         // Les libellés d'onglets ne grossissent pas au-delà de la barre (iOS affiche la grande vignette d'accessibilité à l'appui long).
         tabBarAllowFontScaling: false,
-        tabBarLabelStyle: sidebar ? { fontSize: 15, fontWeight: '600' } : { fontSize: 11, fontWeight: '700' },
+        tabBarLabelStyle: sidebar ? { fontSize: tabLabelSize(width, true), fontWeight: '600', flexShrink: 1 } : { fontSize: tabLabelSize(width, false), fontWeight: '700' },
         sceneStyle: { backgroundColor: landscape === 'none' ? t.bg : 'transparent' },
         ...(Platform.isTV ? { tabBarButton: (props) => <TVPressable {...(props as unknown as TVPressableProps)} /> } : {}),
       }}

@@ -15,6 +15,7 @@ async function load(rel, name) {
 }
 const c = await load('../src/lib/ble/core.ts', 'core.mjs');
 const msgs = await load('../src/lib/ble/messages.ts', 'messages.mjs');
+const phase = await load('../src/lib/ble/phase.ts', 'phase.mjs');
 const tc = await load('../src/lib/tasbih-core.ts', 'tasbih-core.mjs');
 
 let fail = 0;
@@ -569,6 +570,80 @@ test('trames collées, coupées, écart énorme confirmé, reconnexion', () => {
   const back = new c.ClickDecoder(m, c.parseBstwsh, 0, 4);
   assert.equal(back.feed(B(0xaa, 3, 0, 9), 100), 5, 'reconnexion : 4 → 9');
   assert.equal(back.feed(B(0xaa, 3, 0, 9), 120), 0, 'même total relu : pas de doublon');
+});
+
+test('IOS-7 : 200 appuis rapides → exactement 200, 0 perdu, 0 doublon', () => {
+  const m = { service: 'x', characteristic: 'y', mode: 'absolute', byteIndex: -1 };
+  const d = new c.ClickDecoder(m, c.parseBstwsh, 0);
+  const fr = (n) => B(0xaa, 3, n >> 8, n & 255);
+  assert.equal(d.feed(fr(0), 100), 0, 'référence de connexion');
+  let n = 0;
+  for (let i = 1; i <= 200; i++) {
+    const t = 100 + i * 20;
+    n += d.feed(fr(i), t);
+    n += d.feed(fr(i), t + 5);
+  }
+  assert.equal(n, 200, '200 incréments rapides, chaque trame doublée');
+  assert.equal(d.lastValue, 200);
+  let dup = 0;
+  for (let i = 0; i < 20; i++) dup += d.feed(fr(200), 100 + 200 * 20 + 10 + i);
+  dup += d.feed(fr(199), 100 + 200 * 20 + 40);
+  assert.equal(dup, 0, 'ré-émission GATT du total courant / hors-ordre proche : 0 doublon');
+});
+
+test('IOS-7 : paquets dupliqués, hors-ordre, reconnexion au milieu d’une série', () => {
+  const m = { service: 'x', characteristic: 'y', mode: 'absolute', byteIndex: -1 };
+  const d = new c.ClickDecoder(m, c.parseBstwsh, 0);
+  const fr = (n) => B(0xaa, 3, 0, n);
+  assert.equal(d.feed(fr(10), 50), 0);
+  assert.equal(d.feed(fr(11), 100), 1);
+  assert.equal(d.feed(fr(11), 110), 0, 'doublon immédiat');
+  assert.equal(d.feed(fr(13), 200), 2, '12 manqué : le total 13 rattrape');
+  assert.equal(d.feed(fr(12), 210), 0, 'hors-ordre 12 après 13 : ignoré');
+  assert.equal(d.lastValue, 13);
+  assert.equal(d.feed(fr(14), 300), 1);
+  const stored = d.lastValue;
+  const back = new c.ClickDecoder(m, c.parseBstwsh, 0, stored);
+  assert.equal(back.feed(fr(14), 10), 0, 'même total à la reconnexion');
+  assert.equal(back.feed(fr(14), 20), 0, 'relecture GATT');
+  assert.equal(back.feed(fr(17), 40), 3, 'appuis pendant la coupure');
+  assert.equal(back.feed(fr(17), 50), 0);
+  assert.equal(back.feed(fr(18), 80), 1);
+  const wrap = new c.ClickDecoder(m, c.parseBstwsh, 10_000);
+  wrap.feed(B(0xaa, 3, 0xff, 0xfe), 10_050);
+  assert.equal(wrap.feed(B(0xaa, 3, 0xff, 0xff), 10_100), 1);
+  assert.equal(wrap.feed(B(0xaa, 3, 0x00, 0x00), 10_200), 1, 'wrap 65535 → 0');
+  assert.equal(wrap.feed(B(0xaa, 3, 0x00, 0x01), 10_300), 1);
+});
+
+test('IOS-7 : machine à états recherche → connexion → prêt → perdu → reconnexion → prêt', () => {
+  const seq = [];
+  let p = 'idle';
+  const step = (ev) => {
+    p = phase.nextBleUiPhase(p, ev);
+    seq.push(p);
+  };
+  step('scan');
+  step('connect');
+  step('ready');
+  step('drop');
+  step('reconnect');
+  step('ready');
+  assert.deepEqual(seq, ['scanning', 'connecting', 'ready', 'lost', 'reconnecting', 'ready']);
+  assert.equal(phase.bleUiPhase({ status: 'déconnecté', scanning: false, auto: 'inactif' }), 'idle');
+  assert.equal(phase.bleUiPhase({ status: 'déconnecté', scanning: true, auto: 'inactif' }), 'scanning');
+  assert.equal(phase.bleUiPhase({ status: 'connexion', scanning: false, auto: 'inactif' }), 'connecting');
+  assert.equal(phase.bleUiPhase({ status: 'connecté', scanning: false, auto: 'connecté' }), 'ready');
+  assert.equal(phase.bleUiPhase({ status: 'déconnecté', scanning: false, auto: 'inactif', linkLost: true }), 'lost');
+  assert.equal(phase.bleUiPhase({ status: 'reconnexion', scanning: false, auto: 'recherche', linkLost: true }), 'reconnecting');
+  assert.equal(phase.BLE_UI_PHASE_LABEL.scanning, 'recherche');
+  assert.equal(phase.BLE_UI_PHASE_LABEL.connecting, 'connexion');
+  assert.equal(phase.BLE_UI_PHASE_LABEL.ready, 'prêt');
+  assert.equal(phase.BLE_UI_PHASE_LABEL.lost, 'perdu');
+  assert.equal(phase.BLE_UI_PHASE_LABEL.reconnecting, 'reconnexion');
+  assert.equal(phase.BLE_UI_PHASE_LABEL.idle, 'déconnecté');
+  for (const lab of Object.values(phase.BLE_UI_PHASE_LABEL)) assert.equal(/bague/i.test(lab), false);
+  for (const lab of Object.values(phase.BLE_UI_PHASE_HELP)) assert.equal(/bague/i.test(lab), false);
 });
 
 if (fail) {

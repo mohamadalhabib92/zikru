@@ -58,7 +58,7 @@ export default function BleDiagScreen() {
     Transport: transport.platform,
     'État adaptateur': raw,
     Disponibilité: s.availability ? (s.availability.ok ? 'OK' : `${s.availability.kind} — ${L(s.availability.reason)}`) : '—',
-    Statut: s.status,
+    Statut: `${s.uiPhase} (${s.status})`,
     Reconnexion: `${s.auto}${s.autoTarget ? ` (${s.autoTarget})` : ''}`,
     Profil: s.prefs.profileId,
     Appareil: s.device ? `${s.device.name ?? '(sans nom)'} ${s.device.id}` : '—',

@@ -43,7 +43,7 @@ export default function Adhkar() {
   const todo = ADHKAR_TO_COMPLETE.filter((x) => x.moments.includes(m));
 
   return (
-    <Screen padded={false} bg={b.cream}>
+    <Screen padded={false} bg={b.cream} reading>
       <PatternBg color={b.teal} style={{ padding: 20, alignItems: 'center' }}>
         <Ionicons name={MOMENT_ICON[m] as IconName} size={28} color="#fff" />
         <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900', marginTop: 4 }} accessibilityRole="header">
