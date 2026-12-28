@@ -129,14 +129,28 @@ const arabicFiles = [
   'src/lib/quran-text.ts',
   'src/lib/quran-uthmani.ts',
 ];
-for (const f of arabicFiles) {
-  let base;
-  try {
-    base = execFileSync('git', ['show', `origin/release/next:${f}`], { cwd: root, encoding: 'utf8', maxBuffer: 20_000_000 });
-  } catch {
-    base = execFileSync('git', ['show', `release/next:${f}`], { cwd: root, encoding: 'utf8', maxBuffer: 20_000_000 });
+function showBase(rel) {
+  const refs = ['origin/release/next', 'release/next'];
+  if (process.env.GITHUB_BASE_REF) refs.push(`origin/${process.env.GITHUB_BASE_REF}`);
+  const tryShow = (ref) => {
+    try {
+      return execFileSync('git', ['show', `${ref}:${rel}`], { cwd: root, encoding: 'utf8', maxBuffer: 20_000_000 });
+    } catch {
+      return null;
+    }
+  };
+  for (const ref of refs) {
+    const hit = tryShow(ref);
+    if (hit != null) return hit;
   }
-  assert.equal(read(f), base, `${f} a divergé de release/next`);
+  // Checkout CI superficiel : la branche de base n’est pas toujours présente.
+  execFileSync('git', ['fetch', '--no-tags', 'origin', 'release/next'], { cwd: root, stdio: 'pipe' });
+  const fetched = tryShow('origin/release/next') ?? tryShow('FETCH_HEAD');
+  if (fetched == null) throw new Error(`release/next introuvable pour comparer ${rel}`);
+  return fetched;
+}
+for (const f of arabicFiles) {
+  assert.equal(read(f), showBase(f), `${f} a divergé de release/next`);
 }
 
 console.log(`content-licensing : ${items.length} contenus, ${storeShown.length} visibles en store, CSV ${rows.length} lignes.`);
