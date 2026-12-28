@@ -27,8 +27,8 @@ export default function RamadanHub() {
     st.source === 'confirmed'
       ? L('Dates confirmées par vous (mosquée ou observation locale).')
       : hijriCalendar() === 'umalqura'
-        ? L('Estimation Umm al-Qura (décalage {o} j), à confirmer selon votre mosquée.', { o: off })
-        : L('Estimation par le calendrier tabulaire (décalage {o} j), à confirmer selon votre mosquée.', { o: off });
+        ? L('Estimation Umm al-Qura (décalage {o} j), à vérifier selon votre mosquée.', { o: off })
+        : L('Estimation par le calendrier tabulaire (décalage {o} j), à vérifier selon votre mosquée.', { o: off });
   return (
     <BEScreen title="Ramadan" sub="Suhur et iftar, lecture, suivis privés. Gratuit, sans compte, sur cet appareil.">
       <Panel tint={b.gold}>

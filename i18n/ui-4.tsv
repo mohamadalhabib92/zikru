@@ -57,7 +57,7 @@ Notifications	Notifications	الإشعارات
 Non implémentées dans cette passe (à ajouter avec expo-notifications).	Not implemented in this pass (to be added with expo-notifications).	غير منفَّذة في هذه المرحلة (تُضاف عبر expo-notifications).
 Dead code	Dead code	شيفرة غير مستعملة
 Aucun écran orphelin ; aucun flag de démo hors contenu d’exemple étiqueté.	No orphan screen; no demo flag outside labelled sample content.	لا شاشات يتيمة، ولا أعلام تجريبية خارج المحتوى التوضيحي الموسوم.
-Audit — Phase 0	Audit — Phase 0	التدقيق — المرحلة ٠
+Audit interne	Internal audit	تدقيق داخلي
 Problèmes → correctifs appliqués	Problems → fixes applied	المشكلات ← الإصلاحات المطبقة
 Pour votre famille et vos cercles. Sans mot de passe : nous vous envoyons un code par e-mail.	For your family and your circles. No password: we send you a code by email.	لعائلتك وحلقاتك. دون كلمة مرور: نرسل إليك رمزًا بالبريد الإلكتروني.
 Lien de connexion	Sign-in link	رابط تسجيل الدخول
@@ -690,3 +690,6 @@ Votre texte n’est pas vérifié : assurez-vous de sa source.	Your text is not 
 Terminer	Finish	إنهاء
 Aucun résultat pour «	No results for “	لا نتائج لـ «
 Course du soleil et horaires de prière	Sun path and prayer times	مسار الشمس ومواقيت الصلاة
+À vérifier	To check	للمراجعة
+licence non confirmée	licence not confirmed	ترخيص غير مؤكَّد
+détecté, veuillez confirmer	detected, please confirm	مُكتشَف، يُرجى التأكيد

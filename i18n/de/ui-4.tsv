@@ -58,7 +58,7 @@ Notifications	Mitteilungen
 Non implémentées dans cette passe (à ajouter avec expo-notifications).	In diesem Durchgang nicht umgesetzt (mit expo-notifications hinzuzufügen).
 Dead code	Toter Code
 Aucun écran orphelin ; aucun flag de démo hors contenu d’exemple étiqueté.	Kein verwaister Bildschirm; kein Demo-Schalter außerhalb gekennzeichneter Beispielinhalte.
-Audit — Phase 0	Audit — Phase 0
+Audit interne	Internes Audit
 Problèmes → correctifs appliqués	Probleme → angewandte Korrekturen
 Pour votre famille et vos cercles. Sans mot de passe : nous vous envoyons un code par e-mail.	Für Ihre Familie und Ihre Kreise. Kein Passwort: Wir senden Ihnen einen Code per E-Mail.
 Lien de connexion	Anmeldelink
@@ -688,3 +688,6 @@ Votre texte n’est pas vérifié : assurez-vous de sa source.	Ihr Text ist nich
 Terminer	Beenden
 Aucun résultat pour «	Keine Ergebnisse für „
 Course du soleil et horaires de prière	Sonnenlauf und Gebetszeiten
+À vérifier	Zu prüfen
+licence non confirmée	Lizenz nicht bestätigt
+détecté, veuillez confirmer	erkannt, bitte bestätigen

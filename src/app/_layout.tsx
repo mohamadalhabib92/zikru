@@ -32,7 +32,7 @@ import { MiniPlayer } from '@/components/quran/MiniPlayer';
 import { RecitationProvider } from '@/lib/recitation-context';
 import { afterInteractive } from '@/lib/startup-defer';
 import { L, useUiCatalog } from '@/lib/l10n';
-import { storeRelease } from '@/lib/release-content';
+import { internalToolsVisible } from '@/lib/internal-routes';
 import { setFontsReady } from '@/ui/fonts-ready';
 import { sanitizeLandscape } from '@/lib/landscapes';
 import { tvLaunchHref } from '@/lib/tv-surface';
@@ -163,7 +163,9 @@ function Root() {
         <Stack.Screen name="premium" options={{ title: L("Zikru Premium") }} />
         <Stack.Screen name="terms" options={{ title: L("Conditions d’utilisation") }} />
         <Stack.Screen name="ring" options={{ title: tr.ring }} />
-        <Stack.Screen name="ble-diag" options={{ title: L("Diagnostic Bluetooth") }} />
+        <Stack.Protected guard={internalToolsVisible()} redirectTo="settings">
+          <Stack.Screen name="ble-diag" options={{ title: L("Diagnostic Bluetooth") }} />
+        </Stack.Protected>
         <Stack.Screen name="qibla" options={{ title: tr.qibla_title }} />
         <Stack.Screen name="dhikr" options={{ title: tr.dhikr_title }} />
         <Stack.Screen name="settings" options={{ title: tr.settings_title }} />
@@ -173,10 +175,12 @@ function Root() {
         <Stack.Screen name="kahf" options={{ title: tr.kahf }} />
         <Stack.Screen name="songs" options={{ title: tr.songs }} />
         <Stack.Screen name="community" options={{ title: tr.community }} />
-        <Stack.Screen name="config" options={{ title: storeRelease() ? L('Réglages') : tr.config_missing }} />
-        <Stack.Screen name="content-admin" options={{ title: tr.content_admin }} />
-        <Stack.Screen name="audit" options={{ title: tr.audit }} />
-        <Stack.Screen name="validation" options={{ title: L("Validation savante") }} />
+        <Stack.Protected guard={internalToolsVisible()} redirectTo="settings">
+          <Stack.Screen name="config" options={{ title: tr.config_missing }} />
+          <Stack.Screen name="content-admin" options={{ title: tr.content_admin }} />
+          <Stack.Screen name="audit" options={{ title: tr.audit }} />
+          <Stack.Screen name="validation" options={{ title: L("Validation savante") }} />
+        </Stack.Protected>
         <Stack.Screen name="quran/index" options={{ title: L("Qur’an") }} />
         <Stack.Screen name="quran/[n]" options={{ title: L("Sourate") }} />
         <Stack.Screen name="quran/mushaf" options={{ title: L("Mushaf") }} />

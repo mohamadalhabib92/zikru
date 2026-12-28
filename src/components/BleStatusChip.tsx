@@ -23,7 +23,7 @@ export function BleStatusChip({ showIdle = false }: { showIdle?: boolean }) {
     icon = 'bluetooth';
     [fg, bg] = [t.success, t.successBg];
   } else if (s.similar) {
-    label = `${L('Appareil semblable détecté — à confirmer')}${s.similar.name ? ` (${s.similar.name})` : ''}`;
+    label = `${L('Appareil semblable détecté — veuillez confirmer')}${s.similar.name ? ` (${s.similar.name})` : ''}`;
     icon = 'help-circle-outline';
     [fg, bg] = [t.warning, t.warningBg];
   } else if (s.auto === 'recherche' || s.status === 'reconnexion') {

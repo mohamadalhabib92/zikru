@@ -5,7 +5,9 @@
  */
 import Constants from 'expo-constants';
 import * as Clipboard from 'expo-clipboard';
+import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { internalToolsVisible } from '@/lib/internal-routes';
 import { Platform, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import appJson from '../../app.json';
@@ -65,6 +67,7 @@ export default function BleDiagScreen() {
     Mémorisés: s.devices.length,
     'Erreur affichée': s.error,
   };
+  if (!internalToolsVisible()) return <Redirect href="/settings" />;
   const copy = async () => {
     await Clipboard.setStringAsync(diag.text(header));
     setCopied(true);

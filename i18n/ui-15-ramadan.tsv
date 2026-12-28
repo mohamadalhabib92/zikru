@@ -17,8 +17,8 @@ Compte à rebours, marge, rappels, du‘a de l’iftar	Countdown, margin, remind
 Dates confirmées par vous (mosquée ou observation locale).	Dates confirmed by you (mosque or local sighting).	تواريخ أكّدتها أنت (المسجد أو الرؤية المحلية).
 Du {a} au {z}	From {a} to {z}	من {a} إلى {z}
 Désactivé par défaut : les heures calmes sont respectées, même pour le suhur.	Off by default: quiet hours are respected, even for suhur.	معطّل افتراضيًا: تُحترم ساعات الهدوء حتى للسحور.
-Estimation Umm al-Qura (décalage {o} j), à confirmer selon votre mosquée.	Umm al-Qura estimate (offset {o} days), to confirm with your mosque.	تقدير أم القرى (تعديل {o} يوم)، يُؤكَّد حسب مسجدك.
-Estimation par le calendrier tabulaire (décalage {o} j), à confirmer selon votre mosquée.	Tabular calendar estimate (offset {o} days), to confirm with your mosque.	تقدير بالتقويم الجدولي (تعديل {o} يوم)، يُؤكَّد حسب مسجدك.
+Estimation Umm al-Qura (décalage {o} j), à vérifier selon votre mosquée.	Umm al-Qura estimate (offset {o} days), check with your mosque.	تقدير أم القرى (تعديل {o} يوم)، راجعه حسب مسجدك.
+Estimation par le calendrier tabulaire (décalage {o} j), à vérifier selon votre mosquée.	Tabular calendar estimate (offset {o} days), check with your mosque.	تقدير بالتقويم الجدولي (تعديل {o} يوم)، راجعه حسب مسجدك.
 Excusé	Excused	معذور
 Fin du suhur au Fajr calculé : {t}	Suhur ends at the calculated Fajr: {t}	ينتهي السحور عند الفجر المحسوب: {t}
 Fin du suhur dans	Suhur ends in	ينتهي السحور بعد

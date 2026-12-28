@@ -425,7 +425,7 @@ export default function ImportProgram() {
     const m = matches[i];
     if (!s.ar.trim() && !s.latin.trim()) return L('texte manquant');
     if (parseCount(s.count) === null) return L('nombre à préciser');
-    if (s.unsure) return L('nombre à confirmer');
+    if (s.unsure) return L('nombre à vérifier');
     if (m?.type === 'ambiguous' && !s.pick) return L('formule à choisir');
     return null;
   });

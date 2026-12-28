@@ -314,9 +314,7 @@ function PracticeCard({ p, lang, hay }: { p: Practice; lang: 'fr' | 'en'; hay: H
                     {f.sources.map((src) => (
                       <LMuted key={src.ref} style={{ fontSize: 11, marginTop: 4 }}>{`${src.title} — ${src.ref}`}</LMuted>
                     ))}
-                    {(st.todos ?? f.todos ?? []).map((todo) => (
-                      <LMuted key={todo} style={{ fontSize: 11, marginTop: 4 }}>{todo}</LMuted>
-                    ))}
+                    {/* Les doutes savants restent dans tijani.ts / tijani-sources.ts, jamais à l’écran public. */}
                   </View>
                 ) : null}
               </View>

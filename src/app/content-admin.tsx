@@ -1,5 +1,7 @@
+import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { Text } from '@/ui/Text';
+import { internalToolsVisible } from '@/lib/internal-routes';
 import { NEXT_STATUS, STATUS_LABEL, type ContentItem, type ContentStatus } from '@/lib/content';
 import { useData } from '@/lib/data';
 import { uid } from '@/lib/storage';
@@ -15,6 +17,7 @@ export default function ContentAdmin() {
   const [arabic, setArabic] = useState('');
   const [translit, setTranslit] = useState('');
   const [source, setSource] = useState('');
+  if (!internalToolsVisible()) return <Redirect href="/settings" />;
   const list = content.filter((c) => filter === 'all' || c.status === filter);
   const move = (id: string, status: ContentStatus) => setContent((cs) => cs.map((c) => (c.id === id ? { ...c, status, updatedAt: new Date().toISOString() } : c)));
   return (

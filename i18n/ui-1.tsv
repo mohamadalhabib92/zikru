@@ -208,7 +208,7 @@ non exposée par l’appareil	not exposed by the device	لا يوفّرها ال
 Comptage :	Counting:	العدّ:
 compteur absolu	absolute counter	عدّاد مطلق
 · profil mémorisé	· remembered profile	· ملف محفوظ
-· détecté, à confirmer	· detected, to be confirmed	· مُكتشَف، بانتظار التأكيد
+détecté, veuillez confirmer	detected, please confirm	مُكتشَف، يُرجى التأكيد
 en attente d’appuis (détection automatique)	waiting for presses (automatic detection)	بانتظار الضغطات (اكتشاف تلقائي)
 Appuis reçus :	Presses received:	الضغطات المستلمة:
 · signaux :	· signals:	· الإشارات:
@@ -421,7 +421,7 @@ Texte source	Source text	النص المصدر
 Passage incertain : {t}	Uncertain passage: {t}	موضع غير مؤكد: {t}
 Formule {n}	Formula {n}	الصيغة {n}
 Nombre de répétitions de la formule {n}	Repetitions of formula {n}	عدد تكرار الصيغة {n}
-À confirmer	To confirm	للتأكيد
+À vérifier	To check	للمراجعة
 Recette comprise	Recipe understood	الوصفة مفهومة
 Source : {t}	Source: {t}	المصدر: {t}
 But : {t}	Aim: {t}	الغاية: {t}
