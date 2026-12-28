@@ -13,10 +13,10 @@ Faits techniques qui fondent les réponses :
 - Appels de groupe (audio / vidéo, quand ils sont ouverts) : serveur **LiveKit que nous hébergeons en Europe** (pas un nuage LiveKit aux États-Unis). La ville exacte sera écrite dans la politique à l’ouverture du service. Le serveur reçoit l’identifiant, le nom affiché et l’adresse IP le temps de l’appel. Son et image : chiffrés en transit, pas encore de bout en bout, **non enregistrés**. Zikru ne garde qu’une trace technique (heure, groupe, vidéo oui/non), 30 jours.
 - Bilal (facultatif, consentement) : messages → fonction Supabase (Zurich) → Anthropic PBC (États-Unis, Claude). L’identifiant sert au quota et **n’est pas transmis** à Anthropic. Le contenu n’est pas enregistré sur nos serveurs. Anthropic : suppression en principe sous 30 jours, pas d’entraînement.
 - Contenus et CDN, seulement quand la personne ouvre la fonction. Aucun identifiant de compte :
-  - `api.alquran.cloud` — traductions encore proposées (Hamidullah) et tafsirs encore proposés (Jalalayn, as-Sa‘di).
-  - `api.quran.com` — tafsir as-Sa‘di.
+  - `api.alquran.cloud` — hors version store : Hamidullah et tafsirs Jalalayn. En store (`EXPO_PUBLIC_STORE_RELEASE=1`) : texte arabe et Pickthall seulement.
+  - `api.quran.com` — tafsir as-Sa‘di hors version store ; non proposé en store tant que la licence n’est pas confirmée.
   - `quranenc.com` — **non contacté** dans le build App Store (`EXPO_PUBLIC_STORE_RELEASE=1`) tant que la licence n’est pas confirmée.
-  - `everyayah.com`, secours `cdn.islamic.network` — récitation verset par verset, après l’ouverture, Wi-Fi sauf réglage contraire. Pas dans la sauvegarde iCloud.
+  - `everyayah.com`, secours `cdn.islamic.network` — récitation hors version store. Non proposée en store tant que la licence des enregistrements n’est pas confirmée.
   - `cdn.mp3quran.net` — audio de la sourate al-Kahf, cité, lu à la demande.
   - `upload.wikimedia.org` — voix d’adhan qui ne sont pas déjà dans l’app. L’écran verrouillé n’utilise que le son court embarqué.
   - GitHub Pages (GitHub Inc., États-Unis) — site et PWA, journaux techniques dont l’adresse IP.

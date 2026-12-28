@@ -1,4 +1,4 @@
-import { sourceAllowed } from './release-content';
+import { sourceAllowed, storeRelease } from './release-content';
 
 /**
  * Éditions du sens du Coran. Le texte n’est jamais réécrit ici.
@@ -98,9 +98,12 @@ export const QURANENC: Record<string, QuranEdition> = {
 };
 
 export function editionFor(lang: string, release?: boolean): QuranEdition {
-  if (sourceAllowed('quranenc', release) && QURANENC[lang]) return QURANENC[lang];
+  const store = release ?? storeRelease();
+  // Store : texte arabe + Pickthall seulement. Hamidullah, QuranEnc et Muyassar restent dans le dépôt.
+  if (store) return PICKTHALL;
+  if (sourceAllowed('quranenc', store) && QURANENC[lang]) return QURANENC[lang];
   if (lang === 'en') return PICKTHALL;
-  if (lang === 'ar' && sourceAllowed('kfgqpc-text-font', release)) return MUYASSAR;
+  if (lang === 'ar' && sourceAllowed('kfgqpc-text-font', store)) return MUYASSAR;
   // fr, wo, et toute langue dont l’édition est masquée : Hamidullah. Pas de wolof inventé.
   return HAMIDULLAH;
 }

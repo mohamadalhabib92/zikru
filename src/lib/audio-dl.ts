@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { autoOrder, downloadHold, type DownloadHold, type NetKind } from './audio-auto';
 import { addVerse, entry, isComplete, isLocal, mapLimit, removeReciter, removeSurah, type DlManifest, type SizeTable } from './audio-dl-core';
 import { deleteReciter, deleteSurah, freeSpace, localUri, saveVerse } from './audio-store';
+import { recitationAllowed } from './content-meta';
 import { ayahCount, ayahFallbackUrl, ayahUrl, reciterById } from './recitation';
 import { shared } from './shared-state';
 
@@ -18,6 +19,7 @@ export const dlSizes = shared<SizeTable>('quran-audio-sizes', {});
 
 /** URL à lire : fichier déjà sur l’appareil (même hors manifeste), sinon l’URL d’origine. */
 export function playableUrl(rid: string, s: number, a: number): string {
+  if (!recitationAllowed()) return '';
   if (Platform.isTV) return ayahUrl(reciterById(rid), s, a);
   if (isLocal(dlManifest.get(), rid, s, a)) {
     const u = localUri(rid, s, a);

@@ -6,12 +6,11 @@ import { Text } from '@/ui/Text';
 import { BleStatusChip } from '@/components/BleStatusChip';
 import { askBilal, BilalError } from '@/lib/bilal';
 import { useData } from '@/lib/data';
-import { DUAS_LIST } from '@/lib/duas';
+import { shownDuas, shownQuranDuas } from '@/lib/content-meta';
 import { dayKey, streak, useGrowth } from '@/lib/growth';
 import { useDispense } from '@/lib/dispense-context';
 import { isKahfTime } from '@/lib/kahf';
 import { computeDay } from '@/lib/prayer';
-import { QURAN_DUAS } from '@/lib/quran-duas';
 import { periodFor, PERIODS, REFLECTIONS } from '@/lib/reflections';
 import { showExampleMarks } from '@/lib/release-content';
 import { useSettings } from '@/lib/settings';
@@ -135,10 +134,12 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
   const st = streak((k) => (g.days[k] ?? 0) > 0, new Date(), neutral);
   const kahfTime = kahfReminder && isKahfTime(now, maghrib);
   const doy = dayOfYear(now);
-  const verse = QURAN_DUAS[doy % QURAN_DUAS.length];
-  const dua = DUAS_LIST[(doy * 7) % DUAS_LIST.length];
-  const vv = quranDuaView(verse, uiL);
-  const dv = duaView(dua, uiL);
+  const quranDuas = shownQuranDuas();
+  const duas = shownDuas();
+  const verse = quranDuas.length ? quranDuas[doy % quranDuas.length] : null;
+  const dua = duas.length ? duas[(doy * 7) % duas.length] : null;
+  const vv = verse ? quranDuaView(verse, uiL) : null;
+  const dv = dua ? duaView(dua, uiL) : null;
   const wm = weather ? wmo(weather.code, weather.isDay) : null;
   const temp = (c: number) => Math.round(unit === 'C' ? c : (c * 9) / 5 + 32);
   const practice = PRACTICES.filter((p) => p.id !== 'hailala' || isLocalFriday(now)).map((p) => ({ p, done: (tijaniDone[practiceDoneKey(today, p.id)] ?? []).length, total: p.steps.length }));
@@ -344,29 +345,37 @@ export function HomeDeferred({ hero, wide }: { hero: ReactNode; wide: boolean })
 
   const dailyCards = (
     <FadeIn delay={180}>
-      <SectionHeader title={tr.verse_of_day} />
-      <LCard onPress={go(`/quran/${verse.surah}`)} label={`${tr.verse_of_day} : ${vv.title}, ${verse.ref}`}>
-        <Arabic size={24} quran style={{ color: b.ink }}>
-          {verse.ar}
-        </Arabic>
-        {vv.meaning ? <Text style={{ color: b.ink, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{vv.meaning}</Text> : null}
-        <Text style={{ color: b.goldDeep, fontWeight: '700', fontSize: 12, marginTop: 8 }}>
-          {[vv.title, verse.ref, vv.translation].filter(Boolean).join(' · ')}
-        </Text>
-      </LCard>
-      <SectionHeader title={tr.dua_of_day} action={tr.see_all} onAction={go('/duas')} />
-      <LCard onPress={go({ pathname: '/duas', params: { q: dua.title } })} label={`${tr.dua_of_day} : ${dv.title}`}>
-        <Text style={{ color: b.ink, fontWeight: '800', fontSize: 15, marginBottom: 4 }}>{dv.title}</Text>
-        <Arabic size={21} numberOfLines={3}>
-          {dua.ar}
-        </Arabic>
-        {dv.meaning ? (
-          <LMuted style={{ marginTop: 4 }} numberOfLines={3}>
-            {dv.meaning}
-          </LMuted>
-        ) : null}
-        <Text style={{ color: b.goldDeep, fontWeight: '700', fontSize: 12, marginTop: 8 }}>{dua.ref}</Text>
-      </LCard>
+      {verse && vv ? (
+        <>
+          <SectionHeader title={tr.verse_of_day} />
+          <LCard onPress={go(`/quran/${verse.surah}`)} label={`${tr.verse_of_day} : ${vv.title}, ${verse.ref}`}>
+            <Arabic size={24} quran style={{ color: b.ink }}>
+              {verse.ar}
+            </Arabic>
+            {vv.meaning ? <Text style={{ color: b.ink, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{vv.meaning}</Text> : null}
+            <Text style={{ color: b.goldDeep, fontWeight: '700', fontSize: 12, marginTop: 8 }}>
+              {[vv.title, verse.ref, vv.translation].filter(Boolean).join(' · ')}
+            </Text>
+          </LCard>
+        </>
+      ) : null}
+      {dua && dv ? (
+        <>
+          <SectionHeader title={tr.dua_of_day} action={tr.see_all} onAction={go('/duas')} />
+          <LCard onPress={go({ pathname: '/duas', params: { q: dua.title } })} label={`${tr.dua_of_day} : ${dv.title}`}>
+            <Text style={{ color: b.ink, fontWeight: '800', fontSize: 15, marginBottom: 4 }}>{dv.title}</Text>
+            <Arabic size={21} numberOfLines={3}>
+              {dua.ar}
+            </Arabic>
+            {dv.meaning ? (
+              <LMuted style={{ marginTop: 4 }} numberOfLines={3}>
+                {dv.meaning}
+              </LMuted>
+            ) : null}
+            <Text style={{ color: b.goldDeep, fontWeight: '700', fontSize: 12, marginTop: 8 }}>{dua.ref}</Text>
+          </LCard>
+        </>
+      ) : null}
     </FadeIn>
   );
 

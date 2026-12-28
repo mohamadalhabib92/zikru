@@ -12,6 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { usePersistentState } from '@/lib/storage';
 import { Badge, Button, Card, Eyebrow, H1, H2, Muted, Notice, Screen, Segmented, Spacer, Toggle } from '@/ui/kit';
 import { theme as t } from '@/ui/theme';
+import { recitationAllowed } from '@/lib/content-meta';
 import { L, useUiLang } from '@/lib/l10n';
 
 const KAHF_ID = 'kahf';
@@ -118,7 +119,7 @@ export default function Kahf() {
       <Text style={{ color: t.primary, fontSize: 28, marginTop: 4 }}>سُورَةُ الكَهْف</Text>
       <Spacer />
       {reminder && isKahfTime(now, maghrib) && !done ? <Notice tone="success" icon="notifications-outline" title={L("C’est le moment de lire al-Kahf")} text={L("Du coucher du soleil jeudi jusqu’au coucher du soleil vendredi.")} /> : null}
-      <Card>
+      {recitationAllowed() ? <Card>
         <NowPlaying title={L("Sourate al-Kahf")} sub={L("Récitation : Mishary Rashid Alafasy (streaming)")} />
         <PlayerBar
           player={player}
@@ -135,7 +136,7 @@ export default function Kahf() {
         {prefs.readingMode === 'meditative' ? <Muted style={{ fontSize: 12, marginTop: 8 }}>{L('Lecture méditative indisponible : audio en un seul fichier, sans séparation des versets.')}</Muted> : null}
         {st.playbackState === 'failed' && src === KAHF_AUDIO.length - 1 ? <Muted style={{ marginTop: 6, color: t.danger }}>{L('Lecture impossible : connexion requise (audio en streaming, non stocké dans l’app).')}</Muted> : null}
         <Muted style={{ fontSize: 11, marginTop: 8 }}>{L('Audio diffusé depuis {s} — rien n’est téléchargé ni inclus dans l’app.', { s: src === 0 ? 'mp3quran.net' : 'cdn.islamic.network' })}</Muted>
-      </Card>
+      </Card> : <Muted>{L('La récitation n’est pas proposée dans la version store tant que la licence des enregistrements n’est pas confirmée.')}</Muted>}
       <Card>
         <Toggle label={L("Rappel du vendredi")} hint={L("Affiche un rappel dans l’app (accueil et ici) de jeudi soir à vendredi soir.")} value={reminder} onChange={setReminder} />
         <Button

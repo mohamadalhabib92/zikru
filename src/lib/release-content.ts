@@ -31,18 +31,24 @@ export function fontFamilyAllowed(family: string | null | undefined, release = s
   return !KFGQPC_FONT.test(family);
 }
 
-/** Édition de sens ou de translittération que le réseau et le cache peuvent encore montrer. */
+/** Éditions arabes du texte (pas un sens). */
+const ARABIC_EDITIONS = new Set(['quran-uthmani', 'quran-simple', 'quran-simple-enhanced', 'quran-simple-clean', 'quran-simple-min']);
+
+/**
+ * Édition de sens ou de translittération que le réseau et le cache peuvent encore montrer.
+ * En store : uniquement Pickthall (domaine public) et le texte arabe. Les autres éditions restent dans le dépôt.
+ */
 export function editionFetchAllowed(edition: string, release = storeRelease()): boolean {
   if (!release) return true;
-  if (edition.startsWith('qe:')) return false;
-  if (edition === 'ar.muyassar' || edition === 'en.transliteration') return false;
-  return true;
+  if (ARABIC_EDITIONS.has(edition)) return true;
+  return edition === 'en.pickthall';
 }
 
-/** Tafsir encore proposé. Muyassar = Complexe du Roi Fahd. ibnkathir = abrégé anglais. */
+/** Tafsir : aucun n’est à la fois validé et sous licence confirmée. Le catalogue reste dans le dépôt. */
 export function tafsirAllowed(id: string, release = storeRelease()): boolean {
   if (!release) return true;
-  return id !== 'muyassar' && id !== 'ibnkathir';
+  void id;
+  return false;
 }
 
 /** La source QUL / QPC Hafs ne s’affiche pas dans la version App Store. */

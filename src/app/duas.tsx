@@ -8,7 +8,8 @@ import { AbjadBadge, AddToZikrSheet, type DraftItem } from '@/components/zikr/pa
 import { PatternBg } from '@/components/zikru/Pattern';
 import { useData } from '@/lib/data';
 import { resetCount } from '@/lib/tasbih-core';
-import { DUA_CATS, DUAS_LIST, duaCatLabel, type Dua } from '@/lib/duas';
+import { shownDuas } from '@/lib/content-meta';
+import { DUA_CATS, duaCatLabel, type Dua } from '@/lib/duas';
 import { usePersistentState } from '@/lib/storage';
 import { Ionicons, Screen, type IconName } from '@/ui/kit';
 import { Arabic, LCard, LMuted, LText, Pill } from '@/ui/light';
@@ -107,7 +108,7 @@ export default function Duas() {
 
   const list = useMemo(() => {
     const nq = norm(q.trim());
-    return DUAS_LIST.filter((d) => {
+    return shownDuas().filter((d) => {
       if (cat === 'favs' && !favs.includes(d.id)) return false;
       if (cat && cat !== 'favs' && d.cat !== cat) return false;
       if (!nq) return true;
@@ -140,7 +141,7 @@ export default function Duas() {
         <Ionicons name="hand-left" size={28} color="#fff" />
         <Text style={{ color: '#fff', fontSize: 26, writingDirection: 'rtl', marginTop: 4 }}>الأدعية النبوية</Text>
         <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900' }}>Du‘as prophétiques</Text>
-        <Text style={{ color: 'rgba(255,255,255,0.85)', textAlign: 'center' }}>{L('{n} invocations · {c} catégories · sources indiquées', { n: DUAS_LIST.length, c: DUA_CATS.length })}</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.85)', textAlign: 'center' }}>{L('{n} invocations · {c} catégories · sources indiquées', { n: shownDuas().length, c: DUA_CATS.length })}</Text>
       </PatternBg>
       <View style={{ padding: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: b.paper, borderRadius: 14, borderWidth: 1, borderColor: b.line, paddingHorizontal: 12, marginBottom: 10 }}>

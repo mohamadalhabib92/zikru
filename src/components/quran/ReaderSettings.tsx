@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { NURANI_LETTERS, NURANI_MNEMONIC } from '@/lib/nuraniyya';
 import { Text } from '@/ui/Text';
 import { readerPrefs, type ReaderPrefs } from '@/lib/quran-store';
-import { RECITERS } from '@/lib/recitation';
+import { shownReciters } from '@/lib/content-meta';
 import { useShared } from '@/lib/shared-state';
 import { fonts } from '@/ui/theme';
 import { THEMES, type Pal } from './palette';
@@ -39,7 +39,7 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
   const router = useRouter();
   const patch = (x: Partial<ReaderPrefs>) => set((o) => ({ ...o, ...x }));
   const [info, setInfo] = useState(false);
-  const warsh = RECITERS.find((r) => r.id === p.reciter)?.riwaya === 'Warsh';
+  const warsh = shownReciters().find((r) => r.id === p.reciter)?.riwaya === 'Warsh';
   return (
     <Sheet visible={visible} onClose={onClose} title="Affichage et récitation" pal={pal}>
       <View style={{ backgroundColor: pal.card, borderRadius: 16, borderWidth: 1, borderColor: pal.line, padding: 14 }}>
@@ -88,7 +88,7 @@ export function ReaderSettings({ visible, onClose, pal }: { visible: boolean; on
       {info && (p.nurani || p.muqattaat) ? <NuraniInfo pal={pal} /> : null}
       <QLabel pal={pal}>RÉCITATEUR</QLabel>
       <View style={{ gap: 6 }}>
-        {RECITERS.map((r) => (
+        {shownReciters().map((r) => (
           <Pressable key={r.id} accessibilityRole="radio" accessibilityState={{ checked: p.reciter === r.id }} aria-checked={p.reciter === r.id} onPress={() => patch({ reciter: r.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: p.reciter === r.id ? pal.accent : pal.line, backgroundColor: pal.card }}>
             <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: p.reciter === r.id ? pal.accent : pal.muted, alignItems: 'center', justifyContent: 'center' }}>
               {p.reciter === r.id ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: pal.accent }} /> : null}

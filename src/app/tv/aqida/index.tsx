@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { TvBack, TvButton, TvMuted, TvPremiumGate, TvRow, TvTitle, TvVirtualList } from '@/components/tv/ui';
 import { AQIDA_SCHOLAR_FLAG, AQIDA_SECTIONS } from '@/lib/aqida-murshid';
+import { idVisible } from '@/lib/content-meta';
 import { L } from '@/lib/l10n';
 
 type Section = (typeof AQIDA_SECTIONS)[number];
@@ -22,6 +23,13 @@ export default function TvAqidaIndex() {
     ),
     [],
   );
+  if (!idVisible('aqida:6')) {
+    return (
+      <TvPremiumGate feature="aqida">
+        <TvMuted>{L('Ce contenu religieux est en relecture : il reste dans l’application interne, et n’est pas affiché dans la version store.')}</TvMuted>
+      </TvPremiumGate>
+    );
+  }
   return (
     <TvPremiumGate feature="aqida">
       <TvVirtualList

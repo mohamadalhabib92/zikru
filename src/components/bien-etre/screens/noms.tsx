@@ -5,7 +5,8 @@ import { Text } from '@/ui/Text';
 import { BEScreen, Panel, softHaptic } from '@/components/bien-etre/common';
 import { dayKey } from '@/lib/dates';
 import { deckSummary, dueQueue, record, type Deck } from '@/lib/learn-games';
-import { NAMES, NAMES_REF } from '@/lib/names';
+import { shownNames } from '@/lib/content-meta';
+import { NAMES_REF } from '@/lib/names';
 import { usePersistentState } from '@/lib/storage';
 import type { Grade } from '@/lib/srs';
 import { arLang } from '@/ui/ar-lang';
@@ -15,7 +16,7 @@ import { Arabic } from '@/ui/light';
 import { brand as b } from '@/ui/theme';
 import { L, useUiLang } from '@/lib/l10n';
 
-const KEYS = NAMES.map((x) => `name:${x.n}`);
+const KEYS = shownNames().map((x) => `name:${x.n}`);
 
 /** Cartes des 99 Noms : rappel actif (on cherche le sens avant de retourner), puis auto-évaluation SM-2. */
 export default function Noms() {
@@ -27,7 +28,7 @@ export default function Noms() {
   const queue = useMemo(() => dueQueue(deck, KEYS, today, 5 + extra), [deck, today, extra]);
   const sum = deckSummary(deck, KEYS, today);
   const key = queue[0];
-  const nm = key ? NAMES[Number(key.slice(5)) - 1] : null;
+  const nm = key ? (shownNames().find((x) => x.n === Number(key.slice(5))) ?? null) : null;
   const grade = (g: Grade) => {
     if (!key) return;
     softHaptic(g === 'easy' ? 'success' : 'light');
