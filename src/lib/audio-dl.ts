@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { autoOrder, downloadHold, type DownloadHold, type NetKind } from './audio-auto';
 import { addVerse, entry, isComplete, isLocal, mapLimit, removeReciter, removeSurah, type DlManifest, type SizeTable } from './audio-dl-core';
 import { deleteReciter, deleteSurah, freeSpace, localUri, saveVerse } from './audio-store';
-import { recitationAllowed } from './content-meta';
+import { recitationAllowed } from './release-content';
 import { ayahCount, ayahFallbackUrl, ayahUrl, reciterById } from './recitation';
 import { shared } from './shared-state';
 

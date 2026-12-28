@@ -369,9 +369,7 @@ export function shownReciters(release = storeRelease()) {
 export function shownRulings(release = storeRelease()) {
   return filterVisible(RULINGS, (r) => `fiqh:${r.id}`, release);
 }
-export function recitationAllowed(release = storeRelease()): boolean {
-  return shownReciters(release).length > 0;
-}
+export { recitationAllowed } from './release-content';
 
 /** Découpe un CSV complet (champs éventuellement multilignes). */
 export function parseCsv(text: string): string[][] {

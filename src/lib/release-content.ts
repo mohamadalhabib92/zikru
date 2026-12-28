@@ -65,3 +65,12 @@ export function showExampleMarks(release = storeRelease()): boolean {
 export function examplePlaceMark(source: string | undefined, release = storeRelease()): string {
   return source === 'example' && showExampleMarks(release) ? ' (exemple)' : '';
 }
+
+/**
+ * Aucun récitateur du dépôt n’a de licence confirmée pour une app Premium.
+ * En store, la récitation n’est pas proposée. Le catalogue RECITERS reste dans le dépôt.
+ * Ce module ne doit pas importer les catalogues religieux (budget de démarrage).
+ */
+export function recitationAllowed(release = storeRelease()): boolean {
+  return !release;
+}

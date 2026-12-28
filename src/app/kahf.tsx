@@ -12,7 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { usePersistentState } from '@/lib/storage';
 import { Badge, Button, Card, Eyebrow, H1, H2, Muted, Notice, Screen, Segmented, Spacer, Toggle } from '@/ui/kit';
 import { theme as t } from '@/ui/theme';
-import { recitationAllowed } from '@/lib/content-meta';
+import { recitationAllowed } from '@/lib/release-content';
 import { L, useUiLang } from '@/lib/l10n';
 
 const KAHF_ID = 'kahf';
