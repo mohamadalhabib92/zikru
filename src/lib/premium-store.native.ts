@@ -4,7 +4,8 @@
  * Aucune clé secrète ici.
  */
 import { Platform } from 'react-native';
-import { PREMIUM_PRODUCT_ID, type StoreCheck, type StoreListener, type StorePlatform } from './premium-logic';
+import { offersFromStoreProducts, PLAY_BILLING_ENABLED, purchasesEnabled, type StoreOffer, type StoreProductInput } from './premium-billing';
+import { PREMIUM_ANNUAL_PRODUCT_ID, PREMIUM_PRODUCT_ID, isPremiumProductId, type StoreCheck, type StoreListener, type StorePlatform } from './premium-logic';
 
 /**
  * expo-iap déclare tvOS (pod 16.0) et reste lié au salon. S’il est absent du binaire
@@ -44,7 +45,12 @@ async function connect(): Promise<boolean> {
 }
 
 function matches(p: Purchase): boolean {
-  return p.productId === PREMIUM_PRODUCT_ID || (p.ids ?? []).includes(PREMIUM_PRODUCT_ID);
+  return isPremiumProductId(p.productId) || (p.ids ?? []).some((id) => isPremiumProductId(id));
+}
+
+function ownedId(p: Purchase): string {
+  if (isPremiumProductId(p.productId)) return p.productId;
+  return (p.ids ?? []).find((id) => isPremiumProductId(id)) ?? PREMIUM_PRODUCT_ID;
 }
 
 async function checkFromList(list: Purchase[], online: boolean): Promise<StoreCheck> {
@@ -52,14 +58,26 @@ async function checkFromList(list: Purchase[], online: boolean): Promise<StoreCh
   if (!hit) return { online, owned: online ? false : null, platform: platform(), now: Date.now() };
   if (hit.purchaseState === 'pending') return { online, owned: null, platform: platform(), now: Date.now() };
   if (iap) await iap.finishTransaction({ purchase: hit, isConsumable: false }).catch(() => {});
-  return { online: true, owned: true, transactionId: hit.id, platform: platform(), now: Date.now() };
+  return { online: true, owned: true, transactionId: hit.id, productId: ownedId(hit), platform: platform(), now: Date.now() };
 }
 
 async function readOwned(): Promise<StoreCheck> {
-  if (!(await connect())) return { online: false, owned: null, platform: platform(), now: Date.now() };
+  if (!storeOpen || !(await connect())) return { online: false, owned: null, platform: platform(), now: Date.now() };
   try {
     const list = await iap?.getAvailablePurchases();
-    return checkFromList(list ?? [], true);
+    const fromList = await checkFromList(list ?? [], true);
+    if (fromList.owned === true) return fromList;
+    // Un abonnement annuel actif peut manquer dans getAvailablePurchases selon la plateforme.
+    try {
+      const subs = await iap?.getActiveSubscriptions?.();
+      const hit = (subs ?? []).find((s) => isPremiumProductId(s.productId) && s.isActive);
+      if (hit?.transactionId) {
+        return { online: true, owned: true, transactionId: hit.transactionId, productId: hit.productId, platform: platform(), now: Date.now() };
+      }
+    } catch {
+      /* la liste des achats a déjà répondu */
+    }
+    return fromList;
   } catch {
     return { online: false, owned: null, platform: platform(), now: Date.now() };
   }
@@ -71,23 +89,40 @@ function codeOf(error: unknown): string | null {
   return typeof c === 'string' ? c : null;
 }
 
+const storeOpen = iap != null && purchasesEnabled(Platform.OS, PLAY_BILLING_ENABLED);
+
+function asProduct(p: unknown): StoreProductInput {
+  const row = (p ?? {}) as StoreProductInput;
+  return row;
+}
+
 export const premiumStore = {
-  /** Faux si expo-iap n’a pas pu être chargé (binaire tvOS sans le module, par exemple). */
-  payments: iap != null,
-  loadPrice: async (): Promise<string | null> => {
-    if (!(await connect())) return null;
+  /** Faux si expo-iap manque, ou si les achats Android sont encore fermés. */
+  payments: storeOpen,
+  /** null = le magasin n’a pas répondu. Liste vide = réponse sans prix utilisable. */
+  loadOffers: async (): Promise<StoreOffer[] | null> => {
+    if (!storeOpen || !(await connect())) return null;
     try {
-      const products = await iap?.fetchProducts({ skus: [PREMIUM_PRODUCT_ID], type: 'in-app' });
-      const hit = (products ?? []).find((p) => p.id === PREMIUM_PRODUCT_ID);
-      const price = hit?.displayPrice?.trim();
-      return price || null;
+      const lifetime = await iap?.fetchProducts({ skus: [PREMIUM_PRODUCT_ID], type: 'in-app' });
+      let annual: unknown[] = [];
+      try {
+        annual = (await iap?.fetchProducts({ skus: [PREMIUM_ANNUAL_PRODUCT_ID], type: 'subs' })) ?? [];
+      } catch {
+        annual = [];
+      }
+      const products = [...(lifetime ?? []), ...annual].map(asProduct);
+      return offersFromStoreProducts(products);
     } catch {
       return null;
     }
   },
+  loadPrice: async (): Promise<string | null> => {
+    const offers = await premiumStore.loadOffers();
+    return offers?.[0]?.displayPrice ?? null;
+  },
   reverify: readOwned,
   restore: async (): Promise<StoreCheck> => {
-    if (!(await connect())) return { online: false, owned: null, platform: platform(), now: Date.now() };
+    if (!storeOpen || !(await connect())) return { online: false, owned: null, platform: platform(), now: Date.now() };
     try {
       await iap?.restorePurchases();
     } catch (error) {
@@ -96,13 +131,18 @@ export const premiumStore = {
     }
     return readOwned();
   },
-  purchase: async (): Promise<void> => {
+  purchase: async (productId: string = PREMIUM_PRODUCT_ID): Promise<void> => {
+    if (!storeOpen || !isPremiumProductId(productId)) {
+      listener?.onCode('iap-not-available');
+      throw new Error('iap-not-available');
+    }
     if (!(await connect())) {
       listener?.onCode(iap?.ErrorCode.NetworkError ?? 'network-error');
       throw new Error(iap?.ErrorCode.NetworkError ?? 'network-error');
     }
     const api = iap;
     if (!api) throw new Error('iap-not-available');
+    const annual = productId === PREMIUM_ANNUAL_PRODUCT_ID;
     await new Promise<void>((resolve, reject) => {
       purchaseWait = {
         resolve: () => {
@@ -114,13 +154,22 @@ export const premiumStore = {
           reject(error);
         },
       };
-      void api.requestPurchase({
-        type: 'in-app',
-        request: {
-          apple: { sku: PREMIUM_PRODUCT_ID },
-          google: { skus: [PREMIUM_PRODUCT_ID] },
-        },
-      }).catch((error: unknown) => {
+      const request = annual
+        ? api.requestPurchase({
+            type: 'subs',
+            request: {
+              apple: { sku: productId },
+              google: { skus: [productId] },
+            },
+          })
+        : api.requestPurchase({
+            type: 'in-app',
+            request: {
+              apple: { sku: productId },
+              google: { skus: [productId] },
+            },
+          });
+      void request.catch((error: unknown) => {
         if (codeOf(error) === api.ErrorCode.AlreadyOwned) {
           void readOwned().then((check) => {
             listener?.onCheck(check);
@@ -154,6 +203,7 @@ export const premiumStore = {
             online: true,
             owned: true,
             transactionId: purchase.id,
+            productId: ownedId(purchase),
             platform: platform(),
             now: Date.now(),
           });
