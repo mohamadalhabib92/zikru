@@ -1,13 +1,13 @@
 import 'react-native-url-polyfill/auto';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 import { backendConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from './backend';
+import { supabaseAuthStorage } from './supabase-auth-storage.native';
 
-/** Client Supabase natif : session dans AsyncStorage, liens magiques via zikru://auth-callback (PKCE). */
+/** Client Supabase natif : session dans le trousseau sécurisé, liens magiques via zikru://auth-callback (PKCE). */
 export const supabase: SupabaseClient | null = backendConfigured
   ? createClient(SUPABASE_URL.value!, SUPABASE_ANON_KEY.value!, {
-      auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce' },
+      auth: { storage: supabaseAuthStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce' },
     })
   : null;
 

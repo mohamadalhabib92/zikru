@@ -106,6 +106,8 @@ export function frError(e: unknown): string {
       return L('Le rôle d’enseignant est accordé par Bissabi, pas dans l’application.');
     case 'ZKL01':
       return L('La lecture partagée n’est pas ouverte.');
+    case 'ZKA16':
+      return L('Les cercles sont réservés aux personnes de 16 ans ou plus. Indiquez votre date de naissance.');
     case 'ZKR01':
       return L('Trop de tentatives. Réessayez dans {t}.', { t: waitText(Number(d.retry_after_s) || 60) });
     case 'ZKF01':
@@ -453,6 +455,8 @@ export const setSessionCount = (sessionId: string, userId: string, displayName: 
 
 // ---------- Profil / compte ----------
 export const getProfile = (id: string) => q<{ id: string; display_name: string; is_minor: boolean } | null>(sb().then((c) => c.from('profiles').select('id,display_name,is_minor').eq('id', id).maybeSingle()));
+export const myBirthDate = () => q<string | null>(sb().then((c) => c.rpc('my_birth_date')));
+export const setBirthDate = (birthDate: string) => q<string>(sb().then((c) => c.rpc('set_birth_date', { p_birth_date: birthDate })));
 export const updateProfile = (id: string, display_name: string) => q(sb().then((c) => c.from('profiles').update({ display_name }).eq('id', id)));
 export const deleteMyAccount = () => q(sb().then((c) => c.rpc('delete_my_account')));
 

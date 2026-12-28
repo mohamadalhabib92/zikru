@@ -23,6 +23,8 @@ insert into tests.ctx (k, v) values
   ('u_Z', '32000000-0000-4000-8000-000000000006');
 insert into auth.users (id, raw_user_meta_data)
 select v::uuid, jsonb_build_object('display_name', substr(k, 3)) from tests.ctx where k like 'u\_%';
+update public.profiles set birth_date = date '1990-01-01' where birth_date is null;
+
 
 set role authenticated;
 select tests.as_user('P');

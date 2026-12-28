@@ -33,6 +33,8 @@ insert into tests.ctx (k, v) values
   ('u_X', '20000000-0000-4000-8000-000000000003'), ('u_Y', '20000000-0000-4000-8000-000000000004'),
   ('u_Z', '20000000-0000-4000-8000-000000000005');
 insert into auth.users (id, raw_user_meta_data) select v::uuid, jsonb_build_object('display_name', substr(k, 3)) from tests.ctx where k like 'u\_%';
+update public.profiles set birth_date = date '1990-01-01' where birth_date is null;
+
 
 -- ============================================================ Famille (7 personnes : pas de limite pour les familles)
 set role authenticated;
