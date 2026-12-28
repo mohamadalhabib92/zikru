@@ -73,7 +73,7 @@ module.exports = ({ config }) => {
     config.experiments = { ...exp, inlineModules: { ...inline, watchedDirectories: [...dirs] } };
     config.plugins = [...(config.plugins || []), 'expo-app-intents'];
   }
-  config.plugins = [...(config.plugins || []), 'expo-iap'];
+  config.plugins = [...(config.plugins || []), 'expo-iap', 'expo-background-task', './plugins/with-reminder-receivers.js'];
   // Montre : cible watchOS embarquée (SwiftUI) + complication WidgetKit.
   // L’identifiant d’équipe est celui déjà utilisé pour la soumission (eas.json).
   config.ios = config.ios || {};

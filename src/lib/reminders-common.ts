@@ -1,6 +1,8 @@
-import type { Dict } from './i18n';
+import type { Dict, Lang } from './i18n';
+import { L, lookup } from './l10n';
 import { computeDay, type MethodKey, type Place, type PrayerOpts } from './prayer';
 import { buildPlan, type FastPlan, type NotifPrefs, type PauseFn, type PlanLabels } from './notify-plan';
+import { RENEWAL_FR, renewalMessage } from './reminder-reliability';
 
 export function planLabels(tr: Dict, place: string): PlanLabels {
   return {
@@ -37,8 +39,21 @@ export function planLabels(tr: Dict, place: string): PlanLabels {
   };
 }
 
+/**
+ * Dernière notification de la fenêtre. `L()` fournit en / ar / de quand le catalogue est chargé ;
+ * les autres langues gardent leur dictionnaire.
+ */
+export function localizedRenewal(tr: Dict, lang: Lang): string {
+  const via = L(RENEWAL_FR, undefined, lang);
+  return renewalMessage({ lang, catalog: via === RENEWAL_FR ? lookup(RENEWAL_FR, lang) : via, dictBody: tr.paused_b });
+}
+
 export type PlanInput = { place: Place; method: MethodKey; madhab: 'shafi' | 'hanafi'; notif: NotifPrefs; prayer?: PrayerOpts };
 /** `pause` : mode dispense (local) — retire les rappels liés à la prière les jours concernés. `fast` : rappels du Ramadan (facultatifs). */
-export function planFor(now: Date, s: PlanInput, tr: Dict, pause?: PauseFn, fast?: FastPlan) {
-  return buildPlan(now, (d) => computeDay(d, s.place, s.method, s.madhab, s.prayer), s.notif, planLabels(tr, s.place.label), 63, 30, pause, fast);
+export function planFor(now: Date, s: PlanInput, tr: Dict, pause?: PauseFn, fast?: FastPlan, lang: Lang = 'fr') {
+  const labels: PlanLabels = { ...planLabels(tr, s.place.label) };
+  const renewal = localizedRenewal(tr, lang);
+  labels.pausedTitle = renewal;
+  labels.pausedBody = renewal;
+  return buildPlan(now, (d) => computeDay(d, s.place, s.method, s.madhab, s.prayer), s.notif, labels, 63, 30, pause, fast);
 }

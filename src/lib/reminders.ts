@@ -34,11 +34,21 @@ export async function scheduledCount(): Promise<number> {
   return remindersSupported() && Notification.permission === 'granted' ? 1 : 0;
 }
 
-export async function sendTestNotification(title: string, body: string) {
+export async function exactAlarmPermission(): Promise<'granted' | 'denied' | 'unsupported'> {
+  return 'unsupported';
+}
+export async function openExactAlarmSettings(): Promise<void> {}
+export async function openAppSettings(): Promise<void> {}
+
+export async function sendTestNotification(title: string, body: string, seconds = 0) {
   if (!(await requestReminderPermission())) return;
-  try {
-    new Notification(title, { body, tag: 'zikru-test' });
-  } catch {}
+  const fire = () => {
+    try {
+      new Notification(title, { body, tag: 'zikru-test' });
+    } catch {}
+  };
+  if (seconds >= 60) setTimeout(fire, seconds * 1000);
+  else fire();
 }
 
 /** Programme la prochaine notification du plan tant que l’app (PWA) est ouverte, puis la suivante. */
@@ -47,14 +57,14 @@ export function usePrayerReminders() {
   useBindAdhanPlayback();
   const { pause } = useDispense();
   const { fast } = useRamadan();
-  const { reminders, place, method, madhab, prayer, notif } = s;
+  const { reminders, place, method, madhab, prayer, notif, lang } = s;
   useEffect(() => {
     if (!ready || !reminders || !remindersSupported() || Notification.permission !== 'granted') return;
     const planSettings = { place, method, madhab, prayer, notif };
     let timer: ReturnType<typeof setTimeout> | undefined;
     const schedule = () => {
       const now = new Date();
-      const next = planFor(now, planSettings, tr, pause, fast).find((e) => e.kind !== 'paused' && e.date.getTime() > now.getTime() + 1000);
+      const next = planFor(now, planSettings, tr, pause, fast, lang).find((e) => e.kind !== 'paused' && e.date.getTime() > now.getTime() + 1000);
       if (!next) return;
       const delay = Math.min(next.date.getTime() - now.getTime(), 2 ** 31 - 1);
       timer = setTimeout(() => {
@@ -67,5 +77,5 @@ export function usePrayerReminders() {
     };
     schedule();
     return () => clearTimeout(timer);
-  }, [ready, reminders, place, method, madhab, prayer, notif, tr, pause, fast]);
+  }, [ready, reminders, place, method, madhab, prayer, notif, lang, tr, pause, fast]);
 }

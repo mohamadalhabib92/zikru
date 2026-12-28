@@ -40,6 +40,9 @@ import { AppLandscape } from '@/components/landscape-backdrop';
 import { MacKeys } from '@/components/MacKeys';
 import { WebKeys } from '@/components/WebKeys';
 import '@/lib/mac-native';
+import { installReminderRenewal } from '@/lib/reminder-renewal';
+
+installReminderRenewal();
 
 // Écran d'erreur Expo Router pour les erreurs de rendu des routes.
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
@@ -167,6 +170,7 @@ function Root() {
         <Stack.Screen name="qibla" options={{ title: tr.qibla_title }} />
         <Stack.Screen name="dhikr" options={{ title: tr.dhikr_title }} />
         <Stack.Screen name="settings" options={{ title: tr.settings_title }} />
+        <Stack.Screen name="reminder-health" options={{ title: L('Mes rappels fonctionnent-ils ?') }} />
         <Stack.Screen name="search" options={{ title: tr.search }} />
         <Stack.Screen name="tijani" options={{ title: L("Tijaniyya") }} />
         <Stack.Screen name="sahw" options={{ title: tr.sahw }} />

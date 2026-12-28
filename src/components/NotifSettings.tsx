@@ -1,9 +1,10 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { BEFORE_OPTIONS, DEFAULT_QUIET, FARD_KEYS, remindersStored, type NotifPrefs } from '@/lib/notify-plan';
-import { reminderPermission, remindersNative, remindersSupported, requestReminderPermission, scheduledCount, sendTestNotification } from '@/lib/reminders';
+import { exactAlarmPermission, openAppSettings, openExactAlarmSettings, reminderPermission, remindersNative, remindersSupported, requestReminderPermission, scheduledCount, sendTestNotification } from '@/lib/reminders';
 import { useSettings } from '@/lib/settings';
-import { Button, Card, Chip, Divider, H2, Muted, Notice, Row, Segmented, Spacer, Toggle } from '@/ui/kit';
+import { Button, Card, Chip, Divider, H2, ListItem, Muted, Notice, Row, Segmented, Spacer, Toggle } from '@/ui/kit';
 import { L } from '@/lib/l10n';
 
 const QUIET_FROM = ['21:00', '22:00', '22:30', '23:00', '00:00'];
@@ -12,13 +13,16 @@ const QUIET_TO = ['05:00', '06:00', '06:30', '07:00', '08:00'];
 /** Centre de notifications : interrupteur général, prière par prière, avant l’adhan, un interrupteur par type, heures calmes, bilan. */
 export function NotifSettings() {
   const { s, set, t: tr } = useSettings();
+  const router = useRouter();
   const [perm, setPerm] = useState<'granted' | 'denied' | 'undetermined'>('undetermined');
+  const [exact, setExact] = useState<'granted' | 'denied' | 'unsupported'>('unsupported');
   const [count, setCount] = useState<number | null>(null);
   const n = s.notif;
   const patch = (p: Partial<NotifPrefs>) => set({ notif: { ...n, ...p } });
   useEffect(() => {
     let alive = true;
     reminderPermission().then((p) => alive && setPerm(p));
+    exactAlarmPermission().then((p) => alive && setExact(p));
     // laisse le temps à la reprogrammation (déclenchée par le changement de réglage)
     const id = setTimeout(() => scheduledCount().then((c) => alive && setCount(c)), 1500);
     return () => {
@@ -30,6 +34,8 @@ export function NotifSettings() {
   return (
     <>
       <H2>{tr.notif_title}</H2>
+      <Muted>{L('Les notifications servent à vous prévenir à l’heure de la prière, sur cet appareil, sans serveur.')}</Muted>
+      <Spacer h={8} />
       <Card>
         <Toggle
           label={tr.reminders}
@@ -46,7 +52,19 @@ export function NotifSettings() {
             set({ reminders: remindersStored(true, ok && next === 'granted') });
           }}
         />
-        {perm === 'denied' ? <Notice tone="warning" title={tr.notif_denied} /> : null}
+        {perm === 'denied' ? (
+          <>
+            <Notice tone="warning" title={tr.notif_denied} />
+            <Button title={L('Ouvrir les Réglages')} variant="secondary" onPress={() => void openAppSettings()} />
+          </>
+        ) : null}
+        {Platform.OS === 'ios' ? <Muted>{L('Sur iPhone, un mode Concentration ou le résumé programmé peut retarder l’adhan. Autorisez les notifications immédiates pour Zikru.')}</Muted> : null}
+        {Platform.OS === 'android' && s.reminders && exact === 'denied' ? (
+          <>
+            <Notice tone="warning" title={L('Sans l’alarme exacte, l’adhan peut arriver en retard.')} />
+            <Button title={L('Autoriser l’alarme exacte')} variant="secondary" onPress={() => void openExactAlarmSettings().then(() => exactAlarmPermission().then(setExact))} />
+          </>
+        ) : null}
         {s.reminders && perm !== 'denied' ? (
           <>
             <Divider />
@@ -102,6 +120,7 @@ export function NotifSettings() {
           </>
         ) : null}
       </Card>
+      <ListItem title={L('Vérifier mes rappels')} subtitle={L('Mes rappels fonctionnent-ils ?')} icon="notifications-outline" onPress={() => router.push('/reminder-health')} />
       <Spacer h={20} />
     </>
   );
