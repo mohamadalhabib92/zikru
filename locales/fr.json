@@ -1,8 +1,7 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Zikru utilise l’appareil photo pour lire le texte d’un zikr photographié, ou pour la vidéo d’un appel si vous l’allumez.",
+    "NSCameraUsageDescription": "Zikru utilise l’appareil photo pour lire le texte d’un zikr photographié.",
     "NSPhotoLibraryUsageDescription": "Zikru lit uniquement la photo que vous choisissez, pour en reconnaître le texte sur l’appareil.",
-    "NSMicrophoneUsageDescription": "Zikru utilise le micro seulement si vous l’activez pendant un appel de groupe.",
     "NSLocationWhenInUseUsageDescription": "Zikru utilise votre position sur l’appareil pour les horaires de prière et la qibla. La météo, si vous l’activez, envoie une position arrondie à Open-Meteo.",
     "NSBluetoothAlwaysUsageDescription": "Zikru utilise le Bluetooth pour lire les appuis d’un compteur de dhikr compatible."
   }
