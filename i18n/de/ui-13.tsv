@@ -37,7 +37,7 @@ RÉPÉTER LA PLAGE	BEREICH WIEDERHOLEN
 Répéter A-B	A-B wiederholen
 Répétition A-B	A-B-Wiederholung
 Source audio : {s}. Les fichiers restent sur cet appareil et ne sont pas partagés. Conditions de réutilisation hors ligne : {l}.	Audioquelle: {s}. Die Dateien bleiben auf diesem Gerät und werden nicht geteilt. Bedingungen für die Offline-Nutzung: {l}.
-Statut de chaque source utilisée par le lecteur. « À confirmer » : consultable avec sa source affichée, mais jamais incrustée dans une image partagée tant que la licence n’est pas confirmée.	Status jeder vom Leser verwendeten Quelle. „Zu bestätigen“: mit angegebener Quelle einsehbar, aber nie in ein geteiltes Bild eingebettet, bis die Lizenz bestätigt ist.
+Statut de chaque source utilisée par le lecteur. « Licence non confirmée » : consultable avec sa source affichée, mais jamais incrustée dans une image partagée tant que la licence n’est pas confirmée.	Status jeder vom Leser verwendeten Quelle. „Lizenz nicht bestätigt“: mit angegebener Quelle einsehbar, aber nie in ein geteiltes Bild eingebettet, bis die Lizenz bestätigt ist.
 Supprimer la sourate {s}	Sure {s} löschen
 Supprimer les téléchargements ?	Downloads löschen?
 Sur le web, l’écoute hors ligne fonctionne dans l’app installée (PWA) ; le navigateur peut libérer cet espace s’il en manque.	Im Web funktioniert das Offline-Hören in der installierten App (PWA); der Browser kann diesen Speicher freigeben, wenn er knapp wird.
@@ -73,5 +73,5 @@ vérifiée	überprüft
 {v}/{t} versets · {n}	{v}/{t} Verse · {n}
 « Fin de la sourate » arrête la lecture continue avant la sourate suivante.	„Ende der Sure“ stoppt die fortlaufende Wiedergabe vor der nächsten Sure.
 Échec du téléchargement — réessayer	Download fehlgeschlagen — erneut versuchen
-à confirmer	zu bestätigen
+licence non confirmée	Lizenz nicht bestätigt
 Vous pouvez commencer dès maintenant si vous le souhaitez.	Sie können sofort beginnen, wenn Sie möchten.

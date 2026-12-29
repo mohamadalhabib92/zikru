@@ -18,7 +18,7 @@ const tr = {
   tasbih_title: 'Tesbih', tap_to_count: 'Saymak için dokunun', reset: 'Sıfırla', target: 'Hedef', save_session: 'Oturumu kaydet', history: 'Geçmiş', no_history: 'Kayıtlı oturum yok.', cycle_done: 'Hedefe ulaşıldı',
   dhikr_title: 'Zikir', source: 'Kaynak', no_content: 'Henüz onaylı içerik yok.', translation_pending: 'Çeviri onay bekliyor', translation_review: 'Arayüz henüz gözden geçirilmedi',
   settings_title: 'Ayarlar', language: 'Dil', hijri_offset: 'Hicri düzeltme (gün)', audio: 'Ses (ezan / Bilal)', play: 'Oynat', pause: 'Duraklat', audio_missing: 'Ses dosyası yok: oynatma kapalı (çökme yok).',
-  sources_title: 'Kaynaklar ve yöntem', ring: 'Bluetooth sayacı', simulation: 'Benzetim', config_missing: 'Eksik yapılandırma', content_admin: 'İçerik iş akışı', audit: 'Denetim (Aşama 0)', reset_data: 'Yerel verileri sil',
+  sources_title: 'Kaynaklar ve yöntem', ring: 'Bluetooth sayacı', simulation: 'Benzetim', config_missing: 'Eksik yapılandırma', content_admin: 'İçerik iş akışı', audit: 'İç denetim', reset_data: 'Yerel verileri sil',
   onboarding_welcome: 'Zikru’ya hoş geldiniz', onboarding_sub: 'Namaz, kıble ve zikir — sakin, çevrimdışı, reklamsız.', continue: 'Devam', start: 'Başla',
   offline_ready: 'Çevrimdışı çalışır', cancel: 'İptal', save: 'Kaydet', close: 'Kapat',
 };
@@ -39,7 +39,7 @@ const es = {
   tasbih_title: 'Tasbih', tap_to_count: 'Toque para contar', reset: 'Reiniciar', target: 'Objetivo', save_session: 'Guardar la sesión', history: 'Historial', no_history: 'Ninguna sesión guardada.', cycle_done: 'Objetivo alcanzado',
   dhikr_title: 'Dhikr', source: 'Fuente', no_content: 'Aún no hay contenido aprobado.', translation_pending: 'Traducción pendiente de validación', translation_review: 'Interfaz aún no revisada',
   settings_title: 'Ajustes', language: 'Idioma', hijri_offset: 'Ajuste de la hégira (días)', audio: 'Voz (adhan / Bilal)', play: 'Escuchar', pause: 'Pausa', audio_missing: 'Archivo de audio no incluido: reproducción desactivada (sin fallo).',
-  sources_title: 'Fuentes y método', ring: 'Contador Bluetooth', simulation: 'Simulación', config_missing: 'Falta configuración', content_admin: 'Flujo de contenido', audit: 'Auditoría (fase 0)', reset_data: 'Borrar los datos locales',
+  sources_title: 'Fuentes y método', ring: 'Contador Bluetooth', simulation: 'Simulación', config_missing: 'Falta configuración', content_admin: 'Flujo de contenido', audit: 'Auditoría interna', reset_data: 'Borrar los datos locales',
   onboarding_welcome: 'Bienvenido a Zikru', onboarding_sub: 'Salat, qibla y dhikr — en calma, sin conexión, sin publicidad.', continue: 'Continuar', start: 'Empezar',
   offline_ready: 'Funciona sin conexión', cancel: 'Cancelar', save: 'Guardar', close: 'Cerrar',
 };
@@ -60,7 +60,7 @@ const it = {
   tasbih_title: 'Tasbih', tap_to_count: 'Tocchi per contare', reset: 'Azzera', target: 'Obiettivo', save_session: 'Salva la sessione', history: 'Cronologia', no_history: 'Nessuna sessione salvata.', cycle_done: 'Obiettivo raggiunto',
   dhikr_title: 'Dhikr', source: 'Fonte', no_content: 'Nessun contenuto approvato per ora.', translation_pending: 'Traduzione in attesa di validazione', translation_review: 'Interfaccia non ancora riletta',
   settings_title: 'Impostazioni', language: 'Lingua', hijri_offset: 'Scostamento egiriano (giorni)', audio: 'Voce (adhan / Bilal)', play: 'Ascolta', pause: 'Pausa', audio_missing: 'File audio assente: riproduzione disattivata (nessun arresto).',
-  sources_title: 'Fonti e metodo', ring: 'Contatori Bluetooth compatibili', simulation: 'Simulazione', config_missing: 'Configurazione mancante', content_admin: 'Flusso dei contenuti', audit: 'Audit (fase 0)', reset_data: 'Cancella i dati locali',
+  sources_title: 'Fonti e metodo', ring: 'Contatori Bluetooth compatibili', simulation: 'Simulazione', config_missing: 'Configurazione mancante', content_admin: 'Flusso dei contenuti', audit: 'Audit interno', reset_data: 'Cancella i dati locali',
   onboarding_welcome: 'Benvenuto in Zikru', onboarding_sub: 'Salat, qibla e dhikr — con calma, non in linea, senza pubblicità.', continue: 'Continua', start: 'Inizia',
   offline_ready: 'Funziona non in linea', cancel: 'Annulla', save: 'Salva', close: 'Chiudi',
 };
@@ -81,7 +81,7 @@ const pt = {
   tasbih_title: 'Tasbih', tap_to_count: 'Toque para contar', reset: 'Repor', target: 'Objectivo', save_session: 'Guardar a sessão', history: 'Histórico', no_history: 'Nenhuma sessão guardada.', cycle_done: 'Objectivo atingido',
   dhikr_title: 'Dhikr', source: 'Fonte', no_content: 'Ainda não há conteúdo aprovado.', translation_pending: 'Tradução pendente de validação', translation_review: 'Interface ainda por rever',
   settings_title: 'Definições', language: 'Língua', hijri_offset: 'Ajuste da hégira (dias)', audio: 'Voz (adhan / Bilal)', play: 'Ouvir', pause: 'Pausa', audio_missing: 'Ficheiro de áudio em falta: reprodução desligada (sem falha).',
-  sources_title: 'Fontes e método', ring: 'Contador Bluetooth', simulation: 'Simulação', config_missing: 'Configuração em falta', content_admin: 'Fluxo de conteúdo', audit: 'Auditoria (fase 0)', reset_data: 'Apagar os dados locais',
+  sources_title: 'Fontes e método', ring: 'Contador Bluetooth', simulation: 'Simulação', config_missing: 'Configuração em falta', content_admin: 'Fluxo de conteúdo', audit: 'Auditoria interna', reset_data: 'Apagar os dados locais',
   onboarding_welcome: 'Bem-vindo ao Zikru', onboarding_sub: 'Salat, qibla e dhikr — com calma, sem ligação, sem publicidade.', continue: 'Continuar', start: 'Começar',
   offline_ready: 'Funciona sem ligação', cancel: 'Cancelar', save: 'Guardar', close: 'Fechar',
 };
@@ -102,7 +102,7 @@ const id = {
   tasbih_title: 'Tasbih', tap_to_count: 'Ketuk untuk menghitung', reset: 'Atur ulang', target: 'Target', save_session: 'Simpan sesi', history: 'Riwayat', no_history: 'Belum ada sesi tersimpan.', cycle_done: 'Target tercapai',
   dhikr_title: 'Zikir', source: 'Sumber', no_content: 'Belum ada konten yang disetujui.', translation_pending: 'Terjemahan menunggu tinjauan', translation_review: 'Antarmuka belum ditinjau',
   settings_title: 'Pengaturan', language: 'Bahasa', hijri_offset: 'Penyesuaian Hijriah (hari)', audio: 'Suara (azan / Bilal)', play: 'Putar', pause: 'Jeda', audio_missing: 'Berkas audio tidak ada: pemutaran dimatikan (tidak macet).',
-  sources_title: 'Sumber & metode', ring: 'Penghitung Bluetooth', simulation: 'Simulasi', config_missing: 'Konfigurasi belum ada', content_admin: 'Alur konten', audit: 'Audit (tahap 0)', reset_data: 'Hapus data lokal',
+  sources_title: 'Sumber & metode', ring: 'Penghitung Bluetooth', simulation: 'Simulasi', config_missing: 'Konfigurasi belum ada', content_admin: 'Alur konten', audit: 'Audit internal', reset_data: 'Hapus data lokal',
   onboarding_welcome: 'Selamat datang di Zikru', onboarding_sub: 'Salat, kiblat, dan zikir — tenang, luring, tanpa iklan.', continue: 'Lanjut', start: 'Mulai',
   offline_ready: 'Berjalan tanpa jaringan', cancel: 'Batal', save: 'Simpan', close: 'Tutup',
 };
@@ -123,7 +123,7 @@ const ha = {
   tasbih_title: 'Tasbihi', tap_to_count: 'Taɓa don ƙidaya', reset: 'Sake saita', target: 'Manufa', save_session: 'Ajiye zaman', history: 'Tarihi', no_history: 'Babu zaman da aka ajiye.', cycle_done: 'An kai manufa',
   dhikr_title: 'Zikiri', source: 'Tushe', no_content: 'Babu abin da aka amince tukuna.', translation_pending: 'Fassara tana jiran amincewa', translation_review: 'Interface ba a sake duba ba tukuna',
   settings_title: 'Saituna', language: 'Harshe', hijri_offset: 'Daidaita Hijira (kwanaki)', audio: 'Murya (adhan / Bilal)', play: 'Kunna', pause: 'Dakata', audio_missing: 'Babu fayil ɗin sauti: an kashe kunna (babu tsawa).',
-  sources_title: 'Tushe da hanya', ring: 'Ƙidayar Bluetooth', simulation: 'Kwaikwayo', config_missing: 'Saitin ya rasa', content_admin: 'Tsarin abun ciki', audit: 'Bincike (mataki 0)', reset_data: 'Share bayanan na’ura',
+  sources_title: 'Tushe da hanya', ring: 'Ƙidayar Bluetooth', simulation: 'Kwaikwayo', config_missing: 'Saitin ya rasa', content_admin: 'Tsarin abun ciki', audit: 'Bincike na ciki', reset_data: 'Share bayanan na’ura',
   onboarding_welcome: 'Barka da zuwa Zikru', onboarding_sub: 'Salla, qibla da zikiri — natsuwa, ba tare da hanyar sadarwa ba, babu talla.', continue: 'Ci gaba', start: 'Fara',
   offline_ready: 'Yana aiki ba tare da hanyar sadarwa ba', cancel: 'Soke', save: 'Ajiye', close: 'Rufe',
 };
@@ -144,7 +144,7 @@ const sw = {
   tasbih_title: 'Tasbihi', tap_to_count: 'Gusa kuhesabu', reset: 'Weka upya', target: 'Lengo', save_session: 'Hifadhi kipindi', history: 'Historia', no_history: 'Hakuna kipindi kilichohifadhiwa.', cycle_done: 'Lengo limefikiwa',
   dhikr_title: 'Dhikri', source: 'Chanzo', no_content: 'Bado hakuna maudhui yaliyoidhinishwa.', translation_pending: 'Tafsiri inasubiri ukaguzi', translation_review: 'Kiolesura bado hakijakaguliwa',
   settings_title: 'Mipangilio', language: 'Lugha', hijri_offset: 'Marekebisho ya Hijria (siku)', audio: 'Sauti (adhana / Bilal)', play: 'Cheza', pause: 'Sitisha', audio_missing: 'Faili ya sauti haipo: kucheza kumezimwa (hakuna kuanguka).',
-  sources_title: 'Vyanzo na mbinu', ring: 'Kihesabu cha Bluetooth', simulation: 'Uigaji', config_missing: 'Mpangilio haujakamilika', content_admin: 'Mtiririko wa maudhui', audit: 'Ukaguzi (hatua 0)', reset_data: 'Futa data ya kifaa',
+  sources_title: 'Vyanzo na mbinu', ring: 'Kihesabu cha Bluetooth', simulation: 'Uigaji', config_missing: 'Mpangilio haujakamilika', content_admin: 'Mtiririko wa maudhui', audit: 'Ukaguzi wa ndani', reset_data: 'Futa data ya kifaa',
   onboarding_welcome: 'Karibu Zikru', onboarding_sub: 'Swala, qibla na dhikri — utulivu, nje ya mtandao, bila matangazo.', continue: 'Endelea', start: 'Anza',
   offline_ready: 'Inafanya kazi nje ya mtandao', cancel: 'Ghairi', save: 'Hifadhi', close: 'Funga',
 };
@@ -165,7 +165,7 @@ const ur = {
   tasbih_title: 'تسبیح', tap_to_count: 'گننے کے لیے چھوئیں', reset: 'ری سیٹ', target: 'ہدف', save_session: 'نشست محفوظ کریں', history: 'سابقہ', no_history: 'کوئی محفوظ نشست نہیں۔', cycle_done: 'ہدف پورا ہوا',
   dhikr_title: 'ذکر', source: 'ماخذ', no_content: 'ابھی کوئی منظور شدہ مواد نہیں۔', translation_pending: 'ترجمہ منظوری کا منتظر ہے', translation_review: 'انٹرفیس ابھی نظرثانی نہیں ہوا',
   settings_title: 'ترتیبات', language: 'زبان', hijri_offset: 'ہجری درستگی (دن)', audio: 'آواز (اذان / بلال)', play: 'چلائیں', pause: 'وقفہ', audio_missing: 'آواز کی فائل نہیں: پلے بند ہے (کریش نہیں)۔',
-  sources_title: 'مآخذ اور طریقہ', ring: 'بلوٹوتھ کاؤنٹر', simulation: 'نقلی', config_missing: 'ترتیب نامکمل', content_admin: 'مواد کا کام', audit: 'جائزہ (مرحلہ 0)', reset_data: 'مقامی ڈیٹا مٹائیں',
+  sources_title: 'مآخذ اور طریقہ', ring: 'بلوٹوتھ کاؤنٹر', simulation: 'نقلی', config_missing: 'ترتیب نامکمل', content_admin: 'مواد کا کام', audit: 'اندرونی جائزہ', reset_data: 'مقامی ڈیٹا مٹائیں',
   onboarding_welcome: 'Zikru میں خوش آمدید', onboarding_sub: 'نماز، قبلہ اور ذکر — سکون، آف لائن، بغیر اشتہار۔', continue: 'جاری', start: 'شروع',
   offline_ready: 'آف لائن چلتا ہے', cancel: 'منسوخ', save: 'محفوظ کریں', close: 'بند کریں',
 };
@@ -186,7 +186,7 @@ const fa = {
   tasbih_title: 'تسبیح', tap_to_count: 'برای شمردن لمس کنید', reset: 'بازنشانی', target: 'هدف', save_session: 'ذخیرهٔ نشست', history: 'پیشینه', no_history: 'نشست ذخیره‌شده‌ای نیست.', cycle_done: 'هدف رسید',
   dhikr_title: 'ذکر', source: 'منبع', no_content: 'هنوز محتوای تأییدشده‌ای نیست.', translation_pending: 'ترجمه در انتظار بررسی است', translation_review: 'رابط هنوز بازبینی نشده',
   settings_title: 'تنظیمات', language: 'زبان', hijri_offset: 'تنظیم هجری (روز)', audio: 'صدا (اذان / بلال)', play: 'پخش', pause: 'مکث', audio_missing: 'پروندهٔ صوتی نیست: پخش خاموش است (بدون از کار افتادن).',
-  sources_title: 'منابع و روش', ring: 'شمارندهٔ بلوتوث', simulation: 'شبیه‌سازی', config_missing: 'پیکربندی ناقص', content_admin: 'گردش محتوا', audit: 'بازبینی (مرحله ۰)', reset_data: 'پاک کردن داده‌های محلی',
+  sources_title: 'منابع و روش', ring: 'شمارندهٔ بلوتوث', simulation: 'شبیه‌سازی', config_missing: 'پیکربندی ناقص', content_admin: 'گردش محتوا', audit: 'بازبینی داخلی', reset_data: 'پاک کردن داده‌های محلی',
   onboarding_welcome: 'به Zikru خوش آمدید', onboarding_sub: 'نماز، قبله و ذکر — آرام، آفلاین، بدون تبلیغ.', continue: 'ادامه', start: 'آغاز',
   offline_ready: 'بدون اتصال کار می‌کند', cancel: 'لغو', save: 'ذخیره', close: 'بستن',
 };
@@ -207,7 +207,7 @@ const ff = {
   tasbih_title: 'Tasbihi', tap_to_count: 'Mem ngam limaade', reset: 'Fuɗɗito', target: 'Paandaale', save_session: 'Danndu seefre', history: 'Daartol', no_history: 'Alaa seefre danndaande.', cycle_done: 'Paandaale heɓaama',
   dhikr_title: 'Zikri', source: 'Iwdi', no_content: 'Alaa loowdi jaɓaande tawo.', translation_pending: 'Firo ina fadtoo jaɓgol', translation_review: 'Interface ƴeewtaaka tawo',
   settings_title: 'Teelte', language: 'Ɗemngal', hijri_offset: 'Waylude Hijra (balɗe)', audio: 'Daande (adan / Bilal)', play: 'Heɗo', pause: 'Dartin', audio_missing: 'Fiilde daande alaa: heɗorde koko udda (alaa hookii).',
-  sources_title: 'Pulle e feere', ring: 'Limoore Bluetooth', simulation: 'Njañtudi', config_missing: 'Teeltal gasaani', content_admin: 'Golle loowdi', audit: 'Ƴeewndo (daawal 0)', reset_data: 'Momtu keɓe nokkuuje',
+  sources_title: 'Pulle e feere', ring: 'Limoore Bluetooth', simulation: 'Njañtudi', config_missing: 'Teeltal gasaani', content_admin: 'Golle loowdi', audit: 'Ƴeewndo nder', reset_data: 'Momtu keɓe nokkuuje',
   onboarding_welcome: 'A jaɓɓaama e Zikru', onboarding_sub: 'Juulde, kibla e zikri — deƴƴere, tawa alaa ceŋol, alaa yeeyde.', continue: 'Jokku', start: 'Fuɗɗo',
   offline_ready: 'Hurata tawa alaa ceŋol', cancel: 'Haaytu', save: 'Danndu', close: 'Uddu',
 };
@@ -228,7 +228,7 @@ const wo = {
   tasbih_title: 'Tasbiix', tap_to_count: 'Lambatu ngir waññ', reset: 'Delloo ci tus', target: 'Jëmu', save_session: 'Denc seef bi', history: 'Jaar-jaar', no_history: 'Amul seef bu ñu denc.', cycle_done: 'Jëmu bi àgg na',
   dhikr_title: 'Dhikr', source: 'Cosaan', no_content: 'Amul lépp lu ñu nangu léegi.', translation_pending: 'Tekki bi ngi xaar nangu', translation_review: 'Interface bi seetaat des na',
   settings_title: 'Parameetar', language: 'Làkk', hijri_offset: 'Soppi Hijri (fan)', audio: 'Baat (adaan / Bilal)', play: 'Dégg', pause: 'Taxawal', audio_missing: 'Amul dencukaay bu baat: dégg bi tëj na (du daanu).',
-  sources_title: 'Cosaan ak yoon', ring: 'Kontër Bluetooth', simulation: 'Nisirlu', config_missing: 'Parameetar bi matul', content_admin: 'Liggéeyu ëmbiit', audit: 'Seetlu (etap 0)', reset_data: 'Far ay done yu ci biir',
+  sources_title: 'Cosaan ak yoon', ring: 'Kontër Bluetooth', simulation: 'Nisirlu', config_missing: 'Parameetar bi matul', content_admin: 'Liggéeyu ëmbiit', audit: 'Seetlu biir', reset_data: 'Far ay done yu ci biir',
   onboarding_welcome: 'Dalal ak jàmm ci Zikru', onboarding_sub: 'Julli, qibla ak dhikr — dal, kenn jokkoo, amul pub.', continue: 'Kontineel', start: 'Tambali',
   offline_ready: 'Mën na dox bu kenn jokkoo', cancel: 'Neenal', save: 'Denc', close: 'Tëj',
 };

@@ -57,10 +57,10 @@ export default function Sources() {
       <Spacer />
       <H2>Licences du Coran (texte, traductions, audio)</H2>
       <Card>
-        <Body>Statut de chaque source utilisée par le lecteur. « À confirmer » : consultable avec sa source affichée, mais jamais incrustée dans une image partagée tant que la licence n’est pas confirmée.</Body>
+        <Body>{L('Statut de chaque source utilisée par le lecteur. « Licence non confirmée » : consultable avec sa source affichée, mais jamais incrustée dans une image partagée tant que la licence n’est pas confirmée.')}</Body>
         {[QURAN_TEXT_SOURCE, ...Object.values(TRANSLATION_SOURCES), RECITATION_SOURCE].map((x) => (
           <Muted key={x.id}>
-            {`• ${x.name} — ${x.by} : ${x.licence} (${L(x.status === 'verified' ? 'vérifiée' : 'à confirmer')})`}
+            {`• ${x.name} — ${x.by} : ${x.licence} (${L(x.status === 'verified' ? 'vérifiée' : 'licence non confirmée')})`}
           </Muted>
         ))}
         <Muted>Téléchargements audio hors ligne : copies privées sur votre appareil, jamais partagées ni renvoyées ; supprimables à tout moment (Coran → Téléchargements audio).</Muted>

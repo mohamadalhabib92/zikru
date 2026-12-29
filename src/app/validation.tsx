@@ -1,5 +1,7 @@
+import { Redirect } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
+import { internalToolsVisible } from '@/lib/internal-routes';
 import { Text } from '@/ui/Text';
 import { APP_VERSION } from '@/components/zikru/Provenance';
 import type { ReviewStatus } from '@/lib/provenance-types';
@@ -46,6 +48,7 @@ export default function Validation() {
   const n = (k: ReviewRow['kind']) => rows.filter((r) => r.kind === k).length;
   const verified = rows.filter((r) => r.gradingState === 'verifie').length;
   const unverified = rows.filter((r) => r.gradingState === 'non_verifie').length;
+  if (!internalToolsVisible()) return <Redirect href="/settings" />;
   return (
     <Screen>
       <Eyebrow>Pour les relecteurs</Eyebrow>

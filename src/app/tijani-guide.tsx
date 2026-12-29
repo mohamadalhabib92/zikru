@@ -99,9 +99,7 @@ export default function TijaniGuide() {
           now={now}
         />
       )}
-      {practice.todos?.map((t) => (
-        <LMuted key={t} style={{ marginTop: 6 }}>{t}</LMuted>
-      ))}
+      {/* Les doutes savants restent dans les métadonnées internes, jamais à l’écran public. */}
     </Screen>
   );
 }

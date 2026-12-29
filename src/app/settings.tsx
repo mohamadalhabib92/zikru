@@ -3,7 +3,8 @@ import { umalquraAvailable } from '@/lib/hijri';
 import { useMemo, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { backendConfigured } from '@/lib/backend';
-import { examplePlaceMark, storeRelease } from '@/lib/release-content';
+import { examplePlaceMark } from '@/lib/release-content';
+import { internalToolsVisible } from '@/lib/internal-routes';
 import { needsReview, pickableLangs } from '@/lib/i18n';
 import { GpsHint } from '@/components/GpsHint';
 import type { GpsFailure } from '@/lib/gps-hint';
@@ -287,13 +288,18 @@ export default function SettingsScreen() {
         <Divider />
         <ListItem title={tr.ring} subtitle={L('Compteur, journal des trames')} icon="bluetooth-outline" onPress={() => router.push('/ring')} />
         <Divider />
-        {storeRelease() ? null : <ListItem title="Synchronisation (Supabase)" icon="cloud-outline" right={<Badge label={backendConfigured ? 'Configuré' : tr.config_missing} tone={backendConfigured ? 'success' : 'warning'} />} onPress={() => router.push('/config')} />}
-        {storeRelease() ? null : <Divider />}
-        <ListItem title={tr.content_admin} icon="git-pull-request-outline" onPress={() => router.push('/content-admin')} />
-        <Divider />
-        <ListItem title={tr.audit} icon="clipboard-outline" onPress={() => router.push('/audit')} />
-        <Divider />
-        <ListItem title="Validation savante" subtitle="Pour les relecteurs : contenus par statut, fiche exportable" icon="ribbon-outline" onPress={() => router.push('/validation')} />
+        {internalToolsVisible() ? (
+          <>
+            <ListItem title={L('Synchronisation (Supabase)')} icon="cloud-outline" right={<Badge label={backendConfigured ? L('Configuré') : tr.config_missing} tone={backendConfigured ? 'success' : 'warning'} />} onPress={() => router.push('/config')} />
+            <Divider />
+            <ListItem title={tr.content_admin} icon="git-pull-request-outline" onPress={() => router.push('/content-admin')} />
+            <Divider />
+            <ListItem title={tr.audit} icon="clipboard-outline" onPress={() => router.push('/audit')} />
+            <Divider />
+            <ListItem title={L('Validation savante')} subtitle={L('Pour les relecteurs : contenus par statut, fiche exportable')} icon="ribbon-outline" onPress={() => router.push('/validation')} />
+            <Divider />
+          </>
+        ) : null}
         <ModerationLink />
       </Card>
       <Spacer h={20} />

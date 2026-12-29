@@ -36,7 +36,7 @@ RÉPÉTER LA PLAGE	REPEAT THE RANGE	تكرار المقطع
 Répéter A-B	Repeat A-B	تكرار A-B
 Répétition A-B	A-B repeat	تكرار A-B
 Source audio : {s}. Les fichiers restent sur cet appareil et ne sont pas partagés. Conditions de réutilisation hors ligne : {l}.	Audio source: {s}. Files stay on this device and are not shared. Offline reuse terms: {l}.	مصدر الصوت: {s}. تبقى الملفات على هذا الجهاز ولا تُشارَك. شروط إعادة الاستخدام دون اتصال: {l}.
-Statut de chaque source utilisée par le lecteur. « À confirmer » : consultable avec sa source affichée, mais jamais incrustée dans une image partagée tant que la licence n’est pas confirmée.	Status of each source used by the reader. “To be confirmed”: viewable with its source shown, but never embedded in a shared image until the licence is confirmed.	حالة كل مصدر يستخدمه القارئ. «قيد التأكيد»: يمكن عرضه مع ذكر مصدره، لكنه لا يُدرج أبدًا في صورة مشارَكة حتى يتم تأكيد الترخيص.
+Statut de chaque source utilisée par le lecteur. « Licence non confirmée » : consultable avec sa source affichée, mais jamais incrustée dans une image partagée tant que la licence n’est pas confirmée.	Status of each source used by the reader. “Licence not confirmed”: viewable with its source shown, but never embedded in a shared image until the licence is confirmed.	حالة كل مصدر يستخدمه القارئ. «ترخيص غير مؤكَّد»: يمكن عرضه مع ذكر مصدره، لكنه لا يُدرج أبدًا في صورة مشارَكة حتى يتم تأكيد الترخيص.
 Supprimer la sourate {s}	Delete surah {s}	حذف السورة {s}
 Supprimer les téléchargements ?	Delete downloads?	حذف التنزيلات؟
 Sur le web, l’écoute hors ligne fonctionne dans l’app installée (PWA) ; le navigateur peut libérer cet espace s’il en manque.	On the web, offline listening works in the installed app (PWA); the browser may free this space if it runs low.	على الويب، يعمل الاستماع دون اتصال في التطبيق المثبَّت (PWA)، وقد يحرّر المتصفح هذه المساحة عند نقصها.
@@ -72,5 +72,5 @@ vérifiée	verified	مُتحقَّق منه
 {v}/{t} versets · {n}	{v}/{t} verses · {n}	{v}/{t} آية · {n}
 « Fin de la sourate » arrête la lecture continue avant la sourate suivante.	“End of surah” stops continuous playback before the next surah.	«نهاية السورة» يوقف التشغيل المتواصل قبل السورة التالية.
 Échec du téléchargement — réessayer	Download failed — retry	فشل التنزيل — أعد المحاولة
-à confirmer	to be confirmed	قيد التأكيد
+licence non confirmée	licence not confirmed	ترخيص غير مؤكَّد
 Vous pouvez commencer dès maintenant si vous le souhaitez.	You can start right away if you wish.	يمكنك البدء من الآن إن شئت.

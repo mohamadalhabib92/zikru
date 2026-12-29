@@ -46,9 +46,9 @@ for (const id of ['quranenc', 'kfgqpc-text-font', 'tanzil-transliteration', 'ibn
 assert.match(read('src/lib/quran-licenses.ts'), /sourceAllowed\('quranenc'/);
 assert.match(read('src/lib/quran-offline.ts'), /editionFetchAllowed/);
 assert.match(read('src/lib/quran-reader-data.ts'), /tafsirAllowed/);
-assert.match(read('src/app/config.tsx'), /storeRelease\(\)/);
+assert.match(read('src/app/config.tsx'), /internalToolsVisible\(\)/);
 assert.match(read('src/app/config.tsx'), /Redirect/);
-assert.match(read('src/app/settings.tsx'), /storeRelease\(\)/);
+assert.match(read('src/app/settings.tsx'), /internalToolsVisible\(\)/);
 assert.doesNotMatch(read('src/app/settings.tsx'), /' \(exemple\)'/);
 assert.match(read('src/app/dhikr.tsx'), /showExampleMarks\(\)/);
 const { 'release-content': G } = await loadLib(['release-content'], 'release-guard');

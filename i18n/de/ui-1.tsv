@@ -210,7 +210,7 @@ non exposée par l’appareil	vom Gerät nicht bereitgestellt
 Comptage :	Zählung:
 compteur absolu	absoluter Zähler
 · profil mémorisé	· gespeichertes Profil
-· détecté, à confirmer	· erkannt, zu bestätigen
+détecté, veuillez confirmer	erkannt, bitte bestätigen
 en attente d’appuis (détection automatique)	wartet auf Drücke (automatische Erkennung)
 Appuis reçus :	Empfangene Drücke:
 · signaux :	· Signale:
@@ -422,7 +422,7 @@ Texte source	Quelltext
 Passage incertain : {t}	Unsichere Stelle: {t}
 Formule {n}	Formel {n}
 Nombre de répétitions de la formule {n}	Wiederholungen der Formel {n}
-À confirmer	Zu bestätigen
+À vérifier	Zu prüfen
 Recette comprise	Rezept verstanden
 Source : {t}	Quelle: {t}
 But : {t}	Ziel: {t}

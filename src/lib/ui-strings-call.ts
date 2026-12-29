@@ -26,7 +26,7 @@ export const UI_STRINGS_CALL: Record<string, [en: string, ar: string, de: string
   "Le service d’appel ne répond pas. Réessayez dans un moment.": ["The call service is not responding. Please try again in a moment.","خدمة المكالمات لا تستجيب. حاول مرة أخرى بعد قليل.","Der Anrufdienst antwortet nicht. Bitte gleich erneut versuchen."],
   "Les appels arrivent avec une prochaine version de l’app.": ["Calls are coming in a future version of the app.","المكالمات قادمة في إصدار قادم من التطبيق.","Anrufe kommen mit einer nächsten Version der App."],
   "Les appels de groupe ne sont pas encore ouverts.": ["Group calls are not open yet.","المكالمات الجماعية غير مفتوحة بعد.","Gruppenanrufe sind noch nicht freigeschaltet."],
-  "Les personnes invitées rejoignent sans Premium. Cette répartition reste une décision ouverte.": ["Invited people join without Premium. This split is still an open decision.","المنضمّون المدعوّون يدخلون دون Premium. هذا التقسيم قرار لم يُحسم بعد.","Eingeladene Personen kommen ohne Premium dazu. Diese Aufteilung ist noch offen."],
+  "Les personnes invitées rejoignent sans Premium.": ["Invited people join without Premium.","المنضمّون المدعوّون يدخلون دون Premium.","Eingeladene Personen kommen ohne Premium dazu."],
   "L’appel est complet.": ["The call is full.","المكالمة ممتلئة.","Der Anruf ist voll."],
   "L’appel est terminé.": ["The call has ended.","انتهت المكالمة.","Der Anruf ist beendet."],
   "L’appel n’est pas encore ouvert par un hôte Premium.": ["The call has not been opened by a Premium host yet.","لم يفتح المكالمة بعد مضيف ذو Premium.","Der Anruf ist noch nicht von einem Premium-Gastgeber geöffnet."],

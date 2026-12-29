@@ -14,6 +14,7 @@ import { theme as t } from '@/ui/theme';
 import { UI_LOCALE } from '@/lib/i18n';
 import { L, uiLang } from '@/lib/l10n';
 import { isIosAppOnMac } from '@/lib/mac';
+import { internalToolsVisible } from '@/lib/internal-routes';
 
 const STATUS_TONE = { connecté: 'success', connexion: 'info', reconnexion: 'warning', déconnecté: 'neutral', erreur: 'danger' } as const;
 const STATUS_HELP = {
@@ -57,7 +58,7 @@ export default function BluetoothCounterScreen() {
       {/* Le titre est déjà dans l'en-tête de navigation : pas de second H1 ici. */}
       <Row wrap style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
         <Badge label={L(s.status === 'reconnexion' ? 'recherche…' : s.status)} tone={STATUS_TONE[s.status]} />
-        <Button title="Diagnostic" icon="pulse-outline" small variant="ghost" onPress={() => router.push('/ble-diag')} />
+        {internalToolsVisible() ? <Button title="Diagnostic" icon="pulse-outline" small variant="ghost" onPress={() => router.push('/ble-diag')} /> : null}
       </Row>
       <Muted>Tasbih électronique, compteur de dhikr Bluetooth ou télécommande : chaque appui ajoute +1 au compteur de session ({tasbih.count}{tasbih.target ? ` / ${tasbih.target}` : ''}).</Muted>
       {web ? (
@@ -145,7 +146,7 @@ export default function BluetoothCounterScreen() {
             <Muted>
               Comptage :{' '}
               {s.mapping
-                ? `${s.mapping.mode === 'absolute' ? 'compteur absolu' : 'impulsions'}${s.mapping.field ? ` (${fieldLabel(s.mapping.field)})` : ''} sur ${shortUuid(s.mapping.characteristic)}${s.mapping.learnedAt ? ' · profil mémorisé' : s.mapping.auto ? ' · détecté, à confirmer' : ''}`
+                ? `${s.mapping.mode === 'absolute' ? 'compteur absolu' : 'impulsions'}${s.mapping.field ? ` (${fieldLabel(s.mapping.field)})` : ''} sur ${shortUuid(s.mapping.characteristic)}${s.mapping.learnedAt ? ' · profil mémorisé' : s.mapping.auto ? ` · ${L('détecté, veuillez confirmer')}` : ''}`
                 : 'en attente d’appuis (détection automatique)'}
             </Muted>
             <Muted>
@@ -414,7 +415,7 @@ export default function BluetoothCounterScreen() {
       </Muted>
 
       <Divider />
-      <Button title="Diagnostic Bluetooth (journal, RSSI, services)" icon="pulse-outline" variant="ghost" onPress={() => router.push('/ble-diag')} />
+      {internalToolsVisible() ? <Button title="Diagnostic Bluetooth (journal, RSSI, services)" icon="pulse-outline" variant="ghost" onPress={() => router.push('/ble-diag')} /> : null}
       <Spacer h={8} />
       <View>
         <Eyebrow>Test sans appareil</Eyebrow>

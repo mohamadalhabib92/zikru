@@ -57,7 +57,7 @@ function FormulaRow({ formula, index, onChange }: { formula: RecipeFormula; inde
           style={[field(), { width: 88, textAlign: 'center', borderColor: formula.count >= 1 ? b.line : t.warning }]}
           accessibilityLabel={L('Nombre de répétitions de la formule {n}', { n: index + 1 })}
         />
-        {!formula.sure ? <Text style={{ color: t.warning, fontWeight: '700', fontSize: 12 }}>{L('À confirmer')}</Text> : null}
+        {!formula.sure ? <Text style={{ color: t.warning, fontWeight: '700', fontSize: 12 }}>{L('À vérifier')}</Text> : null}
       </View>
     </View>
   );
