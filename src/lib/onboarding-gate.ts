@@ -2,7 +2,7 @@
  * Accueil guidé court (3 étapes, plafond 4, budget 60 s) et conservation des données déjà là.
  * Logique pure : ne lit pas le stockage, n’écrit rien, n’efface aucun compteur.
  */
-export const ONBOARDING_STEPS = ['locale', 'notify', 'enter'] as const;
+export const ONBOARDING_STEPS = ['lang', 'place', 'reminders'] as const;
 export type OnboardingStepId = (typeof ONBOARDING_STEPS)[number];
 
 /** Plafond d’étapes affichées. Le parcours livré en a 3. */
@@ -13,7 +13,18 @@ export const ONBOARDING_MAX_SECONDS = 60;
 export const ONBOARDING_STEP_SECONDS = 15;
 
 /** Langues mises en avant à la première étape. Les autres restent disponibles. */
-export const ONBOARDING_PRIMARY_LANGS = ['fr', 'en', 'ar', 'de', 'it'] as const;
+export const ONBOARDING_PRIMARY_LANGS = ['fr', 'en', 'ar'] as const;
+
+/** Passer une étape : la suivante, ou la fin si c’était la dernière. Aucune autorisation ici. */
+export function skipOnboardingStep(index: number, steps: readonly string[] = ONBOARDING_STEPS): { index: number; done: boolean } {
+  if (index >= steps.length - 1) return { index: steps.length - 1, done: true };
+  return { index: index + 1, done: false };
+}
+
+/** Une autorisation ne part que si la personne a touché le bouton prévu. */
+export function permissionRequestAllowed(userTapped: boolean): boolean {
+  return userTapped === true;
+}
 
 export type SettingsReadStatus = 'missing' | 'ok' | 'corrupt' | 'error';
 
