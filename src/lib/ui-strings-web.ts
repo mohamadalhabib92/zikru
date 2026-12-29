@@ -23,10 +23,10 @@ export const UI_STRINGS_WEB: Record<string, [en: string, ar: string, de: string]
     'الدفع عبر الويب مُعدّ، لكن لا مفتاح موصول. لا يمكن خصم أي مبلغ من المتصفح.',
     'Die Web-Zahlung ist vorbereitet, aber kein Schlüssel ist angeschlossen. Vom Browser aus kann nichts abgebucht werden.',
   ],
-  'Sur le web, l’achat Premium n’est pas activé. Il s’achète dans l’application iPhone. La discussion, rejoindre un groupe et le compteur restent gratuits.': [
-    'On the web, buying Premium is not switched on. It is bought in the iPhone app. Discussion, joining a group and the counter stay free.',
-    'على الويب، شراء بريميوم غير مفعّل. يُشترى في تطبيق آيفون. تبقى المناقشة والانضمام إلى مجموعة والعدّاد مجانية.',
-    'Im Web ist der Premium-Kauf nicht aktiviert. Er erfolgt in der iPhone-App. Unterhaltung, Gruppenbeitritt und Zähler bleiben kostenlos.',
+  'Sur le web, l’achat Premium n’est pas activé. Aucun paiement n’est proposé dans le navigateur. La discussion, rejoindre un groupe et le compteur restent gratuits.': [
+    'On the web, buying Premium is not switched on. No payment is offered in the browser. Discussion, joining a group and the counter stay free.',
+    'على الويب، شراء بريميوم غير مفعّل. لا يُعرض أي دفع في المتصفح. تبقى المناقشة والانضمام إلى مجموعة والعدّاد مجانية.',
+    'Im Web ist der Premium-Kauf nicht aktiviert. Im Browser wird keine Zahlung angeboten. Unterhaltung, Gruppenbeitritt und Zähler bleiben kostenlos.',
   ],
   'Dans le navigateur': ['In the browser', 'في المتصفح', 'Im Browser'],
   'L’Apple Watch, l’app Santé (HealthKit) et les vibrations du téléphone ne sont pas disponibles dans le navigateur. Le compteur de la montre reste gratuit sur l’iPhone. Ici, le tasbih se compte au clic ou au clavier.': [

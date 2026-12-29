@@ -77,7 +77,7 @@ const fr: Policy = {
       id: 'content',
       h: '6. Contenus coraniques, audio et recherche',
       li: [
-        'Le texte arabe du Coran est intégré à l’app, ainsi que la traduction anglaise de Marmaduke Pickthall (1930, domaine public). Les autres traductions encore proposées se téléchargent depuis api.alquran.cloud. quranenc.com n’est pas contacté dans la version App Store tant que la licence de ces éditions n’est pas confirmée. Le tafsir encore proposé vient d’api.alquran.cloud ou d’api.quran.com. La récitation du récitateur choisi se télécharge après l’ouverture depuis everyayah.com (secours cdn.islamic.network), en Wi-Fi sauf réglage contraire, et n’entre pas dans la sauvegarde iCloud. mp3quran.net reste une source citée pour l’audio. La voix d’adhan choisie est soit un enregistrement déjà dans l’app, soit lue depuis upload.wikimedia.org. L’écran verrouillé n’utilise qu’un son court déjà inclus dans l’app, pas le fichier complet. Les crédits sont sur l’écran des licences des sons.',
+        'Le texte arabe du Coran est intégré à l’app, ainsi que la traduction anglaise de Marmaduke Pickthall (1930, domaine public). Les autres traductions encore proposées se téléchargent depuis api.alquran.cloud. quranenc.com n’est pas contacté dans la version publiée tant que la licence de ces éditions n’est pas confirmée. Le tafsir encore proposé vient d’api.alquran.cloud ou d’api.quran.com. La récitation du récitateur choisi se télécharge après l’ouverture depuis everyayah.com (secours cdn.islamic.network), en Wi-Fi sauf réglage contraire, et n’entre pas dans la sauvegarde iCloud. mp3quran.net reste une source citée pour l’audio. La voix d’adhan choisie est soit un enregistrement déjà dans l’app, soit lue depuis upload.wikimedia.org. L’écran verrouillé n’utilise qu’un son court déjà inclus dans l’app, pas le fichier complet. Les crédits sont sur l’écran des licences des sons.',
         'Ces serveurs reçoivent, comme tout site web, votre adresse IP et l’élément demandé ; pour la recherche en ligne, le texte recherché. Aucun identifiant de compte ne leur est transmis.',
         'Le site web et la version web (PWA) sont hébergés par GitHub Pages (GitHub Inc., États-Unis), qui enregistre des journaux techniques (dont l’adresse IP) pour la sécurité.',
       ],
@@ -135,9 +135,11 @@ const fr: Policy = {
       id: 'purchases',
       h: '13. Achats intégrés',
       li: [
-        'Zikru Premium est un achat unique, à vie, traité par Apple (App Store). Le même type d’achat pourra plus tard passer par Google Play. Zikru ne reçoit ni numéro de carte ni coordonnées bancaires.',
+        'Zikru Premium est un abonnement annuel ou un achat à vie. Le prix, la devise et la durée sont ceux du magasin, affichés avant le paiement. Zikru ne reçoit ni numéro de carte ni coordonnées bancaires.',
         'L’application mémorise sur l’appareil que Premium est débloqué (identifiant du produit et identifiant de transaction), pour que l’accès reste disponible hors ligne. Dans cette version, ce reçu n’est pas envoyé aux serveurs de Zikru.',
-        'Apple conserve l’historique d’achat selon ses propres règles. Cet achat sert uniquement à débloquer la création de zikrs personnels et de groupes. Il n’est pas utilisé pour la publicité ni pour le pistage.',
+        'Le magasin conserve l’historique d’achat selon ses propres règles. Cet achat sert uniquement à débloquer la création de zikrs personnels et de groupes. Il n’est pas utilisé pour la publicité ni pour le pistage.',
+        'Sur iPhone, iPad et Apple Watch, le même compte Apple partage l’achat. Il est traité par Apple. Il ne s’ouvre pas sur Android. L’abonnement annuel se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période, depuis https://apps.apple.com/account/subscriptions. L’achat à vie ne se renouvelle pas.',
+        'Sur Android, les achats ne sont pas encore proposés. Lorsqu’ils le seront, le prix, la devise et la durée viendront de Google Play, avant le paiement. Un achat sur ce magasin ne s’ouvre pas sur un autre magasin, et un achat passé ailleurs ne s’ouvre pas ici. L’abonnement annuel se renouvellera automatiquement, sauf résiliation au moins 24 heures avant la fin de la période. L’achat à vie ne se renouvelle pas.',
       ],
     },
     {
@@ -213,7 +215,7 @@ const en: Policy = {
       id: 'content',
       h: '6. Quran content, audio and search',
       li: [
-        'The Arabic Quran text is built into the app, as is the English translation by Marmaduke Pickthall (1930, public domain). Other translations still offered are downloaded from api.alquran.cloud. quranenc.com is not contacted in the App Store version until those editions’ licence is confirmed. Tafsir still offered comes from api.alquran.cloud or api.quran.com. The chosen reciter is downloaded after the app opens, from everyayah.com (fallback cdn.islamic.network), on Wi-Fi unless a setting says otherwise, and is not included in iCloud backup. mp3quran.net remains a cited audio source. The chosen adhan voice is either a recording already in the app or played from upload.wikimedia.org. The lock screen uses only a short sound already in the app, not the full file. Credits are on the sound-licence screen.',
+        'The Arabic Quran text is built into the app, as is the English translation by Marmaduke Pickthall (1930, public domain). Other translations still offered are downloaded from api.alquran.cloud. quranenc.com is not contacted in the published store build until those editions’ licence is confirmed. Tafsir still offered comes from api.alquran.cloud or api.quran.com. The chosen reciter is downloaded after the app opens, from everyayah.com (fallback cdn.islamic.network), on Wi-Fi unless a setting says otherwise, and is not included in iCloud backup. mp3quran.net remains a cited audio source. The chosen adhan voice is either a recording already in the app or played from upload.wikimedia.org. The lock screen uses only a short sound already in the app, not the full file. Credits are on the sound-licence screen.',
         'Like any website, these servers receive your IP address and the item requested; for online search, the search text. No account identifier is sent to them.',
         'The website and the web version (PWA) are hosted on GitHub Pages (GitHub Inc., USA), which keeps technical logs (including IP address) for security.',
       ],
@@ -271,9 +273,11 @@ const en: Policy = {
       id: 'purchases',
       h: '13. In-app purchases',
       li: [
-        'Zikru Premium is a one-time lifetime purchase processed by Apple (App Store). The same kind of purchase may later go through Google Play. Zikru does not receive a card number or bank details.',
+        'Zikru Premium is an annual subscription or a lifetime purchase. The price, currency and length are those of the store, shown before payment. Zikru does not receive a card number or bank details.',
         'The app remembers on the device that Premium is unlocked (product identifier and transaction identifier), so access stays available offline. In this version, that receipt is not sent to Zikru’s servers.',
-        'Apple keeps the purchase history under its own rules. The purchase only unlocks creating personal zikrs and creating groups. It is not used for advertising or tracking.',
+        'The store keeps the purchase history under its own rules. The purchase only unlocks creating personal zikrs and creating groups. It is not used for advertising or tracking.',
+        'On iPhone, iPad and Apple Watch, the same Apple account shares the purchase. It is processed by Apple. It does not open on Android. The annual subscription renews automatically unless cancelled at least 24 hours before the end of the period, from https://apps.apple.com/account/subscriptions. The lifetime purchase does not renew.',
+        'On Android, purchases are not offered yet. When they are, the price, currency and length will come from Google Play, before payment. A purchase on this store does not open on another store, and a purchase made elsewhere does not open here. The annual subscription will renew automatically unless cancelled at least 24 hours before the end of the period. The lifetime purchase does not renew.',
       ],
     },
     {
@@ -350,7 +354,7 @@ const ar: Policy = {
       id: 'content',
       h: '6. المحتوى القرآني والصوت والبحث',
       li: [
-        'نص القرآن بالعربية مُدمَج في التطبيق، وكذلك الترجمة الإنجليزية لمارمادوك بيكثال (1930، ملك عام). الترجمات الأخرى التي ما زالت معروضة تُنزَّل من api.alquran.cloud. لا يُتصل بـ quranenc.com في نسخة App Store ما دام ترخيص هذه الطبعات غير مؤكَّد. التفسير الذي ما زال معروضًا يأتي من api.alquran.cloud أو api.quran.com. تلاوة القارئ المختار تُنزَّل بعد فتح التطبيق من everyayah.com (الاحتياط cdn.islamic.network)، عبر Wi-Fi إلا إذا غُيّر الإعداد، ولا تدخل في نسخة iCloud الاحتياطية. يبقى mp3quran.net مصدرًا صوتيًا مذكورًا. صوت الأذان المختار إما تسجيل داخل التطبيق أو يُشغَّل من upload.wikimedia.org. شاشة القفل لا تستخدم إلا صوتًا قصيرًا مُضمَّنًا في التطبيق، وليس الملف الكامل. الاعتمادات في شاشة تراخيص الأصوات.',
+        'نص القرآن بالعربية مُدمَج في التطبيق، وكذلك الترجمة الإنجليزية لمارمادوك بيكثال (1930، ملك عام). الترجمات الأخرى التي ما زالت معروضة تُنزَّل من api.alquran.cloud. لا يُتصل بـ quranenc.com في النسخة المنشورة ما دام ترخيص هذه الطبعات غير مؤكَّد. التفسير الذي ما زال معروضًا يأتي من api.alquran.cloud أو api.quran.com. تلاوة القارئ المختار تُنزَّل بعد فتح التطبيق من everyayah.com (الاحتياط cdn.islamic.network)، عبر Wi-Fi إلا إذا غُيّر الإعداد، ولا تدخل في نسخة iCloud الاحتياطية. يبقى mp3quran.net مصدرًا صوتيًا مذكورًا. صوت الأذان المختار إما تسجيل داخل التطبيق أو يُشغَّل من upload.wikimedia.org. شاشة القفل لا تستخدم إلا صوتًا قصيرًا مُضمَّنًا في التطبيق، وليس الملف الكامل. الاعتمادات في شاشة تراخيص الأصوات.',
         'تستقبل هذه الخوادم، مثل أي موقع ويب، عنوان IP الخاص بك والعنصر المطلوب؛ وفي البحث عبر الإنترنت، نص البحث. ولا يُرسَل إليها أي معرّف حساب.',
         'الموقع الإلكتروني والنسخة الويب (PWA) مستضافان على GitHub Pages (شركة GitHub Inc. في الولايات المتحدة) التي تحتفظ بسجلات تقنية (منها عنوان IP) لأغراض الأمان.',
       ],
@@ -408,9 +412,11 @@ const ar: Policy = {
       id: 'purchases',
       h: '13. المشتريات داخل التطبيق',
       li: [
-        'ذكرو بريميوم شراء واحد مدى الحياة تعالجه Apple (آب ستور). ويمكن لاحقًا أن يمر النوع نفسه عبر Google Play. لا يتلقى ذكرو رقم البطاقة ولا بيانات مصرفية.',
+        'ذكرو بريميوم اشتراك سنوي أو شراء مدى الحياة. السعر والعملة والمدة هي التي يعرضها المتجر قبل الدفع. لا يتلقى ذكرو رقم البطاقة ولا بيانات مصرفية.',
         'يتذكر التطبيق على الجهاز أن بريميوم مفتوح (معرّف المنتج ومعرّف العملية)، ليبقى الوصول متاحًا دون اتصال. في هذه النسخة لا يُرسَل هذا الإيصال إلى خوادم ذكرو.',
-        'تحتفظ Apple بسجل الشراء وفق قواعدها. ولا يُستخدم هذا الشراء إلا لفتح إنشاء الأذكار الشخصية وإنشاء المجموعات. ولا يُستعمل للإعلان ولا للتتبّع.',
+        'يحتفظ المتجر بسجل الشراء وفق قواعده. ولا يُستخدم هذا الشراء إلا لفتح إنشاء الأذكار الشخصية وإنشاء المجموعات. ولا يُستعمل للإعلان ولا للتتبّع.',
+        'على آيفون وآيباد وساعة Apple، يشارك حساب Apple نفسه الشراء. وتعالجه Apple. ولا يُفتح على أندرويد. ويتجدد الاشتراك السنوي تلقائيًا ما لم يُلغَ قبل 24 ساعة على الأقل من نهاية المدة، من https://apps.apple.com/account/subscriptions. والشراء مدى الحياة لا يتجدد.',
+        'على أندرويد، المشتريات غير معروضة بعد. وعندما تُعرض، يأتي السعر والعملة والمدة من Google Play قبل الدفع. والشراء في هذا المتجر لا يُفتح في متجر آخر، والشراء الذي تم في مكان آخر لا يُفتح هنا. وسيتجدد الاشتراك السنوي تلقائيًا ما لم يُلغَ قبل 24 ساعة على الأقل من نهاية المدة. والشراء مدى الحياة لا يتجدد.',
       ],
     },
     {

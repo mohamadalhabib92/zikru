@@ -8,6 +8,7 @@ import { AppState, Platform } from 'react-native';
 import { createdAnyServerGroup } from './community/api';
 import { registerUiStrings } from './l10n';
 import { UI_STRINGS_PREMIUM } from './ui-strings-premium';
+import { presentStorePrices, storeFamily, type PriceView, type StoreFamily } from './premium-billing';
 import { premiumStore } from './premium-store';
 import { afterInteractive } from './startup-defer';
 import {
@@ -37,9 +38,11 @@ type PremiumCtx = {
   record: PremiumRecord;
   canCreate: boolean;
   price: string | null;
+  priceView: PriceView;
   phase: PurchasePhase;
   payments: boolean;
-  buy: () => Promise<void>;
+  family: StoreFamily;
+  buy: (productId?: string) => Promise<void>;
   restore: () => Promise<boolean>;
 };
 
@@ -51,6 +54,9 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   const [record, setRecord] = useState<PremiumRecord>(emptyPremiumRecord);
   const [ready, setReady] = useState(false);
   const [price, setPrice] = useState<string | null>(null);
+  const [priceView, setPriceView] = useState<PriceView>(() =>
+    presentStorePrices({ enabled: premiumStore.payments, loading: premiumStore.payments, products: null }),
+  );
   const [phase, setPhase] = useState<PurchasePhase>('idle');
   const recordRef = useLatest(record);
   const snapped = useRef(false);
@@ -148,7 +154,15 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
         tvStoreBoot.current = true;
         void restore();
       } else void reverify();
-      void premiumStore.loadPrice().then(setPrice);
+      void premiumStore.loadOffers().then((offers) => {
+        const view = presentStorePrices({
+          enabled: premiumStore.payments,
+          loading: false,
+          products: offers == null ? null : offers.map((o) => ({ id: o.productId, displayPrice: o.displayPrice, currency: o.currency, subscriptionPeriod: o.period, type: o.kind === 'annual' ? 'subs' : 'in-app' })),
+        });
+        setPriceView(view);
+        setPrice(view.status === 'ready' ? view.offers[0]?.displayPrice ?? null : null);
+      });
     });
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active' && armed) void reverify();
@@ -159,11 +173,11 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     };
   }, [ready, reverify, restore, recordRef]);
 
-  const buy = useCallback(async () => {
+  const buy = useCallback(async (productId?: string) => {
     if (!premiumStore.payments) return;
     setPhase('pending');
     try {
-      await premiumStore.purchase();
+      await premiumStore.purchase(productId);
       await reverify();
     } catch {
       /* la phase vient du code store (annulé, hors ligne, échec) */
@@ -175,8 +189,10 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     record,
     canCreate: canCreatePremiumContent(record, ready),
     price,
+    priceView,
     phase,
     payments: premiumStore.payments,
+    family: storeFamily(Platform.OS),
     buy,
     restore,
   };

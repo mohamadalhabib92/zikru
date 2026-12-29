@@ -1,6 +1,6 @@
 /**
  * Zikru Premium — logique pure (aucun StoreKit, aucun réseau).
- * Achat unique à vie. Le prix n’est jamais écrit ici : il vient du store.
+ * Abonnement annuel ou achat à vie. Le prix n’est jamais écrit ici : il vient du store.
  *
  * Antériorité : au premier passage de cette version, les zikrs et groupes
  * déjà créés débloquent Premium à vie sur l’appareil. On n’efface ni ne
@@ -11,13 +11,26 @@
 /** Identifiant App Store et Play. Lettres, chiffres, underscores et points seulement : App Store Connect refuse le trait d’union. Le bundle iOS reste com.vibecode.zikru-76mpdv. */
 export const PREMIUM_PRODUCT_ID = 'ch.mohamadba.zikru.premium.lifetime';
 
+/**
+ * Abonnement annuel. Le prix n’est pas dans cet identifiant : il vient du magasin.
+ * Tant que le produit n’est pas créé dans la fiche du magasin, le store ne le renvoie pas
+ * et l’écran n’affiche aucun montant à sa place.
+ */
+export const PREMIUM_ANNUAL_PRODUCT_ID = 'ch.mohamadba.zikru.premium.annual';
+
+export type PremiumProductId = typeof PREMIUM_PRODUCT_ID | typeof PREMIUM_ANNUAL_PRODUCT_ID;
+
+export function isPremiumProductId(id: unknown): id is PremiumProductId {
+  return id === PREMIUM_PRODUCT_ID || id === PREMIUM_ANNUAL_PRODUCT_ID;
+}
+
 /** Groupe local livré avec l’app. Il ne compte pas comme une création de l’utilisateur. */
 export const SEEDED_LOCAL_GROUP_ID = 'g-allahu-akbar';
 
 export type StorePlatform = 'ios' | 'android';
 
 export type PremiumStore = {
-  productId: typeof PREMIUM_PRODUCT_ID;
+  productId: PremiumProductId;
   transactionId: string;
   platform: StorePlatform;
   verifiedAt: number;
@@ -39,6 +52,8 @@ export type StoreCheck = {
   /** true = détenu, false = le store a répondu et le produit n’y est pas, null = inconnu (hors ligne, attente, erreur). */
   owned: boolean | null;
   transactionId?: string | null;
+  /** Produit réellement acheté. Absent : l’achat à vie déjà en cache. */
+  productId?: string | null;
   platform: StorePlatform;
   now: number;
 };
@@ -65,13 +80,13 @@ export function parsePremiumRecord(raw: unknown): PremiumRecord {
   if (r.store && typeof r.store === 'object') {
     const s = r.store as Record<string, unknown>;
     if (
-      s.productId === PREMIUM_PRODUCT_ID &&
+      isPremiumProductId(s.productId) &&
       typeof s.transactionId === 'string' &&
       s.transactionId.length > 0 &&
       (s.platform === 'ios' || s.platform === 'android')
     ) {
       store = {
-        productId: PREMIUM_PRODUCT_ID,
+        productId: s.productId,
         transactionId: s.transactionId,
         platform: s.platform,
         verifiedAt: typeof s.verifiedAt === 'number' && Number.isFinite(s.verifiedAt) ? s.verifiedAt : 0,
@@ -94,7 +109,7 @@ export function isUserCreatedLocalGroup(g: { id: string; createdAt?: number }): 
 }
 
 export function hasStorePremium(r: PremiumRecord | null): boolean {
-  return !!r?.store && r.store.productId === PREMIUM_PRODUCT_ID && r.store.transactionId.length > 0;
+  return !!r?.store && isPremiumProductId(r.store.productId) && r.store.transactionId.length > 0;
 }
 
 export function isPremiumActive(r: PremiumRecord | null): boolean {
@@ -155,10 +170,11 @@ export const STORE_REVOKE_GRACE_MS = 60_000;
  */
 export function applyStoreCheck(prev: PremiumRecord, check: StoreCheck): PremiumRecord {
   if (check.owned === true && check.transactionId) {
+    const productId = isPremiumProductId(check.productId) ? check.productId : PREMIUM_PRODUCT_ID;
     return {
       ...prev,
       store: {
-        productId: PREMIUM_PRODUCT_ID,
+        productId,
         transactionId: check.transactionId,
         platform: check.platform,
         verifiedAt: check.now,
