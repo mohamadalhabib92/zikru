@@ -19,6 +19,7 @@ import { DataExportItem, GroupPushToggle, ModerationLink } from '@/components/Ac
 import { WidgetSettings } from '@/components/WidgetSettings';
 import { DispenseSettings } from '@/components/DispenseSettings';
 import { PrayerOptions } from '@/components/PrayerOptions';
+import { CitySearch } from '@/components/CitySearch';
 import { useSettings } from '@/lib/settings';
 import { LANDSCAPE_THEMES_REQUIRE_PREMIUM, sanitizeLandscape, type LandscapeChoice } from '@/lib/landscapes';
 import { useFeatureFlags } from '@/lib/use-premium';
@@ -156,6 +157,8 @@ export default function SettingsScreen() {
         }}
       />
       <GpsHint reason={gpsErr} />
+      <Spacer h={8} />
+      <CitySearch onPick={(c) => set({ place: { label: c.label, lat: c.lat, lng: c.lng, tz: c.tz, source: 'manual', updatedAt: new Date().toISOString() } })} />
       <Spacer h={8} />
       <Row wrap>
         {CITIES.map((c) => (

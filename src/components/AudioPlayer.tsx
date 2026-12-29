@@ -60,7 +60,7 @@ export function AdhanVoicePicker() {
         {voices.map((v) => (
           <ListItem
             key={v.id}
-            title={v.title}
+            title={L(v.title)}
             subtitle={v.origin}
             icon={voice.id === v.id ? 'radio-button-on' : 'radio-button-off'}
             onPress={() => {
