@@ -32,6 +32,10 @@ begin
     on conflict (id) do update set display_name = excluded.display_name;
   insert into public.profiles (id, display_name) values (peer_id, 'Membre démo')
     on conflict (id) do update set display_name = excluded.display_name;
+  -- Les cercles exigent 16 ans révolus (Lot 1). Les comptes de révision sont des adultes de démonstration.
+  update public.profiles
+    set birth_date = date '1990-01-01'
+    where id in (demo_id, peer_id) and birth_date is null;
 
   select circle_id into cid from private.review_demo_circles where email = demo_email;
   if cid is null then
