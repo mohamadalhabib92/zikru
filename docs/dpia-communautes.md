@@ -44,7 +44,7 @@ Projet du 30.10.2026, à relire avant publication. Cadre : nLPD suisse (art. 22)
 
 ## 4. Droits des personnes
 
-Accès et export : section Compte. Effacement : suppression du compte. Rectification : changer son nom dans chaque groupe. Contact : mohamadalhabib@live.com (provisoire).
+Accès et export : section Compte. Effacement : suppression du compte. Rectification : changer son nom dans chaque groupe. Contact : contact@zikru.app.
 
 ## 5. Points ouverts
 

@@ -20,6 +20,9 @@ export default function AboutScreen() {
         </Body>
         <Spacer />
         <Body>{L('Zikru ne collecte pas de dons : l’achat unique Premium paie l’application et son développement.')}</Body>
+        <Spacer />
+        <Body>{L('Éditeur : Mohamed El Habib Ba, Suisse.')}</Body>
+        <Body>{L('Contact : contact@zikru.app')}</Body>
       </Card>
     </Screen>
   );

@@ -7,7 +7,7 @@
 - **Signaler** : messages, membres, cercles, sessions en direct. Motifs : spam, harcèlement, haine, contenu sexuel, violence, danger pour soi (`self_harm`), usurpation, sécurité d'un enfant (`child_safety`), autre. Une précision libre (1000 caractères). L'app propose de bloquer l'auteur en même temps.
 - Pour `self_harm` et `child_safety`, l'app affiche les numéros d'urgence (112, police 117, Pro Juventute 147 pour les jeunes en Suisse). Le signalement ne remplace pas un appel.
 - **Bloquer** : réciproque et imposé par le serveur. Ni l'un ni l'autre ne peut écrire à l'autre, et les messages déjà échangés disparaissent des deux côtés. La personne bloquée n'est pas prévenue. Le blocage ne masque pas les compteurs des sessions en direct ni la liste des membres (limite connue).
-- **Contact** : `moderation.contact_email` dans `app_config` (actuellement mohamadalhabib@live.com), affiché dans l'onglet Communautés et sur chaque cercle.
+- **Contact** : `moderation.contact_email` dans `app_config` (contact public : `contact@zikru.app`), affiché dans l'onglet Communautés et sur chaque cercle. L’app n’affiche plus d’adresse personnelle.
 
 ## File d'attente
 
@@ -64,7 +64,7 @@ update public.app_config set value = '"minors"' where key = 'filter.links';  -- 
 | `rate.invite_create` / `rate.invite_attempt` | 20/h, 30/h | Invitations créées / essais de code |
 | `live.max_rate` / `live.burst` | 15/s, 200 | Garde-fou du compteur en direct |
 | `retention.*` | voir DPIA | Durées de conservation (purge quotidienne `zikru-purge-expired`, 03:15 UTC) |
-| `moderation.contact_email` | mohamadalhabib@live.com | Contact affiché |
+| `moderation.contact_email` | contact@zikru.app | Contact affiché |
 
 Format d'un débit : `{"max": n, "window_s": s}`.
 

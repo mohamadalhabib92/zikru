@@ -14,7 +14,7 @@ const W = await import(join(dir, 'weather.mjs'));
 const { POLICY } = await import(join(dir, 'privacy-policy.mjs'));
 const { PRIVACY_TEXT } = await import(join(dir, 'privacy-text.mjs'));
 let ok = 0;
-const CONTACT = 'mohamadalhabib@live.com';
+const CONTACT = 'contact@zikru.app';
 const test = async (n, f) => { await f(); ok++; console.log('✓', n); };
 
 await test('coarse : arrondi au dixième de degré, sans artefacts', () => {
@@ -97,7 +97,8 @@ await test('politique : mêmes sections en fr/en/ar, chaque flux nommé', () => 
   for (const l of ['en', 'ar']) assert.deepEqual(POLICY[l].sections.map((s) => s.id), ids, l);
   for (const l of ['fr', 'en', 'ar']) {
     const all = JSON.stringify(POLICY[l]);
-    for (const must of ['Open-Meteo', 'Anthropic', 'Supabase', 'eu-central-2', 'GitHub Pages', 'api.alquran.cloud', 'quranenc.com', 'upload.wikimedia.org', 'api.quran.com', 'everyayah.com', 'mp3quran.net', 'Prilly', 'edoeb.admin.ch']) assert.ok(all.includes(must), `${l} : ${must} manquant`);
+    for (const must of ['Open-Meteo', 'Anthropic', 'Supabase', 'eu-central-2', 'GitHub Pages', 'api.alquran.cloud', 'quranenc.com', 'upload.wikimedia.org', 'api.quran.com', 'everyayah.com', 'mp3quran.net', 'Mohamed El Habib Ba', 'contact@zikru.app', 'edoeb.admin.ch']) assert.ok(all.includes(must), `${l} : ${must} manquant`);
+    assert.ok(!all.includes('Prilly') && !all.includes('Suettaz') && !all.includes('live.com'), `${l} : adresse ou e-mail personnel encore présent`);
   }
   for (const l of ['fr', 'en', 'ar']) {
     const t = PRIVACY_TEXT[l];
