@@ -70,7 +70,7 @@ const BY_SA_3_URL = 'https://creativecommons.org/licenses/by-sa/3.0/';
 const PUBLISHED: Omit<AdhanVoice, 'source'>[] = [
   {
     id: 'commons-adam-synagda',
-    title: 'Beautiful adhan — Adam-synagda',
+    title: 'Adhan 3 — voix claire',
     origin: 'Travail personnel publié sur Wikimedia Commons',
     style: 'Non rattaché à une ville',
     reciter: 'Adam-synagda',
@@ -81,7 +81,7 @@ const PUBLISHED: Omit<AdhanVoice, 'source'>[] = [
   },
   {
     id: 'commons-andrewler',
-    title: 'Azan — Andrewler',
+    title: 'Adhan 4 — voix simple',
     origin: 'Travail personnel publié sur Wikimedia Commons',
     style: 'Non rattaché à une ville',
     reciter: 'Andrewler',
@@ -92,7 +92,7 @@ const PUBLISHED: Omit<AdhanVoice, 'source'>[] = [
   },
   {
     id: 'commons-aishatu98',
-    title: 'Adhan — Aishatu98',
+    title: 'Adhan 5 — voix douce',
     origin: 'Annonce d’adhan, travail personnel publié sur Wikimedia Commons',
     style: 'Non rattaché à une ville',
     reciter: 'Aishatu98',
@@ -103,7 +103,7 @@ const PUBLISHED: Omit<AdhanVoice, 'source'>[] = [
   },
   {
     id: 'commons-jarih',
-    title: 'Adhan — Jarih',
+    title: 'Adhan 6 — voix du signal court',
     origin: 'Lecture simple de l’adhan (version sunnite), travail personnel',
     style: 'Non rattaché à une ville',
     reciter: 'Jarih',
@@ -114,7 +114,7 @@ const PUBLISHED: Omit<AdhanVoice, 'source'>[] = [
   },
   {
     id: 'commons-hassan-ii',
-    title: 'Adhan, mosquée Hassan II',
+    title: 'Adhan 7 — enregistrement de mosquée',
     origin: 'Enregistrement de terrain à Casablanca, par Fraguando (mer, vent et voix alentour)',
     style: 'Maghreb',
     reciter: 'Fraguando',
@@ -125,7 +125,7 @@ const PUBLISHED: Omit<AdhanVoice, 'source'>[] = [
   },
   {
     id: 'commons-ghana-ramadan',
-    title: 'Adhan du Ramadan, Ghana',
+    title: 'Adhan 8 — voix d’Afrique de l’Ouest',
     origin: 'Enregistrement de terrain au Ghana (Wiki Loves Ramadan 2026), par daSupremo',
     style: 'Afrique de l’Ouest',
     reciter: 'daSupremo',
@@ -136,7 +136,7 @@ const PUBLISHED: Omit<AdhanVoice, 'source'>[] = [
   },
   {
     id: 'commons-aaqib',
-    title: 'Adhan — Aaqib Azeez',
+    title: 'Adhan 9 — voix ample',
     origin: 'Travail personnel publié par Atcovi sur Wikimedia Commons ; le titre du fichier nomme Aaqib Azeez',
     style: 'Non rattaché à une ville',
     reciter: 'Aaqib Azeez',
@@ -169,7 +169,7 @@ export const LOCAL_ADHAN_SLOTS: { id: string; filename: string; title: string; o
   {
     id: 'local-makkah',
     filename: 'adhan-makkah.mp3',
-    title: 'Adhan de La Mecque',
+    title: 'Adhan 1 — voix calme',
     origin: 'Piste audio extraite de la vidéo, sans autre traitement : Seyfula Islam, Grande Mosquée de La Mecque, 21 janvier 2013',
     style: 'La Mecque',
     reciter: 'Seyfula Islam',
@@ -181,7 +181,7 @@ export const LOCAL_ADHAN_SLOTS: { id: string; filename: string; title: string; o
   {
     id: 'local-konya',
     filename: 'adhan-konya.mp3',
-    title: 'Adhan de Konya',
+    title: 'Adhan 2 — voix posée',
     origin: 'Piste audio extraite de la vidéo, sans autre traitement : Frans van der Vaart, Konya',
     style: 'Turquie',
     reciter: 'Frans van der Vaart',

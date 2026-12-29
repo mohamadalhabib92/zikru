@@ -37,7 +37,7 @@ export function PrayerOptions() {
         {KEYS.map((k, i) => (
           <View key={k}>
             {i ? <Divider /> : null}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}>
               <Text style={{ flex: 1, color: b.ink, fontWeight: '600' }}>{tr[k]}</Text>
               <Chip label="−" onPress={() => bump(k, -1)} />
               <Text accessibilityLabel={L('{p} : {n} minutes', { p: tr[k], n: adj[k] ?? 0 })} style={{ width: 44, textAlign: 'center', color: b.ink, fontWeight: '700', fontVariant: ['tabular-nums'] }}>

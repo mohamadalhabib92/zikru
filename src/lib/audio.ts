@@ -17,6 +17,8 @@
  * de qui renseigne l’adresse.
  */
 import { env } from './config';
+import { storeRelease } from './release-content';
+import { licenseBlockReason } from './adhan-voices';
 import {
   DEFAULT_ADHAN_VOICE_ID,
   assembleAdhanVoices,
@@ -37,7 +39,9 @@ export type { AdhanVoice };
 export { DEFAULT_ADHAN_VOICE_ID };
 
 export function adhanVoices(): AdhanVoice[] {
-  return assembleAdhanVoices(LOCAL_ADHAN, REMOTE.value);
+  const voices = assembleAdhanVoices(LOCAL_ADHAN, REMOTE.value);
+  if (!storeRelease()) return voices;
+  return voices.filter((v) => v.license && !licenseBlockReason(v.license));
 }
 
 export function selectedAdhanVoice(id: string | undefined): AdhanVoice {

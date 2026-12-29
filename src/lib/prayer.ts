@@ -53,25 +53,57 @@ export const PRAYER_KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'
 export type PrayerKey = (typeof PRAYER_KEYS)[number];
 export type PrayerState = 'past' | 'current' | 'next' | 'upcoming';
 
-export type Place = { lat: number; lng: number; label: string; source: 'gps' | 'manual' | 'example'; updatedAt?: string };
+export type Place = { lat: number; lng: number; label: string; source: 'gps' | 'manual' | 'example'; updatedAt?: string; tz?: string };
 
 export const CITIES: Place[] = [
-  { label: 'Lausanne', lat: 46.5197, lng: 6.6323, source: 'manual' },
-  { label: 'Genève', lat: 46.2044, lng: 6.1432, source: 'manual' },
-  { label: 'Prilly', lat: 46.5363, lng: 6.6031, source: 'manual' },
-  { label: 'Fribourg', lat: 46.8065, lng: 7.1619, source: 'manual' },
-  { label: 'Neuchâtel', lat: 46.99, lng: 6.9293, source: 'manual' },
-  { label: 'Sion', lat: 46.2331, lng: 7.3606, source: 'manual' },
-  { label: 'Berne', lat: 46.948, lng: 7.4474, source: 'manual' },
-  { label: 'Bâle', lat: 47.5596, lng: 7.5886, source: 'manual' },
-  { label: 'Zurich', lat: 47.3769, lng: 8.5417, source: 'manual' },
-  { label: 'Lugano', lat: 46.0037, lng: 8.9511, source: 'manual' },
-  { label: 'Dakar', lat: 14.7167, lng: -17.4677, source: 'manual' },
-  { label: 'Nouakchott', lat: 18.0735, lng: -15.9582, source: 'manual' },
-  { label: 'Bamako', lat: 12.6392, lng: -8.0029, source: 'manual' },
-  { label: 'Paris', lat: 48.8566, lng: 2.3522, source: 'manual' },
+  { label: 'Lausanne', lat: 46.5197, lng: 6.6323, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Genève', lat: 46.2044, lng: 6.1432, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Prilly', lat: 46.5363, lng: 6.6031, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Fribourg', lat: 46.8065, lng: 7.1619, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Neuchâtel', lat: 46.99, lng: 6.9293, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Sion', lat: 46.2331, lng: 7.3606, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Berne', lat: 46.948, lng: 7.4474, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Bâle', lat: 47.5596, lng: 7.5886, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Zurich', lat: 47.3769, lng: 8.5417, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Lugano', lat: 46.0037, lng: 8.9511, source: 'manual', tz: 'Europe/Zurich' },
+  { label: 'Dakar', lat: 14.7167, lng: -17.4677, source: 'manual', tz: 'Africa/Dakar' },
+  { label: 'Nouakchott', lat: 18.0735, lng: -15.9582, source: 'manual', tz: 'Africa/Nouakchott' },
+  { label: 'Bamako', lat: 12.6392, lng: -8.0029, source: 'manual', tz: 'Africa/Bamako' },
+  { label: 'Paris', lat: 48.8566, lng: 2.3522, source: 'manual', tz: 'Europe/Paris' },
 ];
 export const DEFAULT_PLACE: Place = { ...CITIES[0], source: 'example' };
+
+/** Ajoute le fuseau d’une ville déjà connue, sans changer le lieu choisi. */
+export function migratePlaceTz(place: Place): Place {
+  if (place.tz) return place;
+  const hit = CITIES.find((c) => c.label === place.label && Math.abs(c.lat - place.lat) < 0.05 && Math.abs(c.lng - place.lng) < 0.05);
+  return hit?.tz ? { ...place, tz: hit.tz } : place;
+}
+
+/** Jour civil de la ville, lu ensuite par adhan via getFullYear/getMonth/getDate. */
+export function cityCalendarDate(now: Date, tz: string | undefined): Date {
+  if (!tz) return now;
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const num = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return new Date(num('year'), num('month') - 1, num('day'), 12, 0, 0, 0);
+}
+
+/** Instant dont l’heure murale dans `tz` est hour:minute le jour civil de `day`. */
+export function zonedWallTime(day: Date, hour: number, minute: number, tz: string | undefined): Date {
+  if (!tz) return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute, 0, 0);
+  const y = day.getFullYear();
+  const m = day.getMonth();
+  const d = day.getDate();
+  let utc = Date.UTC(y, m, d, hour, minute, 0);
+  for (let i = 0; i < 3; i++) {
+    const shown = new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(utc));
+    const get = (t: string) => Number(shown.find((p) => p.type === t)?.value);
+    const wanted = Date.UTC(y, m, d, hour, minute);
+    const got = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+    utc += wanted - got;
+  }
+  return new Date(utc);
+}
 
 /** Coordonnées utilisables. Un lieu illisible (stockage abîmé) ne doit pas faire planter les horaires. */
 export function isUsablePlace(place: { lat?: unknown; lng?: unknown } | null | undefined): place is Place {
@@ -85,7 +117,8 @@ function placeOrDefault(place: Place): Place {
 }
 
 export function computeDay(date: Date, place: Place, method: MethodKey, madhab: 'shafi' | 'hanafi', opts?: PrayerOpts): PrayerRow[] {
-  const here = placeOrDefault(place);
+  const here = migratePlaceTz(placeOrDefault(place));
+  const day = cityCalendarDate(date, here.tz);
   const coords = new Coordinates(here.lat, here.lng);
   const key = isMethodKey(method) ? method : 'MuslimWorldLeague';
   const custom = CUSTOM[key];
@@ -94,7 +127,7 @@ export function computeDay(date: Date, place: Place, method: MethodKey, madhab: 
   const hl = opts?.highLat;
   params.highLatitudeRule = hl && hl !== 'auto' && HIGH_LAT_RULES.includes(hl) ? hl : HighLatitudeRule.recommended(coords);
   for (const k of PRAYER_KEYS) params.adjustments[k] = clampAdj(opts?.adjust?.[k]);
-  const pt = new PrayerTimes(coords, date, params);
+  const pt = new PrayerTimes(coords, day, params);
   const rows: PrayerRow[] = PRAYER_KEYS.map((k) => ({ key: k, time: pt[k] as Date, source: 'calc' }));
   const mosque = opts?.mosque;
   if (!mosque?.enabled) return rows;
@@ -102,7 +135,7 @@ export function computeDay(date: Date, place: Place, method: MethodKey, madhab: 
   const out = rows.map((r) => {
     const min = parseHHMM(mosque.times?.[r.key]);
     if (min == null) return r;
-    return { key: r.key, time: new Date(date.getFullYear(), date.getMonth(), date.getDate(), Math.floor(min / 60), min % 60, 0, 0), source: 'mosque' as const };
+    return { key: r.key, time: zonedWallTime(day, Math.floor(min / 60), min % 60, here.tz), source: 'mosque' as const };
   });
   for (let guard = 0; guard < out.length; guard++) {
     const bad = out.findIndex((r, i) => i > 0 && r.time.getTime() <= out[i - 1].time.getTime());
@@ -138,7 +171,13 @@ export function distanceToKaabaKm(place: Place): number {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-export const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+export function hhmm(d: Date, tz?: string) {
+  if (!tz) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+  const hour = parts.find((p) => p.type === 'hour')?.value ?? '00';
+  const minute = parts.find((p) => p.type === 'minute')?.value ?? '00';
+  return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
+}
 export function countdown(ms: number): string {
   const m = Math.max(0, Math.round(ms / 60000));
   const h = Math.floor(m / 60);
