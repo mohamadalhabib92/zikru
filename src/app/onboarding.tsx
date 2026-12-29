@@ -10,7 +10,7 @@ import { GpsHint } from '@/components/GpsHint';
 import { readGpsPlace } from '@/lib/location';
 import type { GpsFailure } from '@/lib/gps-hint';
 import { CITIES, METHODS, type MethodKey } from '@/lib/prayer';
-import { remindersSupported, requestReminderPermission } from '@/lib/reminders';
+import { openAppSettings, remindersSupported, requestReminderPermission } from '@/lib/reminders';
 import { useSettings } from '@/lib/settings';
 import { useRamadan } from '@/lib/ramadan-store';
 import { ONBOARDING_PRIMARY_LANGS, ONBOARDING_STEPS } from '@/lib/onboarding-gate';
@@ -180,6 +180,7 @@ export default function Onboarding() {
     body = (
       <>
         <Title icon="notifications" title={tr.onb_notif_title} sub={tr.onb_notif_sub} />
+        <Text style={{ color: b.inkMuted, fontSize: 14, lineHeight: 20, marginBottom: 10, textAlign: 'center' }}>{L('Les notifications servent à vous prévenir à l’heure de la prière, sur cet appareil, sans serveur.')}</Text>
         <View style={{ backgroundColor: b.paper, borderRadius: 16, borderWidth: 1, borderColor: b.line, paddingHorizontal: 14, paddingVertical: 8 }}>
           <Toggle label={tr.onb_adhan} value={adhanOn} onChange={(v) => void setAdhan(v)} />
           <Text style={{ color: b.inkMuted, fontSize: 13, lineHeight: 18, marginBottom: 8 }}>{tr.onb_adhan_value}</Text>
@@ -187,6 +188,8 @@ export default function Onboarding() {
           <Text style={{ color: b.inkMuted, fontSize: 13, lineHeight: 18, marginBottom: 4 }}>{tr.onb_fast_value}</Text>
         </View>
         {denied ? <Text style={{ color: b.inkMuted, marginTop: 12, textAlign: 'center' }}>{tr.notif_denied}</Text> : null}
+        {denied ? <Button title={L('Ouvrir les Réglages')} variant="secondary" onPress={() => void openAppSettings()} /> : null}
+        {Platform.OS === 'ios' ? <Text style={{ color: b.inkMuted, fontSize: 13, lineHeight: 18, marginTop: 10, textAlign: 'center' }}>{L('Sur iPhone, un mode Concentration ou le résumé programmé peut retarder l’adhan. Autorisez les notifications immédiates pour Zikru.')}</Text> : null}
       </>
     );
   else

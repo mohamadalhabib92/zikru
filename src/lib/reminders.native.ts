@@ -1,15 +1,16 @@
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLatest } from '@/ui/use-latest';
-import { AppState, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import { maybePlayScheduledAdhan, useBindAdhanPlayback } from './adhan-call';
 import { ADHAN_CHANNEL_ID, ADHAN_CUE_SOUND, adhanResponseIsFresh, payloadPlaysAdhan } from './adhan-voices';
-import { planHash } from './notify-plan';
 import { planFor } from './reminders-common';
 import { useDispense } from './dispense-context';
 import { useRamadan } from './ramadan-store';
+import { settingsRescheduleTriggers } from './reminder-reliability';
+import { exactAlarmPermission, openExactAlarmSettings, scheduleBuiltPlan, takeRescheduleFlag } from './reminder-sync.native';
+import { registerReminderRenewal, unregisterReminderRenewal } from './reminder-renewal.native';
 import { useSettings } from './settings';
-import { loadJSON, saveJSON } from './storage';
 
 /**
  * Rappels natifs (iOS/Android) : notifications LOCALES programmées à l’avance (aucun serveur, aucun push distant).
@@ -89,61 +90,33 @@ export async function scheduledCount(): Promise<number> {
   }
 }
 
-export async function sendTestNotification(title: string, body: string) {
+export { exactAlarmPermission, openExactAlarmSettings };
+
+export async function openAppSettings(): Promise<void> {
+  try {
+    await Linking.openSettings();
+  } catch {
+    // réglages inaccessibles
+  }
+}
+
+/** Notification d’essai. 60 secondes sur l’écran de diagnostic, 3 secondes depuis les réglages. */
+export async function sendTestNotification(title: string, body: string, seconds = 3) {
   if (!Notifications) return;
   if (!(await requestReminderPermission())) return;
   await ensureChannel();
+  const delay = Math.max(1, Math.round(seconds));
   await Notifications.scheduleNotificationAsync({
-    content: { title, body, sound: 'default', data: { url: '/settings' } },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: CHANNEL },
+    content: { title, body, sound: ADHAN_CUE_SOUND, data: { url: '/reminder-health', kind: 'test' } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: delay, channelId: ADHAN_CHANNEL_ID },
+  }).catch(async () => {
+    await Notifications?.scheduleNotificationAsync({
+      content: { title, body, sound: 'default', data: { url: '/reminder-health', kind: 'test' } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: delay, channelId: CHANNEL },
+    }).catch(() => {});
   });
 }
 
-const HASH_KEY = 'notif-hash';
-let running: Promise<void> | null = null;
-
-/** (Re)programme le plan si nécessaire. Sans permission ou rappels désactivés : tout est annulé. */
-async function sync(enabled: boolean, build: () => ReturnType<typeof planFor>) {
-  if (!Notifications) return;
-  if (!enabled || (await reminderPermission()) !== 'granted') {
-    await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
-    await saveJSON(HASH_KEY, '');
-    return;
-  }
-  const plan = build().slice(0, 64);
-  const hash = planHash(plan);
-  const [prev, current] = await Promise.all([loadJSON<string>(HASH_KEY, ''), Notifications.getAllScheduledNotificationsAsync().catch(() => [])]);
-  const stillThere = plan.filter((e) => e.date.getTime() > Date.now() + 60000).length;
-  if (prev === hash && current.length >= stillThere && current.length > 0) return;
-  await ensureChannel();
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const e of plan) {
-    if (e.date.getTime() <= Date.now() + 2000) continue;
-    const cue = !!e.playsAdhan;
-    const channelId = cue ? ADHAN_CHANNEL_ID : e.kind === 'prayer' || e.kind === 'before' || e.kind === 'paused' || e.kind === 'suhur' || e.kind === 'iftar' ? CHANNEL : CHANNEL_OTHER;
-    const content = {
-      title: e.title,
-      body: e.body,
-      sound: cue ? ADHAN_CUE_SOUND : 'default',
-      data: { url: e.url, kind: e.kind, playsAdhan: cue ? '1' : '0' },
-    };
-    const when = { type: Notifications.SchedulableTriggerInputTypes.DATE, date: e.date };
-    try {
-      await Notifications.scheduleNotificationAsync({
-        identifier: e.id,
-        content,
-        trigger: { ...when, channelId },
-      });
-    } catch {
-      await Notifications.scheduleNotificationAsync({
-        identifier: e.id,
-        content: { ...content, sound: 'default' },
-        trigger: { ...when, channelId: channelId === ADHAN_CHANNEL_ID ? CHANNEL : channelId },
-      }).catch(() => {});
-    }
-  }
-  await saveJSON(HASH_KEY, hash);
-}
 
 export function usePrayerReminders() {
   const { s, t: tr, ready } = useSettings();
@@ -174,29 +147,46 @@ export function usePrayerReminders() {
     };
   }, [router]);
 
+  const seen = useRef<{ city: string; method: string } | null>(null);
   useEffect(() => {
     if (!ready) return;
-    const run = () => {
+    const run = (trigger: 'launch' | 'foreground' | 'midnight') => {
       const { s: cur, tr: t } = latest.current;
-      const job = (running ?? Promise.resolve()).then(() => sync(cur.reminders, () => planFor(new Date(), cur, t, latest.current.pause, latest.current.fast))).catch(() => {});
-      running = job;
+      const next = { city: cur.place.label, method: cur.method };
+      const reasons = seen.current ? settingsRescheduleTriggers(seen.current, next) : [];
+      seen.current = next;
+      const changed = reasons.includes('city') || reasons.includes('method');
+      void takeRescheduleFlag().then((flag) =>
+        scheduleBuiltPlan(
+          cur.reminders,
+          () => planFor(new Date(), cur, t, latest.current.pause, latest.current.fast, cur.lang),
+          cur.lang,
+          changed || flag != null || trigger === 'midnight',
+        ),
+      );
     };
-    run();
-    // Au retour au premier plan + à minuit (+1 min) tant que l’app reste ouverte.
-    const sub = AppState.addEventListener('change', (st) => st === 'active' && run());
+    run('launch');
+    if (s.reminders) void registerReminderRenewal();
+    else void unregisterReminderRenewal();
+    // Premier plan, minuit, et signal du receveur (heure, fuseau, redémarrage, mise à jour).
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && run('foreground'));
     let timer: ReturnType<typeof setTimeout>;
     const arm = () => {
       const n = new Date();
       const mid = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 1).getTime() - n.getTime();
       timer = setTimeout(() => {
-        run();
+        run('midnight');
         arm();
       }, mid);
     };
     arm();
+    const pulse = setInterval(() => {
+      void takeRescheduleFlag().then((flag) => flag && run('foreground'));
+    }, 15000);
     return () => {
       sub.remove();
       clearTimeout(timer);
+      clearInterval(pulse);
     };
   }, [ready, s.reminders, s.place, s.method, s.madhab, s.prayer, s.notif, s.lang, pause, fast, latest]);
 }

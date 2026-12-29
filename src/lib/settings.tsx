@@ -47,7 +47,7 @@ export type Settings = {
   /** Règle hautes latitudes, ajustements ±min et « Horaires de ma mosquée ». */
   prayer?: PrayerOpts;
 };
-const DEFAULTS: Settings = { lang: 'fr', place: DEFAULT_PLACE, method: resolveDefaultMethod(), madhab: 'shafi', hijriOffset: 0, onboarded: false, appearance: 'system', landscape: 'none', reminders: false, notif: DEFAULT_NOTIF, fatihaFirst: true, adhanVoice: DEFAULT_ADHAN_VOICE_ID, prayer: DEFAULT_PRAYER_OPTS };
+export const DEFAULTS: Settings = { lang: 'fr', place: DEFAULT_PLACE, method: resolveDefaultMethod(), madhab: 'shafi', hijriOffset: 0, onboarded: false, appearance: 'system', landscape: 'none', reminders: false, notif: DEFAULT_NOTIF, fatihaFirst: true, adhanVoice: DEFAULT_ADHAN_VOICE_ID, prayer: DEFAULT_PRAYER_OPTS };
 
 function mergePrayer(p: PrayerOpts | undefined): PrayerOpts {
   return { ...DEFAULT_PRAYER_OPTS, ...p, adjust: { ...p?.adjust }, mosque: { enabled: false, ...p?.mosque, times: { ...p?.mosque?.times } } };
