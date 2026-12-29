@@ -1966,6 +1966,7 @@ export const CAT: Record<string, string> = {
   "Touche le grand bouton à chaque dhikr.": "اضغط الزر الكبير مع كل ذكر.",
   "Toucher pour reconnecter": "المس لإعادة الاتصال",
   "Toucher pour reconnecter le compteur": "المس لإعادة الاتصال بالعدّاد",
+  "Toucher un widget ouvre l’écran correspondant : prières, tasbih ou dhikr.": "لمس الودجت يفتح الشاشة الموافقة: الصلوات أو التسبيح أو الذكر.",
   "Touches :": "الضغطات:",
   "Touches par défaut": "المفاتيح الافتراضية",
   "Touchez le cercle ou utilisez votre compteur Bluetooth ; l’étape suivante démarre automatiquement.": "اضغط على الدائرة أو استعمل عدّاد البلوتوث؛ تبدأ الخطوة التالية تلقائيًا.",

@@ -13,8 +13,9 @@ const DailyDhikr = (p: DhikrProps, env: WidgetEnvironment) => {
   const gold = '#D9B65C';
   const has = !!p && !!p.arabic;
   const big = env.widgetFamily === 'systemMedium' || env.widgetFamily === 'systemLarge';
+  const align = p?.rtl ? 'trailing' : 'leading';
   return (
-    <VStack alignment="leading" spacing={4} modifiers={[padding({ all: 2 }), containerBackground(bg, 'widget'), widgetURL(has ? p.url : 'zikru:///zikrs'), accessibilityLabel(has ? `${p.title} : ${p.translit}. ${p.source}` : (p?.empty ?? 'Zikru'))]}>
+    <VStack alignment={align} spacing={4} modifiers={[padding({ all: 2 }), containerBackground(bg, 'widget'), widgetURL(has ? p.url : 'zikru:///zikrs'), accessibilityLabel(p?.a11y || (has ? `${p.title} : ${p.translit}. ${p.source}` : (p?.empty ?? 'Zikru')))]}>
       <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(accent)]}>{p?.title ?? 'Zikru'}</Text>
       {has ? (
         <Text modifiers={[font({ size: big ? 24 : 20, design: 'serif' }), foregroundStyle(dark ? gold : fg), multilineTextAlignment('trailing'), lineLimit(2), minimumScaleFactor(0.6)]}>{p.arabic}</Text>

@@ -11,9 +11,9 @@ export type FardKey = (typeof FARD)[number];
 type Row = { key: string; time: Date };
 
 /** Props du widget « Prochaine prière ». `at`/`from` en ms (les props passent en JSON). */
-export type NextPrayerProps = { title: string; key: string; name: string; nameAr: string; time: string; at: number; from: number; place: string; url: string };
-export type TasbihProps = { title: string; count: number; target: number; dhikr: string; url: string };
-export type DhikrProps = { title: string; arabic: string; translit: string; meaning: string; source: string; empty: string; url: string };
+export type NextPrayerProps = { title: string; key: string; name: string; nameAr: string; time: string; at: number; from: number; place: string; url: string; rtl: boolean; a11y: string };
+export type TasbihProps = { title: string; count: number; target: number; dhikr: string; url: string; rtl: boolean; a11y: string };
+export type DhikrProps = { title: string; arabic: string; translit: string; meaning: string; source: string; empty: string; url: string; rtl: boolean; a11y: string };
 export type PrayerActivityProps = { title: string; name: string; time: string; at: number; from: number; place: string; kind: 'prayer' | 'suhur' | 'iftar' };
 
 const two = (n: number) => String(n).padStart(2, '0');
@@ -25,7 +25,7 @@ export function upcomingFard(today: Row[], tomorrow: Row[], now: Date): { key: F
   return [...today.filter(keep), ...tomorrow.filter(keep)].filter((r) => r.time.getTime() > now.getTime()).sort((a, b) => a.time.getTime() - b.time.getTime());
 }
 
-export type PrayerNames = { title: string; place: string; names: Record<FardKey, string>; namesAr: Record<FardKey, string> };
+export type PrayerNames = { title: string; place: string; names: Record<FardKey, string>; namesAr: Record<FardKey, string>; rtl?: boolean };
 
 /**
  * Chronologie iOS : une entrée maintenant (prochaine prière), puis une entrée à chaque adhan
@@ -36,7 +36,9 @@ export function prayerTimeline(today: Row[], tomorrow: Row[], now: Date, n: Pray
   const up = upcomingFard(today, tomorrow, now).slice(0, max);
   return up.map((p, i) => {
     const from = i === 0 ? now : up[i - 1].time;
-    return { date: from, props: { title: n.title, key: p.key, name: n.names[p.key], nameAr: n.namesAr[p.key], time: hm(p.time), at: p.time.getTime(), from: from.getTime(), place: n.place, url: 'zikru:///prayers' } };
+    const name = n.names[p.key];
+    const time = hm(p.time);
+    return { date: from, props: { title: n.title, key: p.key, name, nameAr: n.namesAr[p.key], time, at: p.time.getTime(), from: from.getTime(), place: n.place, url: 'zikru:///prayers', rtl: n.rtl === true, a11y: `${n.title} : ${name}, ${time}` } };
   });
 }
 
@@ -56,15 +58,17 @@ export function dhikrOfDay(items: ContentItem[], day: Date): ContentItem | null 
 
 /** Traduction seulement si approuvée dans la langue demandée (sinon rien : pas de repli inventé). */
 export function dhikrProps(items: ContentItem[], day: Date, lang: WidgetLang, title: string, empty: string): DhikrProps {
+  const rtl = lang === 'ar';
   const c = dhikrOfDay(items, day);
-  if (!c) return { title, arabic: '', translit: '', meaning: '', source: '', empty, url: 'zikru:///zikrs' };
+  if (!c) return { title, arabic: '', translit: '', meaning: '', source: '', empty, url: 'zikru:///zikrs', rtl, a11y: empty || title };
   const meaning = lang === 'ar' ? '' : (c.translations as Record<string, string | undefined>)[lang]?.trim() ?? '';
-  return { title, arabic: c.arabic, translit: c.transliteration ?? '', meaning, source: c.source, empty, url: 'zikru:///tasbih' };
+  return { title, arabic: c.arabic, translit: c.transliteration ?? '', meaning, source: c.source, empty, url: 'zikru:///tasbih', rtl, a11y: `${title} : ${c.transliteration ?? ''}. ${c.source}` };
 }
 
-export function tasbihProps(t: { count: number; target: number; dhikrId: string }, label: string, title: string): TasbihProps {
+export function tasbihProps(t: { count: number; target: number; dhikrId: string }, label: string, title: string, rtl = false): TasbihProps {
   const target = t.target > 0 ? t.target : 0;
-  return { title, count: Math.max(0, t.count | 0), target, dhikr: label, url: 'zikru:///tasbih' };
+  const count = Math.max(0, t.count | 0);
+  return { title, count, target, dhikr: label, url: 'zikru:///tasbih', rtl, a11y: `${title} : ${count}${target ? ` / ${target}` : ''}` };
 }
 
 /** Fenêtre de l’activité en direct : seulement si la prochaine prière est à ≤ `windowMin`. */
