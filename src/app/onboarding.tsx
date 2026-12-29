@@ -200,6 +200,8 @@ export default function Onboarding() {
           <Button title={tr.onb_home} icon="home-outline" onPress={() => finish('/')} />
           <Button title={tr.onb_quran} icon="book-outline" variant="secondary" onPress={() => finish('/quran')} />
           <Button title={tr.onb_dhikr} icon="ellipse-outline" variant="secondary" onPress={() => finish('/dhikr')} />
+          <Toggle label={L('Afficher la voie Tijaniyya')} value={s.tijaniVisible === true} onChange={(v) => set({ tijaniVisible: v })} />
+          <Text style={{ color: b.inkMuted, fontSize: 13, lineHeight: 18 }}>{L('Facultatif. Sans ce choix, rien de cette voie n’apparaît.')}</Text>
         </View>
       </>
     );

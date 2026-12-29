@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { RamadanBanner } from '@/components/ramadan-banner';
 import { SkyArc } from '@/components/zikru/SkyArc';
 import { dayKey, useGrowth } from '@/lib/growth';
 import { formatHijri } from '@/lib/hijri';
@@ -160,7 +159,6 @@ export default function Home() {
             <RoundBtn icon="search" label={tr.search} onPress={go('/search')} />
             <RoundBtn icon="settings-outline" label={tr.settings_title} onPress={go('/settings')} />
           </View>
-          <RamadanBanner />
           {Rest ? <Rest hero={hero} wide={wide} /> : hero}
         </Container>
       </ScrollView>

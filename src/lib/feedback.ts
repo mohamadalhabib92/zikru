@@ -24,10 +24,10 @@ function beep(freq: number, ms: number, at = 0) {
   o.start(t0);
   o.stop(t0 + ms / 1000 + 0.02);
 }
-export function feedback(kind: 'tap' | 'cycle', opts: { sound: boolean; haptics: boolean }) {
+export function feedback(kind: 'tap' | 'cycle' | 'mark', opts: { sound: boolean; haptics: boolean }) {
   if (opts.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
     try {
-      navigator.vibrate(kind === 'cycle' ? [60, 60, 120] : 15);
+      navigator.vibrate(kind === 'mark' ? [40, 40, 80] : kind === 'cycle' ? [60, 60, 120] : 15);
     } catch {
       /* ignoré */
     }
