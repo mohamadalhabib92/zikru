@@ -136,7 +136,7 @@ export default function Duas() {
   };
 
   return (
-    <Screen padded={false} bg={b.cream}>
+    <Screen padded={false} bg={b.cream} reading>
       <PatternBg color={COLOR} style={{ padding: 20, alignItems: 'center' }}>
         <Ionicons name="hand-left" size={28} color="#fff" />
         <Text style={{ color: '#fff', fontSize: 26, writingDirection: 'rtl', marginTop: 4 }}>الأدعية النبوية</Text>

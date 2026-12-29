@@ -1,7 +1,7 @@
 import { useMiniPlayerInset } from '@/lib/recitation-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ import { isRTL } from '@/lib/i18n';
 import { L, useUiLang } from "@/lib/l10n";
 import { isIosAppOnMac } from '@/lib/mac';
 import { KbInput } from './keyboard-done';
+import { contentColumnMax, readingColumnMax } from '@/lib/ipad-layout';
 
 type HapticModule = typeof import('expo-haptics');
 // Apple TV n’a pas ce module. Sur iPhone, Platform.isTV est faux.
@@ -26,16 +27,18 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 export { Ionicons };
 
 /** Conteneur d'écran défilant, largeur max sur desktop (PWA). */
-export function Screen({ children, scroll = true, padded = true, bg }: { children: ReactNode; scroll?: boolean; padded?: boolean; bg?: string }) {
+export function Screen({ children, scroll = true, padded = true, bg, reading = false }: { children: ReactNode; scroll?: boolean; padded?: boolean; bg?: string; reading?: boolean }) {
   const insets = useSafeAreaInsets();
   const mini = useMiniPlayerInset();
   const { s } = useSettings();
+  const { width: winW } = useWindowDimensions();
   const openLandscape = !bg && sanitizeLandscape(s.landscape) !== 'none';
   const fx = useVisualEffects();
   const glass = useGlassLook();
   const wash = currentFinish() === 'verre-or' ? 'rgba(227,190,90,0.28)' : currentFinish() === 'nuits' ? (isDark() ? 'rgba(120,150,220,0.18)' : 'rgba(40,60,120,0.12)') : 'rgba(14,107,79,0.16)';
+  const colMax = reading ? readingColumnMax(winW) : contentColumnMax(winW);
   const inner = (
-    <View style={[S().inner, padded && { padding: space.xl }, { paddingBottom: space.xxxl + insets.bottom + mini }]}>{children}</View>
+    <View style={[S().inner, { maxWidth: colMax }, padded && { padding: space.xl }, { paddingBottom: space.xxxl + insets.bottom + mini }]}>{children}</View>
   );
   return (
     <View style={[S().screen, bg ? { backgroundColor: bg } : openLandscape ? { backgroundColor: 'transparent' } : null]}>
@@ -177,6 +180,7 @@ export function Button({
           !raised && pressed && !off && fx.motion && { opacity: 0.85, transform: [{ scale: 0.98 }] },
           !raised && pressed && !off && !fx.motion && { opacity: 0.85 },
           (hovered || tvFocused) && !off && !fx.tv && { opacity: 0.92 },
+          Platform.OS === 'web' && !off ? ({ cursor: 'pointer' } as ViewStyle) : null,
           (focused || tvFocused) && fx.tv && { borderWidth: 3, borderColor: isDark() ? '#E3BE5A' : '#9C7A22' },
           off && { opacity: 0.45 },
           style,

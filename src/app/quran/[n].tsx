@@ -313,7 +313,7 @@ export default function SurahReader() {
   const keyAyah = useCallback((a: number) => `${n}-${a}`, [n]);
   const audioOpen = rec.pos >= 0;
   const listPad = useMemo(
-    () => ({ maxWidth: 820, width: '100%' as const, alignSelf: 'center' as const, paddingHorizontal: 14, paddingBottom: audioOpen ? 180 : 40 }),
+    () => ({ maxWidth: 720, width: '100%' as const, alignSelf: 'center' as const, paddingHorizontal: 14, paddingBottom: audioOpen ? 180 : 40 }),
     [audioOpen],
   );
   const gi0 = gIndex(n, top);

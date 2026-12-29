@@ -18,35 +18,59 @@ import { L } from '@/lib/l10n';
 import { uid } from '@/lib/storage';
 import { formatCount, formatSessionSpan } from '@/lib/locale-format';
 import { closeSession, groupSessions, resetCount, switchDhikr } from '@/lib/tasbih-core';
+import { isTasbihCountKey, tasbihRingSize } from '@/lib/ipad-layout';
 
 /** Compteur clavier : les touches comptent tant que l’écran du compteur est ouvert. */
-function RingKeys() {
+function RingKeys({ onCount }: { onCount: () => void }) {
   const s = useBleCounter();
   const [v, setV] = useState('');
-  const on = s.prefs.hidEnabled;
-  if (!on) return null;
+  const hid = s.prefs.hidEnabled;
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'web' || typeof window === 'undefined' || hid) return;
+      const onKey = (e: KeyboardEvent) => {
+        const el = e.target as HTMLElement | null;
+        const editable = !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+        if (!isTasbihCountKey({ key: e.key, repeat: e.repeat, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, targetIsEditable: editable })) return;
+        e.preventDefault();
+        onCount();
+      };
+      window.addEventListener('keydown', onKey, true);
+      return () => window.removeEventListener('keydown', onKey, true);
+    }, [hid, onCount]),
+  );
   return (
     <View>
-      <Muted>{L('Mode clavier actif : les touches du compteur comptent ici.')}</Muted>
-      <TextInput
+      {hid ? <Muted>{L('Mode clavier actif : les touches du compteur comptent ici.')}</Muted> : <Muted>{L('Clavier externe : Espace ou Entrée compte ici.')}</Muted>}
+      {Platform.OS === 'web' && !hid ? null : <TextInput
         autoFocus
         value={v}
         onChangeText={(x) => {
           const ch = x.slice(-1);
-          if (ch) bleCounter.nativeKey(ch === ' ' ? ' ' : ch);
+          if (!ch) {
+            setV('');
+            return;
+          }
+          if (hid) bleCounter.nativeKey(ch === ' ' ? ' ' : ch);
+          else if (ch === ' ') onCount();
           setV('');
         }}
         onKeyPress={(e) => {
           const k = e.nativeEvent.key;
-          if (k && k.length > 1 && k !== 'Backspace' && k !== 'Enter') bleCounter.nativeKey(k);
+          if (hid) {
+            if (k && k.length > 1 && k !== 'Backspace' && k !== 'Enter') bleCounter.nativeKey(k);
+            return;
+          }
+          if (isTasbihCountKey({ key: k })) onCount();
         }}
-        onSubmitEditing={() => bleCounter.nativeKey('Enter')}
+        onSubmitEditing={() => (hid ? bleCounter.nativeKey('Enter') : onCount())}
         submitBehavior="submit"
         showSoftInputOnFocus={false}
         autoCorrect={false}
         autoCapitalize="none"
+        accessibilityLabel={L('Clavier externe : Espace ou Entrée compte ici.')}
         style={{ height: 1, opacity: 0 }}
-      />
+      />}
     </View>
   );
 }
@@ -79,14 +103,14 @@ export default function TasbihScreen() {
   }, [ready, setTasbih]);
   useFocusEffect(onFocus);
   const ble = useBleCounter();
-  const bleOn = ble.status === 'connecté';
+  const bleOn = ble.uiPhase === 'ready';
   const [scale] = useState(() => new Animated.Value(1));
   const reduceMotion = useReduceMotion();
   const glass = isGlass();
   const done = tasbih.target > 0 && tasbih.count > 0 && tasbih.count % tasbih.target === 0;
 
   const { width } = useLayout({ inTabs: true });
-  const ring = Math.min(300, Math.max(220, width - 80));
+  const ring = tasbihRingSize(width);
   const progress = tasbih.target > 0 ? (tasbih.count % tasbih.target === 0 && tasbih.count > 0 ? 1 : (tasbih.count % tasbih.target) / tasbih.target) : 0;
 
   const tap = () => {
@@ -108,7 +132,7 @@ export default function TasbihScreen() {
       <Row style={{ justifyContent: 'space-between' }}>
         <Eyebrow>{tr.tasbih_title}</Eyebrow>
         <BleStatusChip showIdle />
-        <RingKeys />
+        <RingKeys onCount={tap} />
       </Row>
       {current ? (
         <View style={{ alignItems: 'center', marginVertical: 8 }}>
