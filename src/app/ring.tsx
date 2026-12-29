@@ -7,6 +7,7 @@ import { bleCounter, useBleCounter } from '@/lib/ble/manager';
 import { diag } from '@/lib/ble/diag';
 import { fieldLabel, isValidUuid, keyLabel, PROFILES, shortUuid } from '@/lib/ble/core';
 import { bleMsg } from '@/lib/ble/messages';
+import { BLE_UI_PHASE_HELP, BLE_UI_PHASE_LABEL, bleUiPhaseTone } from '@/lib/ble/phase';
 import { useData } from '@/lib/data';
 import { useSettings } from '@/lib/settings';
 import { Badge, Body, Button, Card, Chip, Divider, Eyebrow, Field, H2, ListItem, Muted, Notice, Row, Screen, Segmented, Spacer, Toggle } from '@/ui/kit';
@@ -14,15 +15,9 @@ import { theme as t } from '@/ui/theme';
 import { UI_LOCALE } from '@/lib/i18n';
 import { L, uiLang } from '@/lib/l10n';
 import { isIosAppOnMac } from '@/lib/mac';
+import { internalToolsVisible } from '@/lib/internal-routes';
 
-const STATUS_TONE = { connecté: 'success', connexion: 'info', reconnexion: 'warning', déconnecté: 'neutral', erreur: 'danger' } as const;
-const STATUS_HELP = {
-  connecté: 'Connecté : chaque appui compte.',
-  connexion: 'Connexion en cours…',
-  reconnexion: 'Recherche automatique du compteur (il se reconnecte dès qu’il est allumé et à portée)…',
-  déconnecté: 'Aucun appareil connecté.',
-  erreur: 'Problème de connexion.',
-} as const;
+const STATUS_TONE = { idle: 'neutral', scanning: 'warning', connecting: 'info', ready: 'success', lost: 'danger', reconnecting: 'warning' } as const;
 const mono = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
 export default function BluetoothCounterScreen() {
@@ -37,8 +32,8 @@ export default function BluetoothCounterScreen() {
     setSeen(diag.snapshot().seen);
   }), []);
   const web = Platform.OS === 'web';
-  const connected = s.status === 'connecté';
-  const busy = s.status === 'connexion' || s.status === 'reconnexion';
+  const connected = s.uiPhase === 'ready';
+  const busy = s.uiPhase === 'connecting' || s.uiPhase === 'reconnecting' || s.uiPhase === 'scanning';
   const av = s.availability;
   const custom = s.prefs.customService.trim();
   const [capture, setCapture] = useState('');
@@ -56,8 +51,8 @@ export default function BluetoothCounterScreen() {
     <Screen>
       {/* Le titre est déjà dans l'en-tête de navigation : pas de second H1 ici. */}
       <Row wrap style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-        <Badge label={L(s.status === 'reconnexion' ? 'recherche…' : s.status)} tone={STATUS_TONE[s.status]} />
-        <Button title="Diagnostic" icon="pulse-outline" small variant="ghost" onPress={() => router.push('/ble-diag')} />
+        <Badge label={L(BLE_UI_PHASE_LABEL[s.uiPhase])} tone={STATUS_TONE[s.uiPhase] ?? bleUiPhaseTone(s.uiPhase)} />
+        {internalToolsVisible() ? <Button title="Diagnostic" icon="pulse-outline" small variant="ghost" onPress={() => router.push('/ble-diag')} /> : null}
       </Row>
       <Muted>Tasbih électronique, compteur de dhikr Bluetooth ou télécommande : chaque appui ajoute +1 au compteur de session ({tasbih.count}{tasbih.target ? ` / ${tasbih.target}` : ''}).</Muted>
       {web ? (
@@ -67,7 +62,7 @@ export default function BluetoothCounterScreen() {
         </>
       ) : null}
       {isIosAppOnMac() ? <Muted>{L('Sur Mac, le Bluetooth peut ne pas voir tous les compteurs. Le journal plus bas indique chaque appareil et pourquoi il est affiché ou masqué.')}</Muted> : null}
-      <Muted>{STATUS_HELP[s.status]}</Muted>
+      <Muted>{L(BLE_UI_PHASE_HELP[s.uiPhase])}</Muted>
       <Spacer h={8} />
       <BleStatusChip />
       <Spacer />
@@ -145,7 +140,7 @@ export default function BluetoothCounterScreen() {
             <Muted>
               Comptage :{' '}
               {s.mapping
-                ? `${s.mapping.mode === 'absolute' ? 'compteur absolu' : 'impulsions'}${s.mapping.field ? ` (${fieldLabel(s.mapping.field)})` : ''} sur ${shortUuid(s.mapping.characteristic)}${s.mapping.learnedAt ? ' · profil mémorisé' : s.mapping.auto ? ' · détecté, à confirmer' : ''}`
+                ? `${s.mapping.mode === 'absolute' ? 'compteur absolu' : 'impulsions'}${s.mapping.field ? ` (${fieldLabel(s.mapping.field)})` : ''} sur ${shortUuid(s.mapping.characteristic)}${s.mapping.learnedAt ? ' · profil mémorisé' : s.mapping.auto ? ` · ${L('détecté, veuillez confirmer')}` : ''}`
                 : 'en attente d’appuis (détection automatique)'}
             </Muted>
             <Muted>
@@ -180,7 +175,7 @@ export default function BluetoothCounterScreen() {
               <Button title={s.scanning ? 'Recherche…' : 'Rechercher'} icon="search-outline" loading={s.scanning} disabled={!!av && !av.ok && av.kind !== 'disabled' && av.kind !== 'denied'} onPress={() => void bleCounter.startScan()} />
             )}
             {s.lastDevice ? <Button title="Reconnecter" icon="refresh" variant="ghost" loading={busy} onPress={() => void bleCounter.reconnect()} /> : null}
-            {s.status === 'reconnexion' ? <Button title="Arrêter la recherche" variant="ghost" small onPress={() => void bleCounter.disconnect()} /> : null}
+            {s.uiPhase === 'reconnecting' || s.uiPhase === 'scanning' ? <Button title="Arrêter la recherche" variant="ghost" small onPress={() => void bleCounter.disconnect()} /> : null}
           </Row>
         )}
       </Card>
@@ -414,7 +409,7 @@ export default function BluetoothCounterScreen() {
       </Muted>
 
       <Divider />
-      <Button title="Diagnostic Bluetooth (journal, RSSI, services)" icon="pulse-outline" variant="ghost" onPress={() => router.push('/ble-diag')} />
+      {internalToolsVisible() ? <Button title="Diagnostic Bluetooth (journal, RSSI, services)" icon="pulse-outline" variant="ghost" onPress={() => router.push('/ble-diag')} /> : null}
       <Spacer h={8} />
       <View>
         <Eyebrow>Test sans appareil</Eyebrow>

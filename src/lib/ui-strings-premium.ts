@@ -1,17 +1,42 @@
 // Chaînes Premium et administration de groupe. de = allemand non relu.
 export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: string]> = {
   "Zikru Premium": ["Zikru Premium", "ذكرو بريميوم", "Zikru Premium"],
-  "Achat unique à vie": ["One-time lifetime purchase", "شراء واحد مدى الحياة", "Einmaliger Kauf auf Lebenszeit"],
-  "Achat unique à vie. Ce n’est pas un abonnement : un seul paiement, sans renouvellement.": [
-    "A one-time lifetime purchase. This is not a subscription: one payment, no renewal.",
-    "شراء واحد مدى الحياة. هذا ليس اشتراكًا: دفعة واحدة بلا تجديد.",
-    "Ein einmaliger Kauf auf Lebenszeit. Kein Abonnement: eine Zahlung, keine Verlängerung.",
+  "Abonnement annuel ou achat à vie": ["Annual subscription or lifetime purchase", "اشتراك سنوي أو شراء مدى الحياة", "Jahresabonnement oder Kauf auf Lebenszeit"],
+  "Zikru Premium : abonnement annuel ou achat à vie. Le prix, la devise et la durée sont ceux du magasin, affichés avant le paiement.": [
+    "Zikru Premium: annual subscription or lifetime purchase. The price, currency and length are those of the store, shown before payment.",
+    "ذكرو بريميوم: اشتراك سنوي أو شراء مدى الحياة. السعر والعملة والمدة هي التي يعرضها المتجر قبل الدفع.",
+    "Zikru Premium: Jahresabonnement oder Kauf auf Lebenszeit. Preis, Währung und Laufzeit kommen vom Store und werden vor der Zahlung angezeigt.",
   ],
-  "Zikru Premium : 15 CHF, achat unique à vie. Ce n’est pas un abonnement.": [
-    "Zikru Premium: CHF 15, a one-time lifetime purchase. It is not a subscription.",
-    "ذكرو بريميوم: ١٥ فرنكًا سويسريًا، شراء واحد مدى الحياة. هذا ليس اشتراكًا.",
-    "Zikru Premium: 15 CHF, einmaliger Kauf auf Lebenszeit. Kein Abonnement.",
+  "L’abonnement annuel se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période. Vous pouvez le résilier dans les abonnements du magasin.": [
+    "The annual subscription renews automatically unless cancelled at least 24 hours before the end of the period. You can cancel it in the store’s subscriptions.",
+    "يتجدد الاشتراك السنوي تلقائيًا ما لم يُلغَ قبل 24 ساعة على الأقل من نهاية المدة. يمكنك إلغاؤه من اشتراكات المتجر.",
+    "Das Jahresabonnement verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Periodenende gekündigt wird. Sie können es in den Abonnements des Stores kündigen.",
   ],
+  "L’achat à vie est un seul paiement, sans renouvellement.": [
+    "The lifetime purchase is a single payment, with no renewal.",
+    "الشراء مدى الحياة دفعة واحدة، بلا تجديد.",
+    "Der Kauf auf Lebenszeit ist eine einmalige Zahlung, ohne Verlängerung.",
+  ],
+  "Chargement du prix…": ["Loading the price…", "جارٍ تحميل السعر…", "Preis wird geladen…"],
+  "Le prix n’est pas disponible. Aucun montant n’est affiché tant que le magasin ne l’a pas confirmé.": [
+    "The price is unavailable. No amount is shown until the store has confirmed it.",
+    "السعر غير متاح. لا يُعرض أي مبلغ حتى يؤكده المتجر.",
+    "Der Preis ist nicht verfügbar. Es wird kein Betrag angezeigt, solange der Store ihn nicht bestätigt hat.",
+  ],
+  "Seules les offres confirmées par le magasin sont proposées.": [
+    "Only offers confirmed by the store are shown.",
+    "لا تُعرض إلا العروض التي أكدها المتجر.",
+    "Es werden nur Angebote angezeigt, die der Store bestätigt hat.",
+  ],
+  "Abonnement d’un an": ["One-year subscription", "اشتراك لمدة سنة", "Abonnement für ein Jahr"],
+  "Abonnement d’un mois": ["One-month subscription", "اشتراك لمدة شهر", "Abonnement für einen Monat"],
+  "Achat à vie, sans renouvellement": ["Lifetime purchase, no renewal", "شراء مدى الحياة، بلا تجديد", "Kauf auf Lebenszeit, ohne Verlängerung"],
+  "Période confirmée par le magasin : {period}": [
+    "Period confirmed by the store: {period}",
+    "المدة التي أكدها المتجر: {period}",
+    "Vom Store bestätigte Laufzeit: {period}",
+  ],
+  "Acheter Premium · {price}": ["Buy Premium · {price}", "شراء بريميوم · {price}", "Premium kaufen · {price}"],
   "La mémorisation du Coran reste entièrement gratuite.": [
     "Quran memorisation stays completely free.",
     "يبقى حفظ القرآن مجانيًا بالكامل.",
@@ -40,15 +65,22 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
   "Restaurer les achats": ["Restore purchases", "استعادة المشتريات", "Käufe wiederherstellen"],
   "Conditions d’utilisation": ["Terms of use", "شروط الاستخدام", "Nutzungsbedingungen"],
   "Acheter Premium": ["Buy Premium", "شراء بريميوم", "Premium kaufen"],
-  "15 CHF, achat unique à vie. L’App Store confirme ce prix dans votre devise. Pas d’abonnement.": [
-    "CHF 15, a one-time lifetime purchase. The App Store confirms this price in your currency. No subscription.",
-    "١٥ فرنكًا سويسريًا، شراء واحد مدى الحياة. يؤكد آب ستور هذا السعر بعملتك. بلا اشتراك.",
-    "15 CHF, einmaliger Kauf auf Lebenszeit. Der App Store bestätigt diesen Preis in Ihrer Währung. Kein Abonnement.",
+  "Gérer l’abonnement": ["Manage subscription", "إدارة الاشتراك", "Abonnement verwalten"],
+  "Gérer l’abonnement sur Google Play": ["Manage subscription on Google Play", "إدارة الاشتراك على Google Play", "Abonnement bei Google Play verwalten"],
+  "Le même compte Apple ouvre Premium sur iPhone, iPad et Apple Watch. Cet achat ne s’ouvre pas sur Android, et un achat Android ne s’ouvre pas ici.": [
+    "The same Apple account unlocks Premium on iPhone, iPad and Apple Watch. This purchase does not open on Android, and an Android purchase does not open here.",
+    "نفس حساب Apple يفتح بريميوم على آيفون وآيباد وساعة Apple. هذا الشراء لا يُفتح على أندرويد، وشراء أندرويد لا يُفتح هنا.",
+    "Dasselbe Apple-Konto schaltet Premium auf iPhone, iPad und Apple Watch frei. Dieser Kauf gilt nicht auf Android, und ein Android-Kauf gilt hier nicht.",
   ],
-  "Premium s’achète dans l’application iOS. Aucun paiement n’est proposé sur le web.": [
-    "Premium is bought in the iOS app. No payment is offered on the web.",
-    "يُشترى بريميوم في تطبيق iOS. لا يُعرض دفع على الويب.",
-    "Premium wird in der iOS-App gekauft. Im Web wird keine Zahlung angeboten.",
+  "Un achat sur ce magasin reste sur vos appareils Android avec le même compte. Il ne s’ouvre pas sur un autre magasin, et un achat passé ailleurs ne s’ouvre pas ici.": [
+    "A purchase on this store stays on your Android devices with the same account. It does not open on another store, and a purchase made elsewhere does not open here.",
+    "يبقى الشراء في هذا المتجر على أجهزة أندرويد بنفس الحساب. لا يُفتح في متجر آخر، والشراء الذي تم في مكان آخر لا يُفتح هنا.",
+    "Ein Kauf in diesem Store bleibt mit demselben Konto auf Ihren Android-Geräten. Er gilt nicht in einem anderen Store, und ein anderswo getätigter Kauf gilt hier nicht.",
+  ],
+  "Les achats ne sont pas encore proposés sur ce magasin. Le téléchargement et le reste de l’application restent gratuits.": [
+    "Purchases are not offered on this store yet. The download and the rest of the app stay free.",
+    "المشتريات غير معروضة بعد في هذا المتجر. يبقى التنزيل وباقي التطبيق مجانيين.",
+    "Käufe werden in diesem Store noch nicht angeboten. Der Download und der Rest der App bleiben kostenlos.",
   ],
   "Achat en attente d’approbation.": ["Purchase waiting for approval.", "الشراء بانتظار الموافقة.", "Kauf wartet auf Genehmigung."],
   "Achat annulé. Aucun changement.": ["Purchase cancelled. Nothing changed.", "أُلغي الشراء. لا تغيير.", "Kauf abgebrochen. Nichts hat sich geändert."],
@@ -63,6 +95,11 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
     "No Premium purchase to restore for this Apple account.",
     "لا يوجد شراء بريميوم لاستعادته لهذا الحساب من Apple.",
     "Kein Premium-Kauf für dieses Apple-Konto zum Wiederherstellen.",
+  ],
+  "Aucun achat Premium à restaurer pour ce compte du magasin.": [
+    "No Premium purchase to restore for this store account.",
+    "لا يوجد شراء بريميوم لاستعادته لحساب هذا المتجر.",
+    "Kein Premium-Kauf für dieses Store-Konto zum Wiederherstellen.",
   ],
   "Supprimer ce groupe ?": ["Delete this group?", "حذف هذه المجموعة؟", "Diese Gruppe löschen?"],
   "Les membres quittent ce groupe. Leurs zikrs personnels et les compteurs de leurs autres objectifs ne sont pas effacés.": [
@@ -100,30 +137,50 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
     "Eine Gruppe zu erstellen gehört zu Zikru Premium.",
   ],
   "Conditions d’utilisation de Zikru Premium": ["Zikru Premium terms of use", "شروط استخدام ذكرو بريميوم", "Nutzungsbedingungen für Zikru Premium"],
-  "Zikru Premium est un achat intégré unique, à vie, traité par Apple. Zikru ne reçoit pas votre carte bancaire.": [
-    "Zikru Premium is a one-time lifetime in-app purchase, processed by Apple. Zikru does not receive your card.",
-    "ذكرو بريميوم شراء داخل التطبيق لمرة واحدة مدى الحياة، تعالجه Apple. لا يتلقى ذكرو بطاقتك.",
-    "Zikru Premium ist ein einmaliger In-App-Kauf auf Lebenszeit, abgewickelt von Apple. Zikru erhält Ihre Karte nicht.",
+  "Zikru Premium est un abonnement annuel ou un achat à vie, traité par Apple. Zikru ne reçoit pas votre carte bancaire.": [
+    "Zikru Premium is an annual subscription or a lifetime purchase, processed by Apple. Zikru does not receive your card.",
+    "ذكرو بريميوم اشتراك سنوي أو شراء مدى الحياة، تعالجه Apple. لا يتلقى ذكرو بطاقتك.",
+    "Zikru Premium ist ein Jahresabonnement oder ein Kauf auf Lebenszeit, abgewickelt von Apple. Zikru erhält Ihre Karte nicht.",
+  ],
+  "Zikru Premium est un abonnement annuel ou un achat à vie, traité par Google Play lorsque les achats sont ouverts. Zikru ne reçoit pas votre carte bancaire.": [
+    "Zikru Premium is an annual subscription or a lifetime purchase, processed by Google Play when purchases are open. Zikru does not receive your card.",
+    "ذكرو بريميوم اشتراك سنوي أو شراء مدى الحياة، تعالجه Google Play عندما تكون المشتريات مفتوحة. لا يتلقى ذكرو بطاقتك.",
+    "Zikru Premium ist ein Jahresabonnement oder ein Kauf auf Lebenszeit, abgewickelt von Google Play, sobald Käufe offen sind. Zikru erhält Ihre Karte nicht.",
+  ],
+  "Les conditions de Google Play s’appliquent à l’achat.": [
+    "Google Play terms apply to the purchase.",
+    "تسري شروط Google Play على الشراء.",
+    "Für den Kauf gelten die Bedingungen von Google Play.",
   ],
   "Il débloque seulement la création de zikrs personnels et la création de groupes. Le reste de l’application reste gratuit.": [
     "It unlocks only creating personal zikrs and creating groups. The rest of the app stays free.",
     "يفتح فقط إنشاء الأذكار الشخصية وإنشاء المجموعات. يبقى باقي التطبيق مجانيًا.",
     "Es schaltet nur das Erstellen persönlicher Zikrs und von Gruppen frei. Der Rest der App bleibt kostenlos.",
   ],
-  "Vous pouvez restaurer cet achat sur vos appareils avec le même compte Apple, depuis l’écran Premium.": [
-    "You can restore this purchase on your devices with the same Apple account, from the Premium screen.",
-    "يمكنك استعادة هذا الشراء على أجهزتك بنفس حساب Apple، من شاشة بريميوم.",
-    "Sie können diesen Kauf auf Ihren Geräten mit demselben Apple-Konto über den Premium-Bildschirm wiederherstellen.",
+  "Vous pouvez restaurer cet achat sur iPhone, iPad et Apple Watch avec le même compte Apple, depuis l’écran Premium.": [
+    "You can restore this purchase on iPhone, iPad and Apple Watch with the same Apple account, from the Premium screen.",
+    "يمكنك استعادة هذا الشراء على آيفون وآيباد وساعة Apple بنفس حساب Apple، من شاشة بريميوم.",
+    "Sie können diesen Kauf auf iPhone, iPad und Apple Watch mit demselben Apple-Konto über den Premium-Bildschirm wiederherstellen.",
+  ],
+  "Lorsque les achats sont ouverts, vous pouvez restaurer cet achat sur vos appareils Android avec le même compte, depuis l’écran Premium.": [
+    "When purchases are open, you can restore this purchase on your Android devices with the same account, from the Premium screen.",
+    "عندما تكون المشتريات مفتوحة، يمكنك استعادة هذا الشراء على أجهزة أندرويد بنفس الحساب، من شاشة بريميوم.",
+    "Sobald Käufe offen sind, können Sie diesen Kauf auf Ihren Android-Geräten mit demselben Konto über den Premium-Bildschirm wiederherstellen.",
   ],
   "Le contrat de licence standard d’Apple s’applique à l’application.": [
     "Apple’s standard licence agreement applies to the app.",
     "تسري اتفاقية ترخيص Apple القياسية على التطبيق.",
     "Apples Standard-Lizenzvertrag gilt für die App.",
   ],
-  "Éditeur : Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Suisse.": [
-    "Publisher: Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Switzerland.",
-    "الناشر: محمد الحبيب با، Chemin de la Suettaz 17، 1008 Prilly، سويسرا.",
-    "Herausgeber: Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Schweiz.",
+  "Éditeur : Mohamed El Habib Ba, Suisse.": [
+    "Publisher: Mohamed El Habib Ba, Switzerland.",
+    "الناشر: Mohamed El Habib Ba، سويسرا.",
+    "Herausgeber: Mohamed El Habib Ba, Schweiz.",
+  ],
+  "Contact : contact@zikru.app": [
+    "Contact: contact@zikru.app",
+    "للتواصل: contact@zikru.app",
+    "Kontakt: contact@zikru.app",
   ],
   "Enregistrer le nombre": ["Save the count", "حفظ العدد", "Zahl speichern"],
   "Monter": ["Move up", "إلى الأعلى", "Nach oben"],
@@ -139,4 +196,5 @@ export const UI_STRINGS_PREMIUM: Record<string, [en: string, ar: string, de: str
   "Ce qui reste gratuit": ["What stays free", "ما يبقى مجانيًا", "Was kostenlos bleibt"],
   "Politique de confidentialité": ["Privacy policy", "سياسة الخصوصية", "Datenschutz"],
   "Contrat Apple (EULA)": ["Apple agreement (EULA)", "اتفاقية Apple", "Apple-Vertrag (EULA)"],
+  "Même identifiant Apple que sur iPhone": ["Same Apple ID as on iPhone", "نفس معرّف Apple كما على آيفون", "Dieselbe Apple-ID wie auf dem iPhone"],
 };

@@ -53,10 +53,11 @@ Ajusté dans `20261110130000_admin_groupe.sql` (fichier local, non appliqué) : 
    - Type : **Non-Consumable** (non consommable, pas un abonnement).
    - Product ID : `ch.mohamadba.zikru.premium.lifetime` (exactement, sans trait d’union).
    - Reference name : `Zikru Premium lifetime`.
-   - Prix : palier **CHF 15** (achat unique à vie, pas un abonnement ; le palier Apple le plus proche si 15 n’existe pas tel quel). Les textes publics de l’app et de la fiche disent 15 CHF à vie. Disponibilité : tous les pays.
+   - Prix : palier choisi par Mohamed dans App Store Connect. L’app et les textes publics n’écrivent aucun montant : ils affichent le prix renvoyé par le magasin. Disponibilité : tous les pays.
+   - Abonnement annuel : produit `ch.mohamadba.zikru.premium.annual`, à créer seulement si Mohamed le confirme. Tant qu’il n’existe pas, l’écran n’invente pas de prix.
    - Localisations au minimum français et anglais : nom « Zikru Premium », description « Achat unique à vie : créer ses zikrs et ses groupes. Le reste de Zikru reste gratuit. »
    - Capture d’examen : écran Premium (prix, ce qui est inclus, Restaurer, liens confidentialité et conditions).
-4. Confidentialité de l’app : ajouter **Purchases / Purchase History**, lié à l’utilisateur = Non, suivi = Non, finalité = Fonctionnalité de l’app. Politique : la page confidentialité (section Achats).
+4. Confidentialité de l’app : **ne pas** cocher Purchase History. Le reçu StoreKit reste sur l’appareil et n’est pas envoyé aux serveurs Zikru (`src/lib/premium-store.native.ts`, politique §13, manifeste `app.json`).
 5. Ne pas lancer `eas build` ni `eas submit` tant que ce produit n’existe pas dans App Store Connect.
 
 ## Essai sandbox (notes de révision)

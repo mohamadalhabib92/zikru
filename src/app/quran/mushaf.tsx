@@ -43,7 +43,7 @@ const MushafPage = memo(function MushafPage({ page, width, height, pal, size, li
   const gi = start;
   return (
     <View style={{ width, height }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 140, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 140, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
           <Text style={{ color: pal.muted, fontSize: 12, fontWeight: '700' }}>{L('Juz’ {j} · Hizb {h}', { j: juzOfIndex(gi), h: hizbOfIndex(gi) })}</Text>
           <Text style={{ color: pal.muted, fontSize: 12, fontWeight: '700' }}>{SURAHS[fromIndex(gi)[0] - 1][2]}</Text>

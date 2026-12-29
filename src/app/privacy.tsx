@@ -1,10 +1,11 @@
 import { Stack } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { policyLang, type PolicyLang } from '@/lib/privacy';
 import { POLICY } from '@/lib/privacy-policy';
+import { linesVisibleOn, storeFamily } from '@/lib/premium-billing';
 import { useSettings } from '@/lib/settings';
 import { Screen } from '@/ui/kit';
 import { brand as b } from '@/ui/theme';
@@ -16,6 +17,7 @@ export default function PrivacyScreen() {
   const { s } = useSettings();
   const [lang, setLang] = useState<PolicyLang>(policyLang(s.lang));
   const pol = POLICY[lang];
+  const family = storeFamily(Platform.OS);
   const rtl = lang === 'ar';
   const dir = { textAlign: rtl ? ('right' as const) : ('left' as const), writingDirection: rtl ? ('rtl' as const) : ('ltr' as const) };
   return (
@@ -39,12 +41,12 @@ export default function PrivacyScreen() {
           <Text accessibilityRole="header" style={[{ color: b.ink, fontSize: 17, fontWeight: '800', marginBottom: 6 }, dir]}>
             {sec.h}
           </Text>
-          {sec.p?.map((x) => (
+          {linesVisibleOn(sec.p ?? [], family).map((x) => (
             <Text key={x} selectable style={[{ color: b.ink, lineHeight: 21, marginBottom: 6 }, dir]}>
               {x}
             </Text>
           ))}
-          {sec.li?.map((x) => (
+          {linesVisibleOn(sec.li ?? [], family).map((x) => (
             <View key={x} style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 8, marginBottom: 6 }}>
               <Text style={{ color: b.green }}>•</Text>
               <Text selectable style={[{ color: b.ink, lineHeight: 21, flex: 1 }, dir]}>

@@ -34,7 +34,7 @@ const fr: PrivacyText = {
   ai_intro: 'Bilal est un assistant d’intelligence artificielle. Pour vous répondre, vos messages doivent quitter votre téléphone.',
   ai_points: [
     'Envoyé : vos messages et les 12 derniers échanges de la conversation. Votre identifiant de compte sert seulement au quota journalier sur notre serveur et n’est pas transmis au fournisseur d’IA.',
-    'Destinataire : notre serveur Supabase à Zurich (Suisse), qui transmet le texte au fournisseur d’IA Anthropic PBC (Claude), aux États-Unis.',
+    'Destinataire : notre serveur Supabase à Zurich (Suisse), qui transmet le texte au fournisseur d’IA Anthropic PBC (Claude), aux États-Unis. Si le serveur est configuré autrement, le destinataire peut être OpenAI, également aux États-Unis.',
     'Zikru n’enregistre pas vos messages sur ses serveurs (seulement un compteur d’utilisation). Anthropic les supprime en principe sous 30 jours et ne les utilise pas pour entraîner ses modèles.',
     'La conversation reste enregistrée sur votre appareil ; vous pouvez l’effacer à tout moment.',
     'N’indiquez pas de données de santé, d’adresse ou d’informations permettant de vous identifier. Bilal n’est ni un savant ni un médecin.',
@@ -68,7 +68,7 @@ const en: PrivacyText = {
   ai_intro: 'Bilal is an artificial-intelligence assistant. To answer you, your messages have to leave your phone.',
   ai_points: [
     'Sent: your messages and the last 12 turns of the conversation. Your account ID is only used for the daily quota on our server and is not passed to the AI provider.',
-    'Recipient: our Supabase server in Zurich (Switzerland), which forwards the text to the AI provider Anthropic PBC (Claude), in the United States.',
+    'Recipient: our Supabase server in Zurich (Switzerland), which forwards the text to the AI provider Anthropic PBC (Claude), in the United States. If the server is configured otherwise, the recipient may be OpenAI, also in the United States.',
     'Zikru does not store your messages on its servers (only a usage counter). Anthropic normally deletes them within 30 days and does not use them to train its models.',
     'The conversation stays saved on your device; you can erase it at any time.',
     'Do not share health data, your address or anything that identifies you. Bilal is neither a scholar nor a doctor.',
@@ -102,7 +102,7 @@ const ar: PrivacyText = {
   ai_intro: 'بلال مساعد يعمل بالذكاء الاصطناعي. لكي يجيبك، يجب أن تُرسَل رسائلك خارج هاتفك.',
   ai_points: [
     'ما يُرسَل: رسائلك وآخر 12 رسالة من المحادثة. أما معرّف حسابك فيُستعمل فقط لحساب الحصة اليومية على خادمنا ولا يُنقَل إلى مزوّد الذكاء الاصطناعي.',
-    'إلى من: خادمنا لدى Supabase في زيورخ (سويسرا)، الذي ينقل النص إلى مزوّد الذكاء الاصطناعي Anthropic PBC (Claude) في الولايات المتحدة.',
+    'إلى من: خادمنا لدى Supabase في زيورخ (سويسرا)، الذي ينقل النص إلى مزوّد الذكاء الاصطناعي Anthropic PBC (Claude) في الولايات المتحدة. وإذا ضُبط الخادم بخلاف ذلك، فقد يكون المستلم OpenAI في الولايات المتحدة أيضًا.',
     'لا يحفظ ذكرو رسائلك على خوادمه (سوى عدّاد للاستخدام). وتحذفها Anthropic عادةً خلال 30 يومًا ولا تستعملها لتدريب نماذجها.',
     'تبقى المحادثة محفوظة على جهازك، ويمكنك مسحها في أي وقت.',
     'لا تذكر بيانات صحية أو عنوانك أو ما يدلّ على هويتك. بلال ليس عالِمًا ولا طبيبًا.',

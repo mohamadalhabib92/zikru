@@ -1,6 +1,9 @@
+import { Redirect } from 'expo-router';
+import { internalToolsVisible } from '@/lib/internal-routes';
+import { L } from '@/lib/l10n';
 import { Body, Card, H1, H2, Muted, Screen, Spacer } from '@/ui/kit';
 
-/** Résumé de l'audit Phase 0 (détail complet : docs/AUDIT.md). */
+/** Résumé de l’audit interne (détail complet : docs/AUDIT.md). Écran hors version store. */
 const ITEMS: [string, string][] = [
   ['Source', 'Code Vibecode d’origine indisponible : reconstruction complète. L’audit porte sur la spec et sur cette base.'],
   ['Hijri', 'Risque initial : plusieurs conversions (Intl, librairies). Correctif : une seule source (src/lib/hijri.ts) + 11 auto-tests (npm test).'],
@@ -15,9 +18,10 @@ const ITEMS: [string, string][] = [
 ];
 
 export default function Audit() {
+  if (!internalToolsVisible()) return <Redirect href="/settings" />;
   return (
     <Screen>
-      <H1>Audit — Phase 0</H1>
+      <H1>{L('Audit interne')}</H1>
       <Muted>Problèmes → correctifs appliqués</Muted>
       <Spacer />
       {ITEMS.map(([k, v]) => (

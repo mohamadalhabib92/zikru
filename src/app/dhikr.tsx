@@ -23,7 +23,7 @@ export default function Dhikr() {
   const known = raw === 'fr' || raw === 'en' || raw === 'de' || raw === 'ff' || raw === 'wo' || raw === 'ar';
   const tl = (known ? raw : 'fr') as 'fr' | 'en' | 'de' | 'ff' | 'wo' | 'ar';
   return (
-    <Screen>
+    <Screen reading>
       <Eyebrow>{tr.dhikr_title}</Eyebrow>
       {isPending(s.lang) ? <Notice tone="warning" title={tr.translation_pending} text="Interface affichée en français en attendant." /> : null}
       <Spacer h={8} />

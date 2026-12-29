@@ -66,7 +66,7 @@ Titre lu : {t}	Heading read: {t}	العنوان المقروء: {t}
 Voir la page {n}	View page {n}	عرض الصفحة {n}
 Vérifiez chaque étape avec la page source. Ce programme restera personnel : il n’est pas validé par Zikru ni par une voie.	Check each step against the source page. This programme stays personal: it is not validated by Zikru or by any path.	تحقّق من كل خطوة مقابل الصفحة المصدر. يبقى هذا البرنامج شخصيًا: لم يعتمده ذكرو ولا أي طريقة.
 formule à choisir	formula to choose	صيغة يجب اختيارها
-nombre à confirmer	number to confirm	عدد يجب تأكيده
+nombre à vérifier	number to check	عدد للمراجعة
 nombre à préciser	number needed	عدد مطلوب
 non utilisée	not used	غير مستخدمة
 texte manquant	missing text	نص ناقص

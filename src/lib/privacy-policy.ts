@@ -9,21 +9,28 @@ import type { PolicyLang } from './privacy';
 export type PolicySection = { id: string; h: string; p?: string[]; li?: string[] };
 export type Policy = { title: string; updated: string; lead: string; sections: PolicySection[]; prevails?: string };
 
-export const POLICY_UPDATED = '2026-11-10';
-export const CONTROLLER = 'Mohamed El Habib Ba, Chemin de la Suettaz 17, 1008 Prilly, Suisse';
+export const POLICY_UPDATED = '2026-12-28';
+export const PUBLISHER_NAME = 'Mohamed El Habib Ba';
+export const PUBLIC_CONTACT = 'contact@zikru.app';
+/** Identité publique : nom exact + pays, sans adresse postale. */
+export const CONTROLLER: Record<PolicyLang, string> = {
+  fr: 'Mohamed El Habib Ba, Suisse',
+  en: 'Mohamed El Habib Ba, Switzerland',
+  ar: 'Mohamed El Habib Ba، سويسرا',
+};
 
 const fr: Policy = {
   title: 'Politique de confidentialité de Zikru',
-  updated: 'Dernière mise à jour : 10 novembre 2026 (version 1.0.30)',
+  updated: 'Dernière mise à jour : 28 décembre 2026 (version 1.0.30)',
   lead: 'Zikru fonctionne sans compte et sans publicité. Sans compte, vos compteurs, réglages et lectures restent sur votre appareil. Certaines fonctions facultatives envoient des données à des serveurs : elles sont décrites ci-dessous, une par une, et les plus sensibles ne s’activent qu’avec votre accord explicite.',
   sections: [
     {
       id: 'controller',
       h: '1. Responsable du traitement',
       p: [
-        `${CONTROLLER}.`,
+        `${CONTROLLER.fr}.`,
         'Une société Zikru est en cours de création ; lorsqu’elle reprendra l’application, cette politique sera mise à jour et vous en serez informé dans l’app.',
-        'Contact pour toute question ou demande liée à vos données (accès, rectification, suppression, opposition) : par e-mail à mohamadalhabib@live.com, par courrier à l’adresse ci-dessus, ou via la page d’assistance https://mohamadalhabib92.github.io/zikru/support/ (n’y publiez pas de données personnelles : nous vous recontacterons en privé).',
+        'Contact pour toute question ou demande liée à vos données (accès, rectification, suppression, opposition) : par e-mail à contact@zikru.app, ou via la page d’assistance https://mohamadalhabib92.github.io/zikru/support/ (n’y publiez pas de données personnelles : nous vous recontacterons en privé).',
       ],
     },
     {
@@ -33,7 +40,7 @@ const fr: Policy = {
         'Compteurs de dhikr, wird, objectifs, historique de lecture, favoris, mémorisation, réglages, lieu choisi : stockés uniquement sur l’appareil (ou dans le navigateur pour la version web).',
         'Horaires de prière, qibla et calendrier hégirien : calculés sur l’appareil, sans connexion.',
         'Conversation avec Bilal : enregistrée sur l’appareil (40 derniers messages), effaçable à tout moment.',
-        'Notifications : programmées localement par votre téléphone ; Zikru n’utilise aucun serveur de notifications push.',
+        'Rappels de prière et d’adhkar : programmés localement par votre téléphone. Les versions publiées n’activent pas les notifications push de groupe. Si ces notifications sont activées plus tard, un jeton d’appareil est enregistré chez Supabase et Expo (exp.host) n’envoie que « Nouveau message » et le nom du groupe, jamais le texte.',
         'Bluetooth : Zikru se connecte seulement au compteur de dhikr que vous choisissez, pour lire les pressions. L’identifiant de l’appareil est mémorisé sur le téléphone. Le Bluetooth n’est pas utilisé pour vous localiser.',
       ],
     },
@@ -55,10 +62,10 @@ const fr: Policy = {
         'Données : adresse e-mail ; nom affiché (par défaut, la partie de l’e-mail avant « @ », modifiable) ; identifiant de compte ; indicateur « profil enfant » géré par le serveur ; familles et cercles dont vous êtes membre, invitations ; messages d’encouragement que vous envoyez ; sessions et compteurs de dhikr partagés, objectifs communs, événements du calendrier familial, préférences de partage.',
         'Ces données peuvent révéler votre pratique religieuse : ce sont des données sensibles (art. 5 let. c nLPD, art. 9 RGPD). Nous ne les traitons qu’avec votre consentement explicite, pour faire fonctionner ces fonctions, et seuls les membres que vous rejoignez y ont accès (règles d’accès au niveau de la base de données).',
         'Hébergement : Supabase (Supabase Inc., États-Unis, sous-traitant), base de données hébergée à Zurich (Suisse, région eu-central-2). L’e-mail de connexion est envoyé par le service d’authentification de Supabase.',
-        'Votre session de connexion est conservée sur l’appareil pour vous éviter de vous reconnecter ; elle est effacée à la déconnexion.',
+        'Votre session de connexion est conservée sur l’appareil pour vous éviter de vous reconnecter ; elle est effacée à la déconnexion. Sur téléphone, elle est rangée dans le trousseau sécurisé (Keychain iOS, Keystore Android), pas en clair. Pour créer ou rejoindre un cercle, la date de naissance est demandée : les cercles sont réservés aux personnes de 16 ans ou plus. Cette date n’est pas montrée aux autres membres.',
         'Messages d’encouragement et sessions : chiffrés en transit et accessibles aux seuls membres concernés ; ils ne sont pas encore chiffrés de bout en bout (prévu). Les liens sont refusés et un filtre de base écarte les insultes graves. Un enfant n’échange par défaut qu’avec ses parents, et un parent peut tout couper.',
         'Appels de groupe (audio / vidéo, quand ils sont disponibles) : seuls les membres du groupe peuvent rejoindre un appel. Le son et l’image passent en temps réel par un serveur LiveKit que nous hébergeons en Europe (logiciel libre, pas un nuage aux États-Unis). Ce serveur reçoit votre identifiant de compte, votre nom affiché et votre adresse IP le temps de l’appel. Les appels sont chiffrés en transit, pas encore de bout en bout, et ne sont jamais enregistrés par Zikru. Le micro et la caméra restent éteints tant que vous ne les ouvrez pas. Zikru garde seulement la trace technique de votre entrée (heure, groupe, vidéo oui/non) pour limiter les abus. Un enfant n’appelle qu’au sein de sa famille, avec les mêmes règles que la discussion, et la vidéo demande l’accord d’un parent. Dans une classe, la vidéo mixte reste fermée tant que l’enseignant ne l’ouvre pas.',
-        'Sécurité et modération : vous pouvez signaler un contenu ou une personne et bloquer quelqu’un. Un signalement transmet à l’équipe Zikru une copie du contenu signalé, votre identifiant, le motif et votre précision ; la personne signalée n’en est pas informée. Des compteurs techniques limitent les abus (envois, invitations, essais de code). Contact modération : mohamadalhabib@live.com.',
+        'Sécurité et modération : vous pouvez signaler un contenu ou une personne et bloquer quelqu’un. Un signalement transmet à l’équipe Zikru une copie du contenu signalé, votre identifiant, le motif et votre précision ; la personne signalée n’en est pas informée. Des compteurs techniques limitent les abus (envois, invitations, essais de code). Contact modération : contact@zikru.app.',
       ],
     },
     {
@@ -66,7 +73,7 @@ const fr: Policy = {
       h: '5. Bilal, l’assistant IA (facultatif)',
       li: [
         'Avant le premier message, Zikru vous demande votre consentement explicite ; vous pouvez le retirer dans Réglages › Confidentialité. Sans consentement, rien n’est envoyé et la réflexion du jour vient de la sélection locale.',
-        'Envoyé : vos messages et les 12 derniers échanges de la conversation (ou, pour la réflexion du jour, seulement le moment de la journée). Ils passent par notre fonction serveur Supabase (Zurich) puis sont transmis au fournisseur d’IA Anthropic PBC (modèle Claude), aux États-Unis.',
+        'Envoyé : vos messages et les 12 derniers échanges de la conversation (ou, pour la réflexion du jour, seulement le moment de la journée). Ils passent par notre fonction serveur Supabase (Zurich) puis sont transmis au fournisseur d’IA Anthropic PBC (modèle Claude), aux États-Unis. Si le serveur est configuré autrement, la même fonction peut transmettre le texte à OpenAI (api.openai.com), également aux États-Unis ; un changement de fournisseur redemande votre consentement.',
         'Votre identifiant de compte sert uniquement au quota journalier (un compteur par jour) et n’est pas transmis à Anthropic. Zikru n’enregistre pas le contenu des messages sur ses serveurs.',
         'Selon Anthropic, les contenus reçus par son API sont supprimés en principe sous 30 jours (plus longtemps seulement en cas d’abus signalé ou d’obligation légale) et ne servent pas à entraîner ses modèles.',
         'Si nous changeons de fournisseur d’IA, cette politique sera mise à jour et votre consentement sera redemandé.',
@@ -77,7 +84,7 @@ const fr: Policy = {
       id: 'content',
       h: '6. Contenus coraniques, audio et recherche',
       li: [
-        'Le texte arabe du Coran est intégré à l’app, ainsi que la traduction anglaise de Marmaduke Pickthall (1930, domaine public). Les autres traductions encore proposées se téléchargent depuis api.alquran.cloud. quranenc.com n’est pas contacté dans la version App Store tant que la licence de ces éditions n’est pas confirmée. Le tafsir encore proposé vient d’api.alquran.cloud ou d’api.quran.com. La récitation du récitateur choisi se télécharge après l’ouverture depuis everyayah.com (secours cdn.islamic.network), en Wi-Fi sauf réglage contraire, et n’entre pas dans la sauvegarde iCloud. mp3quran.net reste une source citée pour l’audio. La voix d’adhan choisie est soit un enregistrement déjà dans l’app, soit lue depuis upload.wikimedia.org. L’écran verrouillé n’utilise qu’un son court déjà inclus dans l’app, pas le fichier complet. Les crédits sont sur l’écran des licences des sons.',
+        'Le texte arabe du Coran est intégré à l’app, ainsi que la traduction anglaise de Marmaduke Pickthall (1930, domaine public). Dans la version store, seules ces deux sources de sens sont proposées. Les autres traductions restent dans le dépôt et dans les builds internes ; elles se téléchargent depuis api.alquran.cloud hors version store. quranenc.com n’est pas contacté dans la version publiée tant que la licence de ces éditions n’est pas confirmée. Le tafsir n’est pas proposé dans la version store tant que la licence n’est pas confirmée ; hors store il vient d’api.alquran.cloud ou d’api.quran.com. La récitation n’est pas proposée dans la version store tant que la licence des enregistrements n’est pas confirmée ; hors store, le récitateur choisi se télécharge après l’ouverture depuis everyayah.com (secours cdn.islamic.network), en Wi-Fi sauf réglage contraire, et n’entre pas dans la sauvegarde iCloud. L’audio d’al-Kahf est lu depuis cdn.mp3quran.net (secours cdn.islamic.network). La voix d’adhan choisie est soit un enregistrement déjà dans l’app, soit lue depuis upload.wikimedia.org ; une adresse EXPO_PUBLIC_ADHAN_AUDIO_URL, si elle est renseignée au build, est aussi contactée. Si vous ajoutez un lien audio dans Musique spirituelle, l’appareil lit ce fichier depuis l’adresse que vous indiquez. L’écran verrouillé n’utilise qu’un son court déjà inclus dans l’app, pas le fichier complet. Les crédits sont sur l’écran des licences des sons.',
         'Ces serveurs reçoivent, comme tout site web, votre adresse IP et l’élément demandé ; pour la recherche en ligne, le texte recherché. Aucun identifiant de compte ne leur est transmis.',
         'Le site web et la version web (PWA) sont hébergés par GitHub Pages (GitHub Inc., États-Unis), qui enregistre des journaux techniques (dont l’adresse IP) pour la sécurité.',
       ],
@@ -122,7 +129,7 @@ const fr: Policy = {
       li: [
         'Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur portabilité, vous opposer à un traitement ou retirer un consentement à tout moment (sans effet sur la licéité passée).',
         'Effacement : directement dans l’app (Communauté › Supprimer mon compte). Consentements : Réglages › Confidentialité.',
-        'Pour les autres demandes, écrivez à mohamadalhabib@live.com (section 1) ; nous répondons dans un délai de 30 jours.',
+        'Pour les autres demandes, écrivez à contact@zikru.app (section 1) ; nous répondons dans un délai de 30 jours.',
         'Vous pouvez porter plainte auprès du Préposé fédéral à la protection des données et à la transparence (PFPDT, www.edoeb.admin.ch) ou, dans l’Union européenne, auprès de l’autorité de contrôle de votre pays.',
       ],
     },
@@ -135,9 +142,11 @@ const fr: Policy = {
       id: 'purchases',
       h: '13. Achats intégrés',
       li: [
-        'Zikru Premium est un achat unique, à vie, traité par Apple (App Store). Le même type d’achat pourra plus tard passer par Google Play. Zikru ne reçoit ni numéro de carte ni coordonnées bancaires.',
+        'Zikru Premium est un abonnement annuel ou un achat à vie. Le prix, la devise et la durée sont ceux du magasin, affichés avant le paiement. Zikru ne reçoit ni numéro de carte ni coordonnées bancaires.',
         'L’application mémorise sur l’appareil que Premium est débloqué (identifiant du produit et identifiant de transaction), pour que l’accès reste disponible hors ligne. Dans cette version, ce reçu n’est pas envoyé aux serveurs de Zikru.',
-        'Apple conserve l’historique d’achat selon ses propres règles. Cet achat sert uniquement à débloquer la création de zikrs personnels et de groupes. Il n’est pas utilisé pour la publicité ni pour le pistage.',
+        'Le magasin conserve l’historique d’achat selon ses propres règles. Cet achat sert uniquement à débloquer la création de zikrs personnels et de groupes. Il n’est pas utilisé pour la publicité ni pour le pistage.',
+        'Sur iPhone, iPad et Apple Watch, le même compte Apple partage l’achat. Il est traité par Apple. Il ne s’ouvre pas sur Android. L’abonnement annuel se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période, depuis https://apps.apple.com/account/subscriptions. L’achat à vie ne se renouvelle pas.',
+        'Sur Android, les achats ne sont pas encore proposés. Lorsqu’ils le seront, le prix, la devise et la durée viendront de Google Play, avant le paiement. Un achat sur ce magasin ne s’ouvre pas sur un autre magasin, et un achat passé ailleurs ne s’ouvre pas ici. L’abonnement annuel se renouvellera automatiquement, sauf résiliation au moins 24 heures avant la fin de la période. L’achat à vie ne se renouvelle pas.',
       ],
     },
     {
@@ -150,16 +159,16 @@ const fr: Policy = {
 
 const en: Policy = {
   title: 'Zikru privacy policy',
-  updated: 'Last updated: 10 November 2026 (version 1.0.30)',
+  updated: 'Last updated: 28 December 2026 (version 1.0.30)',
   lead: 'Zikru works without an account and without ads. Without an account, your counters, settings and reading stay on your device. Some optional features send data to servers: each is described below, and the most sensitive ones only turn on with your explicit consent.',
   sections: [
     {
       id: 'controller',
       h: '1. Data controller',
       p: [
-        `${CONTROLLER}.`,
+        `${CONTROLLER.en}.`,
         'A Zikru company is being set up; when it takes over the app, this policy will be updated and you will be told in the app.',
-        'Contact for any question or request about your data (access, correction, deletion, objection): by email at mohamadalhabib@live.com, by post at the address above, or through the support page https://mohamadalhabib92.github.io/zikru/support/ (do not post personal data there: we will get back to you privately).',
+        'Contact for any question or request about your data (access, correction, deletion, objection): by email at contact@zikru.app, or through the support page https://mohamadalhabib92.github.io/zikru/support/ (do not post personal data there: we will get back to you privately).',
       ],
     },
     {
@@ -169,7 +178,7 @@ const en: Policy = {
         'Dhikr counters, wird, goals, reading history, bookmarks, memorisation, settings, chosen place: stored only on the device (or in the browser for the web version).',
         'Prayer times, qibla and Hijri calendar: computed on the device, offline.',
         'Conversation with Bilal: saved on the device (last 40 messages), erasable at any time.',
-        'Notifications: scheduled locally by your phone; Zikru uses no push-notification server.',
+        'Prayer and adhkar reminders: scheduled locally by your phone. Store builds do not turn on group push notifications. If those notifications are enabled later, a device token is stored with Supabase and Expo (exp.host) sends only “New message” and the group name, never the text.',
         'Bluetooth: Zikru only connects to the dhikr counter you choose, to read presses. The device identifier is remembered on the phone. Bluetooth is not used to locate you.',
       ],
     },
@@ -191,10 +200,10 @@ const en: Policy = {
         'Data: email address; display name (by default the part of the email before “@”, editable); account ID; server-managed “child profile” flag; families and circles you belong to, invitations; encouragement messages you send; shared dhikr sessions and counters, shared goals, family calendar events, sharing preferences.',
         'This data may reveal your religious practice: it is sensitive data (Swiss FADP art. 5(c), GDPR art. 9). We only process it with your explicit consent, to run these features, and only the members you join can access it (database-level access rules).',
         'Hosting: Supabase (Supabase Inc., USA, processor), database hosted in Zurich (Switzerland, region eu-central-2). The sign-in email is sent by Supabase’s authentication service.',
-        'Your sign-in session is kept on the device so you do not have to sign in again; it is erased when you sign out.',
+        'Your sign-in session is kept on the device so you do not have to sign in again; it is erased when you sign out. On a phone it is stored in the secure keystore (iOS Keychain, Android Keystore), not in plain text. Creating or joining a circle asks for your date of birth: circles are reserved for people aged 16 or over. This date is not shown to other members.',
         'Encouragement messages and sessions: encrypted in transit and accessible only to the members concerned; they are not yet end-to-end encrypted (planned). Links are refused and a basic filter blocks severe insults. By default a child only exchanges messages with their parents, and a parent can turn messaging off entirely.',
         'Group calls (audio / video, when available): only group members can join a call. Sound and video go in real time through a LiveKit server we host in Europe (open-source software, not a US cloud). That server receives your account ID, display name and IP address for the duration of the call. Calls are encrypted in transit, not yet end-to-end, and are never recorded by Zikru. The microphone and camera stay off until you turn them on. Zikru only keeps a technical record of your joining (time, group, video yes/no) to limit abuse. A child only calls within their family, with the same rules as the discussion, and video requires a parent’s consent. In a class, mixed video stays closed until the teacher opens it.',
-        'Safety and moderation: you can report content or a person and block someone. A report sends the Zikru team a copy of the reported content, your account ID, the reason and your note; the reported person is not told. Technical counters limit abuse (messages, invitations, code attempts). Moderation contact: mohamadalhabib@live.com.',
+        'Safety and moderation: you can report content or a person and block someone. A report sends the Zikru team a copy of the reported content, your account ID, the reason and your note; the reported person is not told. Technical counters limit abuse (messages, invitations, code attempts). Moderation contact: contact@zikru.app.',
       ],
     },
     {
@@ -202,7 +211,7 @@ const en: Policy = {
       h: '5. Bilal, the AI assistant (optional)',
       li: [
         'Before the first message, Zikru asks for your explicit consent; you can withdraw it in Settings › Privacy. Without consent nothing is sent and the daily reflection comes from the built-in selection.',
-        'Sent: your messages and the last 12 turns of the conversation (or, for the daily reflection, only the time of day). They go through our Supabase server function (Zurich) and are then forwarded to the AI provider Anthropic PBC (Claude model), in the United States.',
+        'Sent: your messages and the last 12 turns of the conversation (or, for the daily reflection, only the time of day). They go through our Supabase server function (Zurich) and are then forwarded to the AI provider Anthropic PBC (Claude model), in the United States. If the server is configured otherwise, the same function may forward the text to OpenAI (api.openai.com), also in the United States; a change of provider asks for your consent again.',
         'Your account ID is only used for the daily quota (one counter per day) and is not passed to Anthropic. Zikru does not store message content on its servers.',
         'According to Anthropic, content received by its API is normally deleted within 30 days (longer only for flagged abuse or legal obligations) and is not used to train its models.',
         'If we change AI provider, this policy will be updated and your consent asked again.',
@@ -213,7 +222,7 @@ const en: Policy = {
       id: 'content',
       h: '6. Quran content, audio and search',
       li: [
-        'The Arabic Quran text is built into the app, as is the English translation by Marmaduke Pickthall (1930, public domain). Other translations still offered are downloaded from api.alquran.cloud. quranenc.com is not contacted in the App Store version until those editions’ licence is confirmed. Tafsir still offered comes from api.alquran.cloud or api.quran.com. The chosen reciter is downloaded after the app opens, from everyayah.com (fallback cdn.islamic.network), on Wi-Fi unless a setting says otherwise, and is not included in iCloud backup. mp3quran.net remains a cited audio source. The chosen adhan voice is either a recording already in the app or played from upload.wikimedia.org. The lock screen uses only a short sound already in the app, not the full file. Credits are on the sound-licence screen.',
+        'The Arabic Quran text is built into the app, as is the English translation by Marmaduke Pickthall (1930, public domain). In the store version, only those two meaning sources are offered. Other translations stay in the repository and in internal builds; outside the store version they are downloaded from api.alquran.cloud. quranenc.com is not contacted in the published store build until those editions’ licence is confirmed. Tafsir is not offered in the store version until its licence is confirmed; outside the store it comes from api.alquran.cloud or api.quran.com. Recitation is not offered in the store version until the recording licence is confirmed; outside the store, the chosen reciter is downloaded after the app opens, from everyayah.com (fallback cdn.islamic.network), on Wi-Fi unless a setting says otherwise, and is not included in iCloud backup. Al-Kahf audio is played from cdn.mp3quran.net (fallback cdn.islamic.network). The chosen adhan voice is either a recording already in the app or played from upload.wikimedia.org; an EXPO_PUBLIC_ADHAN_AUDIO_URL address, if set at build time, is also contacted. If you add an audio link in Spiritual music, the device plays that file from the address you enter. The lock screen uses only a short sound already in the app, not the full file. Credits are on the sound-licence screen.',
         'Like any website, these servers receive your IP address and the item requested; for online search, the search text. No account identifier is sent to them.',
         'The website and the web version (PWA) are hosted on GitHub Pages (GitHub Inc., USA), which keeps technical logs (including IP address) for security.',
       ],
@@ -258,7 +267,7 @@ const en: Policy = {
       li: [
         'You can ask to access, correct, erase or port your data, object to processing, or withdraw a consent at any time (without affecting past lawfulness).',
         'Erasure: directly in the app (Community › Delete my account). Consents: Settings › Privacy.',
-        'For other requests, email mohamadalhabib@live.com (section 1); we reply within 30 days.',
+        'For other requests, email contact@zikru.app (section 1); we reply within 30 days.',
         'You can complain to the Swiss Federal Data Protection and Information Commissioner (FDPIC, www.edoeb.admin.ch) or, in the European Union, to your national supervisory authority.',
       ],
     },
@@ -271,9 +280,11 @@ const en: Policy = {
       id: 'purchases',
       h: '13. In-app purchases',
       li: [
-        'Zikru Premium is a one-time lifetime purchase processed by Apple (App Store). The same kind of purchase may later go through Google Play. Zikru does not receive a card number or bank details.',
+        'Zikru Premium is an annual subscription or a lifetime purchase. The price, currency and length are those of the store, shown before payment. Zikru does not receive a card number or bank details.',
         'The app remembers on the device that Premium is unlocked (product identifier and transaction identifier), so access stays available offline. In this version, that receipt is not sent to Zikru’s servers.',
-        'Apple keeps the purchase history under its own rules. The purchase only unlocks creating personal zikrs and creating groups. It is not used for advertising or tracking.',
+        'The store keeps the purchase history under its own rules. The purchase only unlocks creating personal zikrs and creating groups. It is not used for advertising or tracking.',
+        'On iPhone, iPad and Apple Watch, the same Apple account shares the purchase. It is processed by Apple. It does not open on Android. The annual subscription renews automatically unless cancelled at least 24 hours before the end of the period, from https://apps.apple.com/account/subscriptions. The lifetime purchase does not renew.',
+        'On Android, purchases are not offered yet. When they are, the price, currency and length will come from Google Play, before payment. A purchase on this store does not open on another store, and a purchase made elsewhere does not open here. The annual subscription will renew automatically unless cancelled at least 24 hours before the end of the period. The lifetime purchase does not renew.',
       ],
     },
     {
@@ -287,16 +298,16 @@ const en: Policy = {
 
 const ar: Policy = {
   title: 'سياسة الخصوصية لتطبيق ذكرو',
-  updated: 'آخر تحديث: 10 نوفمبر 2026 (الإصدار 1.0.30)',
+  updated: 'آخر تحديث: 28 ديسمبر 2026 (الإصدار 1.0.30)',
   lead: 'يعمل ذكرو بدون حساب وبدون إعلانات. بدون حساب، تبقى عدّاداتك وإعداداتك وقراءتك على جهازك. بعض الميزات الاختيارية ترسل بيانات إلى خوادم: نصفها أدناه واحدةً واحدة، ولا تعمل أكثرها حساسيةً إلا بموافقتك الصريحة.',
   sections: [
     {
       id: 'controller',
       h: '1. المسؤول عن المعالجة',
       p: [
-        `${CONTROLLER}.`,
+        `${CONTROLLER.ar}.`,
         'شركة ذكرو قيد التأسيس؛ وعندما تتولى التطبيق ستُحدَّث هذه السياسة وستُبلَّغ بذلك داخل التطبيق.',
-        'للتواصل بشأن أي سؤال أو طلب يتعلق ببياناتك (الاطلاع، التصحيح، الحذف، الاعتراض): بالبريد الإلكتروني على mohamadalhabib@live.com، أو بالبريد على العنوان أعلاه، أو عبر صفحة الدعم https://mohamadalhabib92.github.io/zikru/support/ (لا تنشر هناك بيانات شخصية: سنتواصل معك بشكل خاص).',
+        'للتواصل بشأن أي سؤال أو طلب يتعلق ببياناتك (الاطلاع، التصحيح، الحذف، الاعتراض): بالبريد الإلكتروني على contact@zikru.app، أو عبر صفحة الدعم https://mohamadalhabib92.github.io/zikru/support/ (لا تنشر هناك بيانات شخصية: سنتواصل معك بشكل خاص).',
       ],
     },
     {
@@ -306,7 +317,7 @@ const ar: Policy = {
         'عدّادات الذكر والوِرد والأهداف وسجل القراءة والمفضلة والحفظ والإعدادات والمكان المختار: تُحفظ على الجهاز فقط (أو في المتصفح للنسخة الويب).',
         'مواقيت الصلاة والقبلة والتقويم الهجري: تُحسَب على الجهاز دون اتصال.',
         'المحادثة مع بلال: تُحفظ على الجهاز (آخر 40 رسالة)، ويمكن مسحها في أي وقت.',
-        'الإشعارات: يجدولها هاتفك محليًا؛ لا يستخدم ذكرو أي خادم للإشعارات.',
+        'تذكيرات الصلاة والأذكار: يجدولها هاتفك محليًا. النسخ المنشورة لا تفعّل إشعارات الدفع للمجموعات. إذا فُعّلت لاحقًا، يُحفظ رمز الجهاز لدى Supabase ويرسل Expo ‏(exp.host) فقط «رسالة جديدة» واسم المجموعة، دون نص الرسالة.',
         'البلوتوث: يتصل ذكرو فقط بعدّاد الذكر الذي تختاره لقراءة الضغطات. ويُحفظ معرّف الجهاز على الهاتف. ولا يُستعمل البلوتوث لتحديد موقعك.',
       ],
     },
@@ -328,10 +339,10 @@ const ar: Policy = {
         'البيانات: البريد الإلكتروني؛ الاسم الظاهر (افتراضيًا الجزء الذي قبل « @ » من البريد، ويمكن تعديله)؛ معرّف الحساب؛ مؤشر «ملف طفل» يديره الخادم؛ العائلات والحلقات التي أنت عضو فيها والدعوات؛ رسائل التشجيع التي ترسلها؛ جلسات وعدّادات الذكر المشتركة والأهداف المشتركة وأحداث التقويم العائلي وتفضيلات المشاركة.',
         'قد تكشف هذه البيانات ممارستك الدينية، فهي بيانات حساسة (المادة 5 ج من القانون السويسري لحماية البيانات، والمادة 9 من اللائحة الأوروبية). لا نعالجها إلا بموافقتك الصريحة لتشغيل هذه الميزات، ولا يطّلع عليها إلا الأعضاء الذين تنضم إليهم (قواعد وصول على مستوى قاعدة البيانات).',
         'الاستضافة: Supabase (شركة Supabase Inc. في الولايات المتحدة، بصفتها معالجًا من الباطن)، وقاعدة البيانات مستضافة في زيورخ (سويسرا، منطقة eu-central-2). ويُرسَل بريد تسجيل الدخول عبر خدمة المصادقة لدى Supabase.',
-        'تُحفظ جلسة تسجيل الدخول على الجهاز حتى لا تحتاج إلى تسجيل الدخول من جديد، وتُمسح عند تسجيل الخروج.',
+        'تُحفظ جلسة تسجيل الدخول على الجهاز حتى لا تحتاج إلى تسجيل الدخول من جديد، وتُمسح عند تسجيل الخروج. على الهاتف تُحفظ في المخزن الآمن (Keychain على iOS وKeystore على Android)، وليس نصًا واضحًا. إنشاء حلقة أو الانضمام إليها يطلب تاريخ الميلاد: الحلقات مخصّصة لمن بلغ 16 عامًا أو أكثر. لا يُعرض هذا التاريخ للأعضاء الآخرين.',
         'رسائل التشجيع والجلسات: مشفّرة أثناء النقل ولا يطّلع عليها إلا الأعضاء المعنيون، وليست مشفّرة بعدُ تشفيرًا تامًّا بين الطرفين (مخطَّط له). الروابط مرفوضة، ويحجب مرشّح أساسي الشتائم الجسيمة. لا يراسل الطفل افتراضيًا إلا والديه، ويمكن للوالد إيقاف المراسلة كليًا.',
         'المكالمات الجماعية (صوت / فيديو، عند توفرها): لا ينضم إلى المكالمة إلا أعضاء المجموعة. يمر الصوت والصورة في الوقت الفعلي عبر خادم LiveKit نستضيفه في أوروبا (برنامج حر، وليس سحابة في الولايات المتحدة). يتلقى هذا الخادم معرّف حسابك واسمك الظاهر وعنوان IP طوال المكالمة. المكالمات مشفّرة أثناء النقل، وليست بعدُ مشفّرة من طرف إلى طرف، ولا يسجّلها Zikru أبدًا. يبقى الميكروفون والكاميرا مغلقين حتى تفتحهما. لا يحتفظ Zikru إلا بأثر تقني لانضمامك (الوقت، المجموعة، فيديو نعم/لا) للحد من الإساءة. لا يتصل الطفل إلا داخل عائلته، بنفس قواعد المحادثة، والفيديو يتطلب موافقة أحد الوالدين. في الصف يبقى الفيديو المختلط مغلقًا حتى يفتحه المعلّم.',
-        'الأمان والإشراف: يمكنك الإبلاغ عن محتوى أو شخص وحظر أحد. يرسل البلاغ إلى فريق Zikru نسخة من المحتوى المبلَّغ عنه ومعرّف حسابك والسبب وملاحظتك، ولا يُعلَم الشخص المبلَّغ عنه. وتحدّ عدّادات تقنية من الإساءة (الرسائل والدعوات ومحاولات الرموز). عنوان الإشراف: mohamadalhabib@live.com.',
+        'الأمان والإشراف: يمكنك الإبلاغ عن محتوى أو شخص وحظر أحد. يرسل البلاغ إلى فريق Zikru نسخة من المحتوى المبلَّغ عنه ومعرّف حسابك والسبب وملاحظتك، ولا يُعلَم الشخص المبلَّغ عنه. وتحدّ عدّادات تقنية من الإساءة (الرسائل والدعوات ومحاولات الرموز). عنوان الإشراف: contact@zikru.app.',
       ],
     },
     {
@@ -339,7 +350,7 @@ const ar: Policy = {
       h: '5. بلال، المساعد بالذكاء الاصطناعي (اختياري)',
       li: [
         'قبل أول رسالة يطلب ذكرو موافقتك الصريحة، ويمكنك سحبها من الإعدادات › الخصوصية. بدون موافقة لا يُرسَل شيء، وتأتي خاطرة اليوم من المجموعة المحلية.',
-        'ما يُرسَل: رسائلك وآخر 12 رسالة من المحادثة (أو، لخاطرة اليوم، وقت اليوم فقط). تمر عبر وظيفة الخادم لدينا في Supabase (زيورخ) ثم تُنقل إلى مزوّد الذكاء الاصطناعي Anthropic PBC (نموذج Claude) في الولايات المتحدة.',
+        'ما يُرسَل: رسائلك وآخر 12 رسالة من المحادثة (أو، لخاطرة اليوم، وقت اليوم فقط). تمر عبر وظيفة الخادم لدينا في Supabase (زيورخ) ثم تُنقل إلى مزوّد الذكاء الاصطناعي Anthropic PBC (نموذج Claude) في الولايات المتحدة. إذا ضُبط الخادم بخلاف ذلك، يمكن للوظيفة نفسها نقل النص إلى OpenAI ‏(api.openai.com) في الولايات المتحدة أيضًا؛ وأي تغيير للمزوّد يعيد طلب موافقتك.',
         'يُستعمل معرّف حسابك فقط لحساب الحصة اليومية (عدّاد واحد لكل يوم) ولا يُنقل إلى Anthropic. ولا يحفظ ذكرو محتوى الرسائل على خوادمه.',
         'حسب Anthropic، يُحذف المحتوى الذي تستقبله واجهتها البرمجية عادةً خلال 30 يومًا (ولمدة أطول فقط عند الإبلاغ عن إساءة أو بموجب التزام قانوني)، ولا يُستعمل لتدريب نماذجها.',
         'إذا غيّرنا مزوّد الذكاء الاصطناعي، ستُحدَّث هذه السياسة وتُطلب موافقتك من جديد.',
@@ -350,7 +361,7 @@ const ar: Policy = {
       id: 'content',
       h: '6. المحتوى القرآني والصوت والبحث',
       li: [
-        'نص القرآن بالعربية مُدمَج في التطبيق، وكذلك الترجمة الإنجليزية لمارمادوك بيكثال (1930، ملك عام). الترجمات الأخرى التي ما زالت معروضة تُنزَّل من api.alquran.cloud. لا يُتصل بـ quranenc.com في نسخة App Store ما دام ترخيص هذه الطبعات غير مؤكَّد. التفسير الذي ما زال معروضًا يأتي من api.alquran.cloud أو api.quran.com. تلاوة القارئ المختار تُنزَّل بعد فتح التطبيق من everyayah.com (الاحتياط cdn.islamic.network)، عبر Wi-Fi إلا إذا غُيّر الإعداد، ولا تدخل في نسخة iCloud الاحتياطية. يبقى mp3quran.net مصدرًا صوتيًا مذكورًا. صوت الأذان المختار إما تسجيل داخل التطبيق أو يُشغَّل من upload.wikimedia.org. شاشة القفل لا تستخدم إلا صوتًا قصيرًا مُضمَّنًا في التطبيق، وليس الملف الكامل. الاعتمادات في شاشة تراخيص الأصوات.',
+        'نص القرآن بالعربية مُدمَج في التطبيق، وكذلك الترجمة الإنجليزية لمارمادوك بيكثال (1930، ملك عام). في نسخة المتجر لا يُعرض إلا هذان المصدران للمعنى. الترجمات الأخرى تبقى في المستودع وفي النسخ الداخلية؛ وخارج نسخة المتجر تُنزَّل من api.alquran.cloud. لا يُتصل بـ quranenc.com في النسخة المنشورة ما دام ترخيص هذه الطبعات غير مؤكَّد. لا يُعرض التفسير في نسخة المتجر ما دام ترخيصه غير مؤكَّد؛ وخارج المتجر يأتي من api.alquran.cloud أو api.quran.com. لا تُعرض التلاوة في نسخة المتجر ما دام ترخيص التسجيلات غير مؤكَّد؛ وخارج المتجر تُنزَّل تلاوة القارئ المختار بعد فتح التطبيق من everyayah.com (الاحتياط cdn.islamic.network)، عبر Wi-Fi إلا إذا غُيّر الإعداد، ولا تدخل في نسخة iCloud الاحتياطية. صوت سورة الكهف يُشغَّل من cdn.mp3quran.net (الاحتياط cdn.islamic.network). صوت الأذان المختار إما تسجيل داخل التطبيق أو يُشغَّل من upload.wikimedia.org؛ وإذا عُيّن عنوان EXPO_PUBLIC_ADHAN_AUDIO_URL عند البناء فيُتصل به أيضًا. إذا أضفت رابطًا صوتيًا في الموسيقى الروحية، يشغّل الجهاز الملف من العنوان الذي تدخله. شاشة القفل لا تستخدم إلا صوتًا قصيرًا مُضمَّنًا في التطبيق، وليس الملف الكامل. الاعتمادات في شاشة تراخيص الأصوات.',
         'تستقبل هذه الخوادم، مثل أي موقع ويب، عنوان IP الخاص بك والعنصر المطلوب؛ وفي البحث عبر الإنترنت، نص البحث. ولا يُرسَل إليها أي معرّف حساب.',
         'الموقع الإلكتروني والنسخة الويب (PWA) مستضافان على GitHub Pages (شركة GitHub Inc. في الولايات المتحدة) التي تحتفظ بسجلات تقنية (منها عنوان IP) لأغراض الأمان.',
       ],
@@ -395,7 +406,7 @@ const ar: Policy = {
       li: [
         'يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها أو نقلها، أو الاعتراض على معالجتها، أو سحب أي موافقة في أي وقت (دون أثر على مشروعية ما سبق).',
         'الحذف: مباشرةً في التطبيق (المجتمع › حذف حسابي). الموافقات: الإعدادات › الخصوصية.',
-        'للطلبات الأخرى راسلنا على mohamadalhabib@live.com (القسم 1)؛ نجيب خلال 30 يومًا.',
+        'للطلبات الأخرى راسلنا على contact@zikru.app (القسم 1)؛ نجيب خلال 30 يومًا.',
         'يمكنك تقديم شكوى إلى المفوض الفيدرالي السويسري لحماية البيانات والشفافية (www.edoeb.admin.ch)، أو في الاتحاد الأوروبي إلى سلطة الرقابة في بلدك.',
       ],
     },
@@ -408,9 +419,11 @@ const ar: Policy = {
       id: 'purchases',
       h: '13. المشتريات داخل التطبيق',
       li: [
-        'ذكرو بريميوم شراء واحد مدى الحياة تعالجه Apple (آب ستور). ويمكن لاحقًا أن يمر النوع نفسه عبر Google Play. لا يتلقى ذكرو رقم البطاقة ولا بيانات مصرفية.',
+        'ذكرو بريميوم اشتراك سنوي أو شراء مدى الحياة. السعر والعملة والمدة هي التي يعرضها المتجر قبل الدفع. لا يتلقى ذكرو رقم البطاقة ولا بيانات مصرفية.',
         'يتذكر التطبيق على الجهاز أن بريميوم مفتوح (معرّف المنتج ومعرّف العملية)، ليبقى الوصول متاحًا دون اتصال. في هذه النسخة لا يُرسَل هذا الإيصال إلى خوادم ذكرو.',
-        'تحتفظ Apple بسجل الشراء وفق قواعدها. ولا يُستخدم هذا الشراء إلا لفتح إنشاء الأذكار الشخصية وإنشاء المجموعات. ولا يُستعمل للإعلان ولا للتتبّع.',
+        'يحتفظ المتجر بسجل الشراء وفق قواعده. ولا يُستخدم هذا الشراء إلا لفتح إنشاء الأذكار الشخصية وإنشاء المجموعات. ولا يُستعمل للإعلان ولا للتتبّع.',
+        'على آيفون وآيباد وساعة Apple، يشارك حساب Apple نفسه الشراء. وتعالجه Apple. ولا يُفتح على أندرويد. ويتجدد الاشتراك السنوي تلقائيًا ما لم يُلغَ قبل 24 ساعة على الأقل من نهاية المدة، من https://apps.apple.com/account/subscriptions. والشراء مدى الحياة لا يتجدد.',
+        'على أندرويد، المشتريات غير معروضة بعد. وعندما تُعرض، يأتي السعر والعملة والمدة من Google Play قبل الدفع. والشراء في هذا المتجر لا يُفتح في متجر آخر، والشراء الذي تم في مكان آخر لا يُفتح هنا. وسيتجدد الاشتراك السنوي تلقائيًا ما لم يُلغَ قبل 24 ساعة على الأقل من نهاية المدة. والشراء مدى الحياة لا يتجدد.',
       ],
     },
     {

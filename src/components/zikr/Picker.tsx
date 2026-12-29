@@ -5,12 +5,11 @@ import { KbInput } from '@/ui/keyboard-done';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { computeAbjad } from '@/lib/abjad';
-import { DUAS_LIST, duaCatLabel } from '@/lib/duas';
-import { NAMES, nameBare, nameCallTr } from '@/lib/names';
+import { shownDuas, shownNames, shownQuranDuas, shownSalawat } from '@/lib/content-meta';
+import { duaCatLabel } from '@/lib/duas';
+import { nameBare, nameCallTr } from '@/lib/names';
 import { getSurah, translationFor, type SurahText } from '@/lib/quran';
 import { searchVerses, type VerseHit } from '@/lib/quran-offline';
-import { QURAN_DUAS } from '@/lib/quran-duas';
-import { SALAWAT } from '@/lib/salawat';
 import { duaView, quranDuaView } from '@/lib/i18n-content';
 import { SALAWAT_EN } from '@/lib/i18n-content/knowledge';
 import { L, useUiLang } from '@/lib/l10n';
@@ -386,14 +385,14 @@ export function ItemPicker({ visible, onAdd, onClose }: { visible: boolean; onAd
             <TextInput value={q} onChangeText={setQ} placeholder={L("Rechercher…")} placeholderTextColor={b.inkMuted} style={[input, { marginBottom: 10 }]} accessibilityLabel={L("Rechercher")} autoCorrect={false} />
           ) : null}
           {nq &&
-          ((tab === 'names' && !NAMES.some((x) => has(x.tr, x.fr, x.ar, String(x.n)))) ||
-            (tab === 'quran' && !QURAN_DUAS.some((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.who))) ||
-            (tab === 'dua' && !DUAS_LIST.some((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.when, duaCatLabel(d.cat)))) ||
-            (tab === 'salat' && !SALAWAT.some((x) => has(x.title, x.fr, x.tr, x.ar, x.ref)))) ? (
+          ((tab === 'names' && !shownNames().some((x) => has(x.tr, x.fr, x.ar, String(x.n)))) ||
+            (tab === 'quran' && !shownQuranDuas().some((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.who))) ||
+            (tab === 'dua' && !shownDuas().some((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.when, duaCatLabel(d.cat)))) ||
+            (tab === 'salat' && !shownSalawat().some((x) => has(x.title, x.fr, x.tr, x.ar, x.ref)))) ? (
             <LMuted style={{ textAlign: 'center', marginVertical: 20 }}>Aucun résultat pour « {q.trim()} ».</LMuted>
           ) : null}
           {tab === 'names'
-            ? NAMES.filter((x) => has(x.tr, x.fr, x.ar, String(x.n))).map((x) => {
+            ? shownNames().filter((x) => has(x.tr, x.fr, x.ar, String(x.n))).map((x) => {
                 const v = computeAbjad(nameBare(x.ar), repSys, opts).total;
                 return (
                   <View key={x.n}>
@@ -412,7 +411,7 @@ export function ItemPicker({ visible, onAdd, onClose }: { visible: boolean; onAd
               })
             : null}
           {tab === 'quran'
-            ? QURAN_DUAS.filter((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.who, quranDuaView(d, pl).title)).map((d) => (
+            ? shownQuranDuas().filter((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.who, quranDuaView(d, pl).title)).map((d) => (
                 <Row
                   key={d.id}
                   title={quranDuaView(d, pl).title}
@@ -433,7 +432,7 @@ export function ItemPicker({ visible, onAdd, onClose }: { visible: boolean; onAd
               ))
             : null}
           {tab === 'dua'
-            ? DUAS_LIST.filter((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.when, duaCatLabel(d.cat), duaView(d, pl).title)).map((d) => (
+            ? shownDuas().filter((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.when, duaCatLabel(d.cat), duaView(d, pl).title)).map((d) => (
                 <Row
                   key={d.id}
                   title={duaView(d, pl).title}
@@ -454,7 +453,7 @@ export function ItemPicker({ visible, onAdd, onClose }: { visible: boolean; onAd
               ))
             : null}
           {tab === 'salat'
-            ? SALAWAT.filter((s) => has(s.title, s.fr, s.tr, s.ar, s.ref, salT(s))).map((s) => (
+            ? shownSalawat().filter((s) => has(s.title, s.fr, s.tr, s.ar, s.ref, salT(s))).map((s) => (
                 <Row
                   key={s.id}
                   title={salT(s)}

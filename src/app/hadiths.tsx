@@ -1,12 +1,12 @@
 import { KnowledgeList } from '@/components/zikru/KnowledgeList';
-import { HADITHS } from '@/lib/knowledge';
+import { shownHadiths } from '@/lib/content-meta';
 import { HADITHS_EN } from '@/lib/i18n-content/knowledge';
 import { L } from '@/lib/l10n';
 
 export default function Hadiths() {
   return (
     <KnowledgeList
-      items={HADITHS}
+      items={shownHadiths()}
       i18n={HADITHS_EN}
       set="hadiths"
       title="Hadiths"

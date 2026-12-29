@@ -53,6 +53,8 @@ end $$;
 
 -- ============================================================ Rôles serveur
 insert into auth.users (id) values ('30000000-0000-4000-8000-000000000001'), ('30000000-0000-4000-8000-000000000002');
+update public.profiles set birth_date = date '1990-01-01' where birth_date is null;
+
 insert into private.app_roles (user_id, role) values ('30000000-0000-4000-8000-000000000001', 'scholar');
 create function pg_temp.state(q text) returns text language plpgsql as $$
 begin execute q; return 'ok'; exception when others then return sqlstate; end $$;

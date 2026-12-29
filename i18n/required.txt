@@ -39,6 +39,7 @@ src/app/planner.tsx
 src/app/privacy.tsx
 src/app/premium.tsx
 src/app/terms.tsx
+src/components/community/CircleAgeGate.tsx
 src/components/community/admin.tsx
 src/components/community/classes.tsx
 src/components/lesson/shared-reading.tsx
@@ -143,3 +144,5 @@ src/app/program/[id].tsx
 src/components/community/programs.tsx
 
 src/components/zikr/RecipeReview.tsx
+src/app/reminder-health.tsx
+src/components/ReminderHealth.tsx

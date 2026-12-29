@@ -428,13 +428,21 @@ export function TvPremiumGate({ feature, children }: { feature: TvFeatureId; chi
     <TvScroll>
       <TvTitle>{L('Zikru Premium')}</TvTitle>
       <TvMuted>
-        {L('Zikru Premium : 15 CHF, achat unique à vie. Ce n’est pas un abonnement.')}
+        {L('Zikru Premium : abonnement annuel ou achat à vie. Le prix, la devise et la durée sont ceux du magasin, affichés avant le paiement.')}
         {' — '}
         {L('Il débloque seulement la création de zikrs personnels et la création de groupes. Le reste de l’application reste gratuit.')}
       </TvMuted>
+      {premium.priceView.status === 'loading' ? <TvMuted>{L('Chargement du prix…')}</TvMuted> : null}
+      {premium.priceView.status === 'unavailable' ? <TvMuted>{L('Le prix n’est pas disponible. Aucun montant n’est affiché tant que le magasin ne l’a pas confirmé.')}</TvMuted> : null}
+      {premium.priceView.status === 'ready'
+        ? premium.priceView.offers.map((offer) => <TvMuted key={offer.productId}>{offer.displayPrice}</TvMuted>)
+        : null}
+      <TvMuted>{L('L’abonnement annuel se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période. Vous pouvez le résilier dans les abonnements du magasin.')}</TvMuted>
+      <TvMuted>{L('L’achat à vie est un seul paiement, sans renouvellement.')}</TvMuted>
       <TvMuted>{L('La mémorisation du Coran reste entièrement gratuite.')}</TvMuted>
       <TvMuted>{L('Rejoindre avec une invitation ou une demande acceptée reste gratuit, comme les horaires, la qibla, le Coran, l’adhan, le tasbih et les zikrs déjà inclus.')}</TvMuted>
-      <TvMuted>{L('Vous pouvez restaurer cet achat sur vos appareils avec le même compte Apple, depuis l’écran Premium.')}</TvMuted>
+      <TvMuted>{L('Vous pouvez restaurer cet achat sur iPhone, iPad et Apple Watch avec le même compte Apple, depuis l’écran Premium.')}</TvMuted>
+      <TvMuted>{L('Le même compte Apple ouvre Premium sur iPhone, iPad et Apple Watch. Cet achat ne s’ouvre pas sur Android, et un achat Android ne s’ouvre pas ici.')}</TvMuted>
       <TvRow>
         <TvButton preferred label={L('Restaurer les achats')} hint={L('Même identifiant Apple que sur iPhone')} onPress={() => void premium.restore()} />
         <TvButton label={L('Retour')} onPress={() => router.back()} />

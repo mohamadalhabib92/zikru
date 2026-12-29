@@ -8,6 +8,7 @@
  * (titre seul, aucun texte arabe ni traduction écrits de mémoire) : ils vont dans la fiche « Source à compléter ».
  */
 import { DUAS_LIST, type Dua } from './duas';
+import { idVisible } from './content-meta';
 
 export type AdhkarMoment = 'matin' | 'soir' | 'apres-priere' | 'sommeil';
 export const ADHKAR_MOMENTS: AdhkarMoment[] = ['matin', 'soir', 'apres-priere', 'sommeil'];
@@ -47,7 +48,7 @@ export const ADHKAR_TO_COMPLETE: { uid: string; moments: AdhkarMoment[]; title: 
 const byId = new Map(DUAS_LIST.map((d) => [d.id, d]));
 /** Invocations d’un moment (les identifiants inconnus sont ignorés ; le test vérifie qu’il n’y en a aucun). */
 export function adhkarFor(m: AdhkarMoment): Dua[] {
-  return ADHKAR_IDS[m].map((id) => byId.get(id)).filter((d): d is Dua => !!d);
+  return ADHKAR_IDS[m].map((id) => byId.get(id)).filter((d): d is Dua => !!d && idVisible(`duas:${d.id}`));
 }
 export const unknownAdhkarIds = () => ADHKAR_MOMENTS.flatMap((m) => ADHKAR_IDS[m].filter((id) => !byId.has(id)).map((id) => `${m}:${id}`));
 

@@ -362,14 +362,24 @@ export class ClickDecoder {
     if (this.mapping.byteIndex != null && this.mapping.byteIndex >= 0) return 255;
     return Number.MAX_SAFE_INTEGER;
   }
+  /** Wrap du champ (8 / 16 / 32 bits) : le total a débordé, ce n’est pas une remise à zéro. */
+  private wrapDelta(prev: number, v: number): number | null {
+    const max = this.maxValue();
+    if (max < Number.MAX_SAFE_INTEGER && prev >= max - 5 && v <= 5) return v + max + 1 - prev;
+    // Compteur 16 bits sans champ explicite (BSTWSH AA 03 xx xx).
+    if (max === Number.MAX_SAFE_INTEGER && prev >= 65530 && prev <= 65535 && v <= 5) return v + 65536 - prev;
+    return null;
+  }
   /** Appuis entre prev et v si la transition est immédiatement plausible, sinon null (valeur à confirmer). */
   private step(prev: number, v: number, elapsed: number): number | null {
     const d = v - prev;
     if (d === 0) return 0;
     if (d > 0) return jumpAcceptable(d, elapsed) ? d : null;
-    // compteur revenu en arrière : débordement du champ (immédiat) ; remise à zéro ou trame parasite (à confirmer)
-    const max = this.maxValue();
-    if (max < Number.MAX_SAFE_INTEGER && prev >= max - 5 && v <= 5) return v + max + 1 - prev;
+    const wrap = this.wrapDelta(prev, v);
+    if (wrap != null) return wrap;
+    // Paquet hors-ordre ou ré-émission d’un total déjà dépassé : ignorer, garder la référence.
+    if (prev - v <= MAX_JUMP) return 0;
+    // Remise à zéro ou trame parasite : à confirmer par la trame suivante.
     return null;
   }
   /** Même trame trop proche, ou paquet de suivi ~2 s après : pas un nouvel appui. */
@@ -443,8 +453,12 @@ export class ClickDecoder {
         }
         const n = this.step(prev, v, now - this.lastAt);
         if (n != null) {
-          this.lastEvent = 'parasite';
-          if (n > 0) this.sawDelta = true;
+          this.lastEvent = n === 0 ? 'doublon' : 'parasite';
+          if (n === 0) {
+            this.pending = null;
+            return 0;
+          }
+          this.sawDelta = true;
           return this.accept(v, now, n);
         }
         this.pending = { v, at: now };
@@ -453,6 +467,10 @@ export class ClickDecoder {
       }
       const n = this.step(prev, v, now - this.lastAt);
       if (n != null) {
+        if (n === 0 && v < prev) {
+          this.lastEvent = 'doublon';
+          return 0;
+        }
         if (n > 0) this.sawDelta = true;
         return this.accept(v, now, n);
       }

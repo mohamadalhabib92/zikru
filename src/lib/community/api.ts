@@ -106,6 +106,8 @@ export function frError(e: unknown): string {
       return L('Le rôle d’enseignant est accordé par Bissabi, pas dans l’application.');
     case 'ZKL01':
       return L('La lecture partagée n’est pas ouverte.');
+    case 'ZKA16':
+      return L('Les cercles sont réservés aux personnes de 16 ans ou plus. Indiquez votre date de naissance.');
     case 'ZKR01':
       return L('Trop de tentatives. Réessayez dans {t}.', { t: waitText(Number(d.retry_after_s) || 60) });
     case 'ZKF01':
@@ -284,11 +286,18 @@ export const reportContent = (
 export const blockUser = (userId: string) => q(sb().then((c) => c.rpc('block_user', { p_user: userId })));
 export const unblockUser = (myId: string, userId: string) => q(sb().then((c) => c.from('blocks').delete().eq('blocker_id', myId).eq('blocked_id', userId)));
 export const listBlocks = () => q<Block[]>(sb().then((c) => c.from('blocks').select('blocked_id,blocked_name,created_at').order('created_at', { ascending: false })));
-export const MODERATION_EMAIL_FALLBACK = 'mohamadalhabib@live.com';
+export const MODERATION_EMAIL_FALLBACK = 'contact@zikru.app';
+const LEGACY_PERSONAL_CONTACT = 'mohamadalhabib@live.com';
+/** Contact public unique : l’ancienne adresse personnelle n’est plus affichée. */
+export function publicModerationEmail(email?: string | null): string {
+  const v = (email ?? '').trim();
+  if (!v || v.toLowerCase() === LEGACY_PERSONAL_CONTACT) return MODERATION_EMAIL_FALLBACK;
+  return v;
+}
 export async function moderationContact(): Promise<string> {
   try {
     const r = await q<{ email?: string }>(sb().then((c) => c.rpc('moderation_contact')));
-    return r?.email || MODERATION_EMAIL_FALLBACK;
+    return publicModerationEmail(r?.email);
   } catch {
     return MODERATION_EMAIL_FALLBACK;
   }
@@ -453,6 +462,8 @@ export const setSessionCount = (sessionId: string, userId: string, displayName: 
 
 // ---------- Profil / compte ----------
 export const getProfile = (id: string) => q<{ id: string; display_name: string; is_minor: boolean } | null>(sb().then((c) => c.from('profiles').select('id,display_name,is_minor').eq('id', id).maybeSingle()));
+export const myBirthDate = () => q<string | null>(sb().then((c) => c.rpc('my_birth_date')));
+export const setBirthDate = (birthDate: string) => q<string>(sb().then((c) => c.rpc('set_birth_date', { p_birth_date: birthDate })));
 export const updateProfile = (id: string, display_name: string) => q(sb().then((c) => c.from('profiles').update({ display_name }).eq('id', id)));
 export const deleteMyAccount = () => q(sb().then((c) => c.rpc('delete_my_account')));
 

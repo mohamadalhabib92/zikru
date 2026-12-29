@@ -8,7 +8,8 @@
       "developmentClient": true,
       "distribution": "internal",
       "ios": {
-        "simulator": false
+        "simulator": false,
+        "image": "sdk-58"
       },
       "android": {
         "buildType": "apk"
@@ -16,8 +17,22 @@
     },
     "preview": {
       "distribution": "internal",
+      "ios": {
+        "image": "sdk-58"
+      },
       "android": {
         "buildType": "apk"
+      }
+    },
+    "preview-tv-android": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "ZIKRU_ANDROID_TV": "1",
+        "ZIKRU_NO_WIDGETS": "1",
+        "ZIKRU_NO_SIRI": "1"
       }
     },
     "production": {
@@ -25,8 +40,23 @@
       "env": {
         "EXPO_PUBLIC_STORE_RELEASE": "1"
       },
+      "ios": {
+        "image": "sdk-58"
+      },
       "android": {
         "buildType": "app-bundle"
+      }
+    },
+    "production-tv-android": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "ZIKRU_ANDROID_TV": "1",
+        "ZIKRU_NO_WIDGETS": "1",
+        "ZIKRU_NO_SIRI": "1",
+        "EXPO_PUBLIC_STORE_RELEASE": "1"
       }
     },
     "production-tv": {
@@ -44,7 +74,8 @@
       },
       "ios": {
         "credentialsSource": "remote",
-        "simulator": false
+        "simulator": false,
+        "image": "sdk-58"
       }
     }
   },

@@ -73,12 +73,16 @@ module.exports = ({ config }) => {
     config.experiments = { ...exp, inlineModules: { ...inline, watchedDirectories: [...dirs] } };
     config.plugins = [...(config.plugins || []), 'expo-app-intents'];
   }
-  config.plugins = [...(config.plugins || []), 'expo-iap'];
+  config.plugins = [...(config.plugins || []), 'expo-iap', 'expo-background-task', './plugins/with-reminder-receivers.js'];
   // Montre : cible watchOS embarquée (SwiftUI) + complication WidgetKit.
   // L’identifiant d’équipe est celui déjà utilisé pour la soumission (eas.json).
   config.ios = config.ios || {};
   if (!config.ios.appleTeamId) config.ios.appleTeamId = 'Y9XF9RY2BU';
   config.plugins = [...(config.plugins || []), '@bacons/apple-targets', './plugins/with-watch-version.js'];
+  // Orientation : téléphone portrait, tablette / pliable / iPad libres.
+  // Android TV (ZIKRU_ANDROID_TV=1) pose sensorLandscape dans ce même plugin.
+  // EXPO_TV reste le chemin Apple TV, déjà renvoyé plus haut.
+  config.plugins = [...(config.plugins || []), './plugins/with-orientation.js'];
   return config;
 };
 

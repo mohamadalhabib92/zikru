@@ -5,6 +5,7 @@ import { AQIDA_EDITION, AQIDA_INTRO, AQIDA_SCHOLAR_FLAG, AQIDA_SECTIONS } from '
 import { CONTENT_LOCALES, resolveSlot, type ContentLocale } from '@/lib/religious-locale';
 import { Screen } from '@/ui/kit';
 import { brand as b } from '@/ui/theme';
+import { idVisible } from '@/lib/content-meta';
 import { L, useUiLang } from '@/lib/l10n';
 
 const asLocale = (l: string): ContentLocale => ((CONTENT_LOCALES as readonly string[]).includes(l) ? (l as ContentLocale) : 'fr');
@@ -13,6 +14,13 @@ export default function AqidaIndex() {
   const router = useRouter();
   const locale = asLocale(useUiLang());
   const intro = resolveSlot(AQIDA_INTRO, locale);
+  if (!idVisible('aqida:6')) {
+    return (
+      <Screen bg={b.cream}>
+        <Text style={{ color: b.ink, padding: 16 }}>{L('Ce contenu religieux est en relecture : il reste dans l’application interne, et n’est pas affiché dans la version store.')}</Text>
+      </Screen>
+    );
+  }
   return (
     <Screen padded={false} bg={b.cream}>
       <FlatList

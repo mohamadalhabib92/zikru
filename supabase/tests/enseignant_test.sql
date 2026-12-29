@@ -18,6 +18,8 @@ insert into tests.ctx (k, v) values
   ('u_P', '41000000-0000-4000-8000-000000000004'),
   ('u_K', '41000000-0000-4000-8000-000000000005');
 insert into auth.users (id, raw_user_meta_data) select v::uuid, jsonb_build_object('display_name', substr(k, 3)) from tests.ctx where k like 'u\_%';
+update public.profiles set birth_date = date '1990-01-01' where birth_date is null;
+
 insert into private.app_roles (user_id, role) values ('41000000-0000-4000-8000-000000000001', 'admin');
 insert into public.user_entitlements (user_id, plan_id, source, external_ref, note)
   values ('41000000-0000-4000-8000-000000000002', 'lifetime', 'manual', 'test:teacher-T', 'test enseignant');

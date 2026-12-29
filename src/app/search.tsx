@@ -3,10 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
-import { DUAS_LIST } from '@/lib/duas';
-import { NAMES } from '@/lib/names';
-import { QURAN_DUAS } from '@/lib/quran-duas';
-import { SALAWAT } from '@/lib/salawat';
+import { shownDuas, shownNames, shownQuranDuas, shownSalawat } from '@/lib/content-meta';
 import { duaView, quranDuaView } from '@/lib/i18n-content';
 import { SALAWAT_EN } from '@/lib/i18n-content/knowledge';
 import { L, useUiLang } from '@/lib/l10n';
@@ -75,7 +72,7 @@ export default function Search() {
     );
     push(
       'Noms d’Allah',
-      NAMES.filter((x) => has(x.tr, x.fr, x.ar) || String(x.n) === nq).map((x) => ({ key: `n${x.n}`, icon: 'sparkles', color: b.goldDeep, title: `${x.n}. ${x.tr}`, sub: x.fr, ar: x.ar, href: { pathname: '/names', params: { q: x.tr } } })),
+      shownNames().filter((x) => has(x.tr, x.fr, x.ar) || String(x.n) === nq).map((x) => ({ key: `n${x.n}`, icon: 'sparkles', color: b.goldDeep, title: `${x.n}. ${x.tr}`, sub: x.fr, ar: x.ar, href: { pathname: '/names', params: { q: x.tr } } })),
     );
     push(
       'Sourates',
@@ -83,15 +80,15 @@ export default function Search() {
     );
     push(
       'Du‘as prophétiques',
-      DUAS_LIST.filter((d) => has(d.title, d.fr, d.tr, d.ar, d.when, d.ref, duaView(d, sl).title, duaView(d, sl).meaning)).map((d) => ({ key: d.id, icon: 'hand-left', color: b.blue, title: duaView(d, sl).title, sub: d.ref, ar: d.ar, href: { pathname: '/duas', params: { q: d.title } } })),
+      shownDuas().filter((d) => has(d.title, d.fr, d.tr, d.ar, d.when, d.ref, duaView(d, sl).title, duaView(d, sl).meaning)).map((d) => ({ key: d.id, icon: 'hand-left', color: b.blue, title: duaView(d, sl).title, sub: d.ref, ar: d.ar, href: { pathname: '/duas', params: { q: d.title } } })),
     );
     push(
       'Du‘as du Coran',
-      QURAN_DUAS.filter((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.who, quranDuaView(d, sl).title, d.en)).map((d) => ({ key: d.id, icon: 'book', color: b.wirdGreen, title: quranDuaView(d, sl).title, sub: sl === 'ar' ? d.ref : `${d.ref} · ${quranDuaView(d, sl).translation ?? ''}`, ar: d.ar, href: `/quran/${d.surah}` })),
+      shownQuranDuas().filter((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, d.who, quranDuaView(d, sl).title, d.en)).map((d) => ({ key: d.id, icon: 'book', color: b.wirdGreen, title: quranDuaView(d, sl).title, sub: sl === 'ar' ? d.ref : `${d.ref} · ${quranDuaView(d, sl).translation ?? ''}`, ar: d.ar, href: `/quran/${d.surah}` })),
     );
     push(
       'Salawat',
-      SALAWAT.filter((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, SALAWAT_EN[d.id]?.en)).map((d) => ({ key: d.id, icon: 'heart', color: b.rust, title: (sl === 'en' ? SALAWAT_EN[d.id]?.title[0] : sl === 'ar' ? SALAWAT_EN[d.id]?.title[1] : undefined) ?? d.title, sub: d.ref, ar: d.ar, expand: sl === 'ar' ? (d.tr ?? '') : `${d.tr}\n\n${(sl === 'en' ? SALAWAT_EN[d.id]?.en : undefined) ?? d.fr}` })),
+      shownSalawat().filter((d) => has(d.title, d.fr, d.tr, d.ar, d.ref, SALAWAT_EN[d.id]?.en)).map((d) => ({ key: d.id, icon: 'heart', color: b.rust, title: (sl === 'en' ? SALAWAT_EN[d.id]?.title[0] : sl === 'ar' ? SALAWAT_EN[d.id]?.title[1] : undefined) ?? d.title, sub: d.ref, ar: d.ar, expand: sl === 'ar' ? (d.tr ?? '') : `${d.tr}\n\n${(sl === 'en' ? SALAWAT_EN[d.id]?.en : undefined) ?? d.fr}` })),
     );
     return out;
   }, [nq, zikrs, tr.my_zikrs, sl]);

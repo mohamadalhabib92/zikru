@@ -46,7 +46,7 @@ export default function Sources() {
       <H2>Coran</H2>
       <Card>
         <Body>Texte arabe embarqué pour la lecture et la recherche hors-ligne : Tanzil Quran Text (Simple, version 1.1), © 2007-2026 Tanzil Project, licence Creative Commons Attribution 3.0, reproduit sans modification. Source et mises à jour : tanzil.net.</Body>
-        <Muted>Lecture en ligne et traductions (Muhammad Hamidullah, Bubenheim & Elyas, Marmaduke Pickthall — domaine public) : api.alquran.cloud. La traduction n’est pas incluse dans l’app : elle est téléchargée à votre demande puis conservée sur l’appareil.</Muted>
+        {storeRelease() ? <Muted>{L('Dans la version store, seules les traductions du domaine public confirmées sont proposées : texte arabe et Pickthall.')}</Muted> : <Muted>Lecture en ligne et traductions (Muhammad Hamidullah, Bubenheim & Elyas, Marmaduke Pickthall — domaine public) : api.alquran.cloud. La traduction n’est pas incluse dans l’app : elle est téléchargée à votre demande puis conservée sur l’appareil.</Muted>}
         <Muted>La recherche ignore les voyelles et signes (tashkīl), le tatwīl et les variantes de alif, hamza, yā’ et tā’ marbūṭa.</Muted>
         <Body>Lecture en écriture uthmanie (riwaya Hafs ‘an ‘Asim) : Tanzil Quran Text (Uthmani, version 1.1), © Tanzil Project, CC BY 3.0, reproduit sans modification. Découpage en juz’, hizb, quarts, pages du mushaf de Médine (604) et sajdas : métadonnées Tanzil (CC BY 3.0).</Body>
         <Muted>Police : Amiri Quran (Khaled Hosny), licence SIL Open Font License 1.1.</Muted>
@@ -57,10 +57,10 @@ export default function Sources() {
       <Spacer />
       <H2>Licences du Coran (texte, traductions, audio)</H2>
       <Card>
-        <Body>Statut de chaque source utilisée par le lecteur. « À confirmer » : consultable avec sa source affichée, mais jamais incrustée dans une image partagée tant que la licence n’est pas confirmée.</Body>
+        <Body>{L('Statut de chaque source utilisée par le lecteur. « Licence non confirmée » : consultable avec sa source affichée, mais jamais incrustée dans une image partagée tant que la licence n’est pas confirmée.')}</Body>
         {[QURAN_TEXT_SOURCE, ...Object.values(TRANSLATION_SOURCES), RECITATION_SOURCE].map((x) => (
           <Muted key={x.id}>
-            {`• ${x.name} — ${x.by} : ${x.licence} (${L(x.status === 'verified' ? 'vérifiée' : 'à confirmer')})`}
+            {`• ${x.name} — ${x.by} : ${x.licence} (${L(x.status === 'verified' ? 'vérifiée' : 'licence non confirmée')})`}
           </Muted>
         ))}
         <Muted>Téléchargements audio hors ligne : copies privées sur votre appareil, jamais partagées ni renvoyées ; supprimables à tout moment (Coran → Téléchargements audio).</Muted>

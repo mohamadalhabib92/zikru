@@ -51,8 +51,10 @@ import {
 } from './core';
 import { transport } from './transport';
 import type { Availability, BleLink, ScanResult } from './types';
+import { bleUiPhase, type BleUiPhase } from './phase';
 
 export type Status = 'déconnecté' | 'connexion' | 'connecté' | 'reconnexion' | 'erreur';
+export type { BleUiPhase };
 export type ClickSourceBle = 'bluetooth' | 'clavier' | 'simulation';
 export type Prefs = { profileId: DeviceProfile['id']; customService: string; hidEnabled: boolean; hidKeys: string[]; sound: boolean; haptics: boolean; autoReconnect: boolean };
 /** auto : reconnexion automatique de cet appareil (par défaut activée). services : vus au scan (repli si l'identifiant change). */
@@ -64,6 +66,10 @@ type Persisted = { prefs: Prefs; lastDevice: { id: string; name: string | null }
 export type BleState = {
   availability: Availability | null;
   status: Status;
+  /** État clair exposé à l’UI : idle / scanning / connecting / ready / lost / reconnecting. */
+  uiPhase: BleUiPhase;
+  /** Lien coupé à l’instant (avant ou pendant la reconnexion). */
+  linkLost: boolean;
   device: { id: string; name: string | null } | null;
   battery: number | null;
   profile: DeviceProfile | null;
@@ -120,6 +126,8 @@ class BleCounterManager {
   private s: BleState = {
     availability: null,
     status: 'déconnecté',
+    uiPhase: 'idle',
+    linkLost: false,
     device: null,
     battery: null,
     profile: null,
@@ -204,7 +212,9 @@ class BleCounterManager {
     return this.s;
   }
   private set(p: Partial<BleState>) {
-    this.s = { ...this.s, ...p };
+    const next = { ...this.s, ...p };
+    next.uiPhase = bleUiPhase(next);
+    this.s = next;
     this.subs.forEach((f) => f());
   }
   subscribe = (f: () => void) => {
@@ -326,7 +336,7 @@ class BleCounterManager {
       return;
     }
     this.stopScanning();
-    this.set({ scanning: true, scanResults: [], hiddenCount: 0, error: null, hidOnly: false });
+    this.set({ scanning: true, scanResults: [], hiddenCount: 0, error: null, hidOnly: false, linkLost: false });
     const seen = new Map<string, ScanResult>();
     this.scanSeen = seen;
     try {
@@ -402,7 +412,7 @@ class BleCounterManager {
     this.manualDisconnect = false;
     this.lastFailStale = false;
     const seq = ++this.connectSeq;
-    this.set({ status: silent ? 'reconnexion' : 'connexion', error: null });
+    this.set({ status: silent ? 'reconnexion' : 'connexion', error: null, linkLost: false });
     if (opts.wait) {
       this.pendingId = id;
       this.pendingSeq = seq;
@@ -431,7 +441,7 @@ class BleCounterManager {
       this.keeperAttempt = 0;
       this.restored.delete(link.id);
       if (this.s.similar?.id === link.id) this.set({ similar: null });
-      this.set({ status: 'connecté', device, lastDevice: device, devices, profile, mapping, attempt: 0, clicksThisConnection: 0, notifyCount: 0, lastHex: null, needsConfirm, auto: 'connecté', autoTarget: null });
+      this.set({ status: 'connecté', device, lastDevice: device, devices, profile, mapping, attempt: 0, clicksThisConnection: 0, notifyCount: 0, lastHex: null, needsConfirm, auto: 'connecté', autoTarget: null, linkLost: false });
       this.persist();
       this.decoder = mapping ? this.makeDecoder(mapping, profile, link.id) : null;
       // Réabonnement immédiat à la caractéristique apprise (et aux autres candidates).
@@ -468,7 +478,7 @@ class BleCounterManager {
       }
       const f = friendlyBleError(e);
       const hid = this.scanSeen.get(id)?.services?.some((s) => sameUuid(s, STD.hid));
-      this.set({ status: 'erreur', error: hid ? bleMsg('hidOnly') : f === msg ? bleMsg('connectFailed', { m: msg }) : f, hidOnly: !!hid });
+      this.set({ status: 'erreur', error: hid ? bleMsg('hidOnly') : f === msg ? bleMsg('connectFailed', { m: msg }) : f, hidOnly: !!hid, linkLost: true });
       this.scheduleKeeper();
       return false;
     } finally {
@@ -710,12 +720,13 @@ class BleCounterManager {
     void this.teardown();
     this.set({ battery: null });
     if (this.manualDisconnect || !this.isAuto(id)) {
-      this.set({ status: 'déconnecté', hidOnly: false });
+      this.set({ status: 'déconnecté', hidOnly: false, linkLost: false });
       this.refreshAutoIdle();
       return;
     }
-    // Hors de portée / éteint : on continue de chercher (sans limite), y compris en arrière-plan.
-    this.set({ status: 'reconnexion', auto: 'recherche', autoTarget: link.name ?? this.s.device?.name ?? null });
+    // Hors de portée / éteint : d’abord « perdu », puis reconnexion automatique (sans limite).
+    this.set({ status: 'déconnecté', auto: 'recherche', autoTarget: link.name ?? this.s.device?.name ?? null, linkLost: true });
+    this.set({ status: 'reconnexion', auto: 'recherche', autoTarget: link.name ?? this.s.device?.name ?? null, linkLost: true });
     this.keeperAttempt = 0;
     const action = reconnectDecision('link-loss', { remembered: true, linked: false, background: this.inBackground() });
     if (action === 'wait-system') this.waitFor(id);
@@ -749,7 +760,7 @@ class BleCounterManager {
     this.cancelPending();
     this.connectSeq++;
     await this.teardown();
-    this.set({ status: 'déconnecté', battery: null, attempt: 0, auto: 'inactif', autoTarget: null, hidOnly: false });
+    this.set({ status: 'déconnecté', battery: null, attempt: 0, auto: 'inactif', autoTarget: null, hidOnly: false, linkLost: false });
   }
   /** Oublie un appareil mémorisé (par défaut l'appareil courant). */
   forget(id?: string) {

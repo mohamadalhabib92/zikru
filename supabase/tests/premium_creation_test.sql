@@ -20,6 +20,8 @@ insert into tests.ctx (k, v) values
   ('u_N4', '31000000-0000-4000-8000-000000000004');
 insert into auth.users (id, raw_user_meta_data)
 select v::uuid, jsonb_build_object('display_name', substr(k, 3)) from tests.ctx where k like 'u\_%';
+update public.profiles set birth_date = date '1990-01-01' where birth_date is null;
+
 
 -- Verrou coupé : la création reste possible, le créateur est parent.
 set role authenticated;
