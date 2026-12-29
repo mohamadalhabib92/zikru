@@ -1,7 +1,7 @@
 # Zikru 1.0.30 — réponses « App Privacy » (App Store Connect), « Data safety » (Google Play) et classification par âge
 
 Source de vérité : `src/lib/privacy-policy.ts` (politique publiée sur https://mohamadalhabib92.github.io/zikru/privacy/, version 1.0.30, 28 décembre 2026). Tableau des domaines et réponses stores : `docs/store-privacy-alignment.md`.
-Ces réponses décrivent le comportement **réel** de la version 1.0.30, y compris l’iPhone, l’iPad, le Mac (app iPad sur Apple Silicon), l’Apple Watch embarquée et l’Apple TV (tvOS, même fiche `6773032754`).
+Ces réponses décrivent le comportement **réel** de la version 1.0.30 sur iPhone, iPad, Mac (app iPad sur Apple Silicon) et Apple Watch embarquée. Cette soumission ne présente pas d’autre appareil comme déjà disponible.
 
 Faits techniques qui fondent les réponses :
 
@@ -21,7 +21,7 @@ Faits techniques qui fondent les réponses :
   - `upload.wikimedia.org` — voix d’adhan qui ne sont pas déjà dans l’app. L’écran verrouillé n’utilise que le son court embarqué.
   - GitHub Pages (GitHub Inc., États-Unis) — site et PWA, journaux techniques dont l’adresse IP.
 - Apple Watch : WatchConnectivity avec l’iPhone. Compteurs et libellés restent sur les appareils. Pas de serveur de plus.
-- Apple TV : mêmes serveurs facultatifs que le téléphone (compte, LiveKit, CDN de contenu). Pas de collecte propre à la télé.
+- Salon : s’il est un jour soumis, mêmes serveurs facultatifs que le téléphone (compte, LiveKit, CDN de contenu). Pas de collecte propre à cet écran. Cette fiche iPhone ne le présente pas comme disponible.
 - Bluetooth : appuis du compteur, en local. Notifications : locales, pas de push serveur (`enableRemoteNotifications: false`).
 - Achat Premium à vie : Apple (plus tard Google Play). Zikru ne reçoit pas la carte. L’identifiant de produit et de transaction **restent sur l’appareil**. Le reçu n’est pas envoyé aux serveurs Zikru. Ce n’est donc pas une donnée « collectée » au sens Apple (elle ne quitte pas l’appareil).
 - Aucune publicité, aucun SDK d’analyse ou de crash, aucun IDFA/AAID, aucune revente.
@@ -118,5 +118,5 @@ Google Play → IARC : « Users can interact » = **Yes** ; « Shares location w
 | Surface | Donnée en plus ? |
 |---|---|
 | Apple Watch | Non. Compteur et libellés passent par WatchConnectivity. Pas de LiveKit, pas de météo, pas de compte sur la montre. |
-| Apple TV | Non, au-delà de ce tableau. Le salon peut ouvrir le Coran (CDN audio), un groupe et la discussion (Supabase, LiveKit si un appel est lancé). |
+| Salon (hors de cette soumission) | Non, au-delà de ce tableau. S’il est un jour soumis : Coran (CDN audio), groupe et discussion. |
 | Mac Apple Silicon | Même binaire iPad. Mêmes réponses. La boussole et le Bluetooth dépendent du Mac. |

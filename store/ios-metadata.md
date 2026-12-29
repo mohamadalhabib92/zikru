@@ -18,7 +18,7 @@
 | URL d'assistance | https://mohamadalhabib92.github.io/zikru/support/ |
 | URL marketing | https://mohamadalhabib92.github.io/zikru/ |
 | Copyright | 2026 Mohamed El Habib Ba |
-| Appareils | iPhone + iPad (supportsTablet) |
+| Appareils | iPhone + iPad (supportsTablet). Cette fiche ne présente pas d’autre appareil comme déjà disponible. |
 | Chiffrement | Aucun chiffrement non exempté (ITSAppUsesNonExemptEncryption = false) |
 
 ## Texte promotionnel (≤ 170)
@@ -62,11 +62,11 @@ Autorisations :
 - Notifications : facultatives, planifiées sur l'appareil.
 
 ## Notes pour l'équipe de révision (App Review)
-L'app fonctionne sans compte et hors ligne (horaires, qibla, tasbih, Coran). Un compte e-mail (code à usage unique) n'est requis que pour la Communauté / Famille ; il peut être supprimé dans l'app (Réglages › Confidentialité › Supprimer mon compte). L'assistant Bilal (IA) demande un consentement explicite avant tout envoi et peut être désactivé dans Réglages › Confidentialité. La météo est facultative et demande aussi un consentement. Le Bluetooth sert uniquement à lire les appuis d'un compteur (une simulation est disponible dans l'écran Tasbih). Aucune publicité, aucun suivi.
+Texte complet : `docs/app-store-review-notes.md`. L'app fonctionne sans compte et hors ligne (horaires, qibla, tasbih, Coran). Un compte e-mail (code à usage unique) n'est requis que pour la Communauté / Famille ; il peut être supprimé dans l'app (Communauté › Supprimer mon compte). L'assistant Bilal (IA) demande un consentement explicite avant tout envoi et peut être désactivé dans Réglages › Confidentialité. La météo est facultative et demande aussi un consentement. Le Bluetooth sert uniquement à lire les appuis d'un compteur (le tasbih à l’écran et une simulation restent disponibles sans matériel). Aucune publicité, aucun suivi.
 
 Achat intégré à vie : `ch.mohamadba.zikru.premium.lifetime`. Abonnement annuel prévu : `ch.mohamadba.zikru.premium.annual`, seulement s’il est créé dans la fiche. Le prix affiché est celui de StoreKit, jamais un montant écrit dans l’app. Le téléchargement reste gratuit. La mémorisation du Coran reste gratuite. Premium débloque seulement la création d’un zikr personnel et la création d’un groupe. Rejoindre par invitation ou demande acceptée reste gratuit. Écran Premium : prix localisé StoreKit, durée, renouvellement avant l’achat, Restaurer les achats, gestion de l’abonnement, liens confidentialité et conditions. Compte sandbox : voir `docs/premium-iap.md`. Aucun paiement sur la version web.
 
-Contact révision : à compléter (prénom, nom, téléphone, e-mail de Mohamed). Compte de démonstration : à fournir si la Communauté est visible (YOUR_DEMO_EMAIL — code OTP).
+Contact révision : à compléter (prénom, nom, téléphone, e-mail de Mohamed). Compte de démonstration : e-mail et mot de passe dans App Store Connect uniquement, sans boîte e-mail. Le cercle de démonstration est préparé par `private.seed_review_demo` après validation de Mohamed.
 
 ## Captures d'écran à fournir
 - iPhone 6,9 pouces (1320 × 2868 ou 1290 × 2796) : 3 à 10 captures.
