@@ -79,6 +79,10 @@ module.exports = ({ config }) => {
   config.ios = config.ios || {};
   if (!config.ios.appleTeamId) config.ios.appleTeamId = 'Y9XF9RY2BU';
   config.plugins = [...(config.plugins || []), '@bacons/apple-targets', './plugins/with-watch-version.js'];
+  // Orientation : téléphone portrait, tablette / pliable / iPad libres.
+  // Android TV (ZIKRU_ANDROID_TV=1) pose sensorLandscape dans ce même plugin.
+  // EXPO_TV reste le chemin Apple TV, déjà renvoyé plus haut.
+  config.plugins = [...(config.plugins || []), './plugins/with-orientation.js'];
   return config;
 };
 
