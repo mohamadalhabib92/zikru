@@ -5,6 +5,7 @@ import { AQIDA_SCHOLAR_FLAG, AQIDA_SECTIONS, aqidaVerse, sectionAttributes } fro
 import { CONTENT_LOCALES, resolveSlot, type ContentLocale } from '@/lib/religious-locale';
 import { TV_ARABIC_MIN } from '@/lib/tv';
 import { TV_BADGE_ON_CARD, TV_ON_CARD } from '@/lib/tv-surface';
+import { idVisible } from '@/lib/content-meta';
 import { L, useUiLang } from '@/lib/l10n';
 import { Text } from '@/ui/Text';
 import { fonts } from '@/ui/theme';
@@ -20,6 +21,13 @@ export default function TvAqidaSection() {
   const font = fontsAreReady() ? fonts.quran : undefined;
   const attrs = sectionAttributes(section.id);
   const frame = useTvFrame();
+  if (!idVisible('aqida:6')) {
+    return (
+      <TvPremiumGate feature="aqida">
+        <TvMuted>{L('Ce contenu religieux est en relecture : il reste dans l’application interne, et n’est pas affiché dans la version store.')}</TvMuted>
+      </TvPremiumGate>
+    );
+  }
   return (
     <TvPremiumGate feature="aqida">
       <View style={{ flex: 1, width: frame.width, height: frame.height }}>

@@ -7,6 +7,7 @@ import { akhdariChapters, AKHDARI_AUTHOR, type AkhdariItem } from '@/lib/akhdari
 import { Screen } from '@/ui/kit';
 import { Arabic } from '@/ui/light';
 import { brand as b } from '@/ui/theme';
+import { idVisible } from '@/lib/content-meta';
 import { L } from '@/lib/l10n';
 
 const ITEMS = raw as AkhdariItem[];
@@ -16,6 +17,13 @@ const NOTE_FR = ITEMS.find((x) => x.kind === 'edition-note-fr')?.text;
 
 export default function AkhdariChapters() {
   const router = useRouter();
+  if (!idVisible('akhdari:matn')) {
+    return (
+      <Screen bg={b.cream}>
+        <Text style={{ color: b.ink, padding: 16 }}>{L('Ce contenu religieux est en relecture : il reste dans l’application interne, et n’est pas affiché dans la version store.')}</Text>
+      </Screen>
+    );
+  }
   return (
     <Screen padded={false} bg={b.cream}>
       <FlatList

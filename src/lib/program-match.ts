@@ -5,10 +5,9 @@
  * Tout le reste est « non vérifié ».
  */
 import { normAr } from './ar-norm';
-import { DUAS_LIST } from './duas';
-import { NAMES, NAMES_REF, nameCall, nameBare, nameCallTr } from './names';
+import { idVisible, shownDuas, shownNames, shownSalawat } from './content-meta';
+import { NAMES_REF, nameCall, nameBare, nameCallTr } from './names';
 import { matchQuran, type QuranIndex, type QuranProposal } from './quran-match';
-import { SALAWAT } from './salawat';
 import { SURAHS } from './surahs';
 import { FORMULAS } from './tijani';
 import type { ZikrItem } from './zikr';
@@ -67,13 +66,14 @@ export function buildCatalog(): CatalogEntry[] {
     }
     byKey.set(key, { ...e, key, lat: [...new Set(keys)] });
   };
-  for (const s of SALAWAT) add({ id: s.id, kind: 'salat', label: s.title, ar: s.ar, tr: s.tr, fr: s.fr, ref: s.ref }, [s.title, s.tr]);
+  for (const s of shownSalawat()) add({ id: s.id, kind: 'salat', label: s.title, ar: s.ar, tr: s.tr, fr: s.fr, ref: s.ref }, [s.title, s.tr]);
   for (const f of Object.values(FORMULAS)) {
     if (f.id === 'fatiha') continue;
+    if (!idVisible(`tijani:${f.id}`)) continue;
     add({ id: 'tijani-' + f.id, kind: f.id === 'fatih' || f.id === 'jawhara' ? 'salat' : 'dua', label: f.title, ar: f.ar, tr: f.tr, fr: f.fr, ref: TIJANI_REF }, [f.title, f.tr]);
   }
-  for (const d of DUAS_LIST) add({ id: d.id, kind: 'dua', label: d.title, ar: d.ar, tr: d.tr, fr: d.fr, ref: d.ref, reps: d.reps }, [d.tr]);
-  for (const n of NAMES) {
+  for (const d of shownDuas()) add({ id: d.id, kind: 'dua', label: d.title, ar: d.ar, tr: d.tr, fr: d.fr, ref: d.ref, reps: d.reps }, [d.tr]);
+  for (const n of shownNames()) {
     const e = { id: 'name-' + n.n, kind: 'name' as const, label: nameCallTr(n.tr), ar: nameCall(n.ar), abjadAr: nameBare(n.ar), tr: nameCallTr(n.tr), fr: n.fr, ref: `Nom n° ${n.n} · ${NAMES_REF}` };
     add(e, [nameCallTr(n.tr)]);
     // le Nom seul (« اللطيف ») renvoie à la même entrée

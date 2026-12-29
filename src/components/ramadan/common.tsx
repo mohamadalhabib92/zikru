@@ -7,7 +7,7 @@ import { softHaptic } from '@/components/bien-etre/common';
 import { Badge, Ionicons, type IconName } from '@/ui/kit';
 import { Arabic } from '@/ui/light';
 import { arLang } from '@/ui/ar-lang';
-import { DUAS_LIST } from '@/lib/duas';
+import { shownDuas } from '@/lib/content-meta';
 import { duaView } from '@/lib/i18n-content';
 import { VerrePanel } from '@/ui/verre';
 import { alpha, brand as b } from '@/ui/theme';
@@ -109,7 +109,7 @@ export function DayGrid({ days, render, selected, onSelect, label }: { days: str
 /** Du‘a du catalogue sourcé (src/lib/duas.ts) : arabe inchangé, translittération, sens, référence. Sinon « Source à compléter ». */
 export function SourcedDua({ id }: { id: string }) {
   const lang = useUiLang();
-  const d = DUAS_LIST.find((x) => x.id === id);
+  const d = shownDuas().find((x) => x.id === id);
   if (!d) return <Badge tone="warning" label="Source à compléter" />;
   const v = duaView(d, lang);
   return (

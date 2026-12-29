@@ -13,7 +13,8 @@ import { RATES } from '@/components/quran/ReaderSettings';
 import { dayKey } from '@/lib/dates';
 import { arNum, fromIndex, gIndex } from '@/lib/quran-nav';
 import { gradeVerses, hifzCards, hifzPrefs, readerPrefs, startHifz, type HideMode } from '@/lib/quran-store';
-import { buildQueue, RECITERS, reciterById, type Gap } from '@/lib/recitation';
+import { shownReciters } from '@/lib/content-meta';
+import { buildQueue, reciterById, type Gap } from '@/lib/recitation';
 import { useShared } from '@/lib/shared-state';
 import { cardStatus, dailyQueue, type Grade } from '@/lib/srs';
 import { SURAHS } from '@/lib/surahs';
@@ -204,7 +205,7 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
         <QChoice options={RATES.map((v) => ({ label: `${String(v).replace('.', ',')}×`, value: v }))} value={hp.rate} onChange={(v) => set({ rate: v })} pal={pal} />
         <QLabel pal={pal}>Récitateur</QLabel>
         <QChoice<string>
-          options={[{ label: 'Comme la lecture', value: '' }, ...RECITERS.filter((r) => r.riwaya === 'Hafs').map((r) => ({ label: r.name.replace('Mahmoud Khalil ', '').replace('Muhammad Siddiq ', '').replace('Mishary Rashid ', ''), value: r.id }))]}
+          options={[{ label: 'Comme la lecture', value: '' }, ...shownReciters().filter((r) => r.riwaya === 'Hafs').map((r) => ({ label: r.name.replace('Mahmoud Khalil ', '').replace('Muhammad Siddiq ', '').replace('Mishary Rashid ', ''), value: r.id }))]}
           value={hp.reciter ?? ''}
           onChange={(v) => set({ reciter: v || null })}
           pal={pal}

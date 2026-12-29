@@ -6,7 +6,8 @@ import { Text } from '@/ui/Text';
 import { AbjadBadge, AddToZikrSheet, nameItem, type DraftItem } from '@/components/zikr/parts';
 import { PatternBg } from '@/components/zikru/Pattern';
 import { computeAbjad } from '@/lib/abjad';
-import { NAMES, NAMES_REF, nameBare, nameCallTr } from '@/lib/names';
+import { shownNames } from '@/lib/content-meta';
+import { NAMES_REF, nameBare, nameCallTr } from '@/lib/names';
 import { useZikrs } from '@/lib/zikrs';
 import { Ionicons, Screen } from '@/ui/kit';
 import { Arabic, LCard, LMuted, Pill } from '@/ui/light';
@@ -41,10 +42,11 @@ export default function Names() {
   const goldFill = b.goldDeep;
   const list = useMemo(() => {
     const nq = norm(q.trim());
-    if (!nq) return NAMES;
+    const names = shownNames();
+    if (!nq) return names;
     const num = parseInt(nq, 10);
     const o = { taMarbuta: opts.taMarbuta, hamza: opts.hamza };
-    return NAMES.filter((x) => (Number.isFinite(num) ? x.n === num || String(computeAbjad(nameBare(x.ar), repSys, o).total) === nq : norm(`${x.tr} ${x.fr} ${NAMES_EN[x.n - 1] ?? ''} ${x.ar}`).includes(nq)));
+    return names.filter((x) => (Number.isFinite(num) ? x.n === num || String(computeAbjad(nameBare(x.ar), repSys, o).total) === nq : norm(`${x.tr} ${x.fr} ${NAMES_EN[x.n - 1] ?? ''} ${x.ar}`).includes(nq)));
   }, [q, repSys, opts.taMarbuta, opts.hamza, NAMES_EN]);
 
   return (

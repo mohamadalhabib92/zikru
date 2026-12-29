@@ -5,7 +5,8 @@ import { Text } from '@/ui/Text';
 import { announce, BEScreen, Choice, mmss, Panel, softHaptic, useClock, useReduceMotion } from '@/components/bien-etre/common';
 import { useReaderKeepAwake } from '@/components/quran/keep-awake';
 import { breathAt, DEFAULT_MINUTES, EMPTY_LOG, LEVELS, logSession, pairedFor, PATTERNS, phaseChanges, sessionMs, suggestedMinutes, type BreathLog, type BreathPairing, type Phase, type PatternId } from '@/lib/breath';
-import { NAMES, NAMES_REF } from '@/lib/names';
+import { shownNames } from '@/lib/content-meta';
+import { NAMES_REF } from '@/lib/names';
 import { usePersistentState } from '@/lib/storage';
 import { arLang } from '@/ui/ar-lang';
 import { ProgressBar } from '@/ui/ds';
@@ -17,7 +18,7 @@ import { L } from '@/lib/l10n';
 type Prefs = { pattern: PatternId; minutes: number | null; dhikr: boolean; pair: BreathPairing };
 const PREFS: Prefs = { pattern: 'coherence', minutes: null, dhikr: false, pair: { out: 'name:1' } };
 const PHASE_LABEL: Record<Phase, string> = { in: 'Inspirez', holdIn: 'Retenez', out: 'Expirez', holdOut: 'Pause' };
-const nameOf = (key?: string) => (key?.startsWith('name:') ? NAMES[Number(key.slice(5)) - 1] : undefined);
+const nameOf = (key?: string) => (key?.startsWith('name:') ? shownNames().find((x) => x.n === Number(key.slice(5))) : undefined);
 
 /** Respiration guidée : cohérence (6 respirations/min) ou carrée, dhikr facultatif calé sur le souffle. */
 export default function Respiration() {
@@ -65,7 +66,7 @@ export default function Respiration() {
   const color = st.phase === 'in' || st.phase === 'holdIn' ? b.teal : b.indigo;
   const center =
     state === 'idle' ? L('Touchez pour commencer') : state === 'done' ? L('Séance terminée') : state === 'pause' ? L('En pause') : L(PHASE_LABEL[st.phase]);
-  const nameOpts = useMemo(() => [{ label: 'Aucun', value: '' }, ...NAMES.map((x) => ({ label: x.tr, value: `name:${x.n}` }))], []);
+  const nameOpts = useMemo(() => [{ label: 'Aucun', value: '' }, ...shownNames().map((x) => ({ label: x.tr, value: `name:${x.n}` }))], []);
   const setPair = (k: 'in' | 'out', v: string) => setPrefs((x) => ({ ...x, pair: { ...x.pair, [k]: v || undefined } }));
 
   return (

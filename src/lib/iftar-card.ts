@@ -2,7 +2,7 @@
  * Carte iftar : le du‘a vient du catalogue sourcé (`duas.ts`, id `iftar`).
  * Le sens anglais est celui déjà marqué « à relire » par `duaView`. Aucun texte n’est inventé.
  */
-import { DUAS_LIST } from './duas';
+import { shownDuas } from './content-meta';
 import { duaView } from './i18n-content';
 import type { ShareCardDraft } from './share-card';
 
@@ -13,7 +13,7 @@ export function iftarCardDraft(input: {
   suhurTime?: string;
   personal?: string;
 }): ShareCardDraft {
-  const d = DUAS_LIST.find((x) => x.id === 'iftar');
+  const d = shownDuas().find((x) => x.id === 'iftar');
   const en = d ? duaView(d, 'en') : undefined;
   return {
     kind: 'iftar',

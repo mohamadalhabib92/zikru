@@ -16,6 +16,7 @@ import { Button, Ionicons, Screen, type IconName } from '@/ui/kit';
 import { Arabic, LCard, LMuted, LText, LTitle, Pill } from '@/ui/light';
 import { brand as b } from '@/ui/theme';
 import { ProvenanceBadges } from '@/components/zikru/Provenance';
+import { idVisible } from '@/lib/content-meta';
 import { L, useUiLang } from '@/lib/l10n';
 
 type Tab = 'wird' | 'wazifa' | 'hailala' | 'path' | 'adilla';
@@ -46,6 +47,13 @@ export default function Tijani() {
   const [tab, setTab] = useState<Tab>(initial);
   const visible = tabs.some((x) => x.v === tab) ? tab : 'wird';
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
+  if (!idVisible('tijani:fatiha')) {
+    return (
+      <Screen bg={b.cream}>
+        <Text style={{ color: b.ink, padding: 16 }}>{L('Ce contenu religieux est en relecture : il reste dans l’application interne, et n’est pas affiché dans la version store.')}</Text>
+      </Screen>
+    );
+  }
   return (
     <Screen padded={false} bg={b.cream}>
       <PatternBg color={b.green} style={{ padding: 20, paddingBottom: 24, alignItems: 'center' }}>

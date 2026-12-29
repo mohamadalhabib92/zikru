@@ -1,8 +1,10 @@
+import { storeRelease } from './release-content';
 import { loadJSON, saveCacheJSON } from './storage';
 
 /** Récitation de Mishary Rashid Alafasy — diffusée en streaming depuis des serveurs publics, jamais incluse dans l'app. */
 export const KAHF_AUDIO = ['https://cdn.mp3quran.net/audio/mishary-alafasy/r1/018.mp3', 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/18.mp3'];
 export const KAHF_TEXT_URL = 'https://api.alquran.cloud/v1/surah/18/editions/quran-uthmani,fr.hamidullah,en.pickthall';
+export const KAHF_TEXT_URL_STORE = 'https://api.alquran.cloud/v1/surah/18/editions/quran-uthmani,en.pickthall';
 /** Traduction anglaise : Marmaduke Pickthall (1930), domaine public — Saheeh International est sous copyright et n’est plus utilisée. */
 export const KAHF_EN_LABEL = 'Pickthall (public domain)';
 
@@ -14,10 +16,13 @@ export async function getKahfText(force = false): Promise<{ ayahs: Ayah[]; cache
   const cached = await loadJSON<Ayah[] | null>(KEY, null);
   if (cached?.length && !force) return { ayahs: cached, cached: true };
   try {
-    const r = await fetch(KAHF_TEXT_URL);
+    const store = storeRelease();
+    const r = await fetch(store ? KAHF_TEXT_URL_STORE : KAHF_TEXT_URL);
     if (!r.ok) throw new Error(String(r.status));
     const j = (await r.json()) as { data: { ayahs: { numberInSurah: number; text: string }[] }[] };
-    const [ar, fr, en] = j.data;
+    const [ar, second, third] = j.data;
+    const fr = store ? undefined : second;
+    const en = store ? second : third;
     const ayahs = ar.ayahs.map((a, i) => ({ n: a.numberInSurah, ar: a.text, fr: fr?.ayahs[i]?.text ?? '', en: en?.ayahs[i]?.text ?? '' }));
     if (ayahs.length) await saveCacheJSON(KEY, ayahs);
     return { ayahs, cached: false };

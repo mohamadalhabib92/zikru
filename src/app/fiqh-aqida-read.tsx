@@ -9,6 +9,7 @@ import { usePremium } from '@/lib/premium';
 import { Ionicons } from '@/ui/kit';
 import { Arabic } from '@/ui/light';
 import { brand as b } from '@/ui/theme';
+import { idVisible } from '@/lib/content-meta';
 import { L, useUiLang } from '@/lib/l10n';
 
 const asLocale = (l: string): ContentLocale => ((CONTENT_LOCALES as readonly string[]).includes(l) ? (l as ContentLocale) : 'fr');
@@ -56,6 +57,14 @@ export default function AqidaRead() {
   const attrs = sectionAttributes(section.id);
 
   useEffect(() => () => void Speech.stop(), []);
+
+  if (!idVisible('aqida:6')) {
+    return (
+      <View style={{ padding: 16 }}>
+        <Text style={{ color: b.ink }}>{L('Ce contenu religieux est en relecture : il reste dans l’application interne, et n’est pas affiché dans la version store.')}</Text>
+      </View>
+    );
+  }
 
   const premiumOk = () => {
     if (!premium.ready) return false;
