@@ -6,7 +6,8 @@ import { mergePresets, SEED_CONTENT, type ContentItem } from './content';
 import { feedback } from './feedback';
 import { tapHaptic } from '@/ui/ds';
 import { afterInteractive } from './startup-defer';
-import { durable, flushStorage, onStorageCleared, storageKey, uid, usePersistentState } from './storage';
+import { durable, flushStorage, loadJSON, onStorageCleared, storageKey, uid, usePersistentState } from './storage';
+import { tasbihHapticLevel, type TasbihHaptic } from './tasbih-feel';
 import { closeSession, type ClickSource, type Tasbih } from './tasbih-core';
 import { createTasbihStore } from './tasbih-store';
 
@@ -37,6 +38,7 @@ type Ctx = {
   /** Ajoute n appuis (bouton à l'écran, compteur Bluetooth ou clavier) avec retour haptique/sonore. */
   addClicks: (n: number, source: ClickSource, cursor?: BleCursor) => void;
   increment: () => void;
+  undoLast: () => void;
   saveSession: () => void;
   ready: boolean;
 };
@@ -47,15 +49,27 @@ const addClicks = (n: number, source: ClickSource, cursor?: BleCursor) => {
   const r = tasbihStore.addClicks(n, source, cursor);
   if (!r.added) return; // rafale Bluetooth déjà comptée
   const p = bleCounter.state.prefs;
-  // Même retour que le doigt : impact léger, puis réussite si l’objectif vient d’être atteint.
-  tapHaptic('light');
-  if (r.cycleCompleted) tapHaptic('success');
-  feedback(r.cycleCompleted ? 'cycle' : 'tap', { sound: p.sound, haptics: p.haptics });
+  const feel = tasbihFeel;
+  const level = tasbihHapticLevel(tasbihStore.get().count, feel.haptic, feel.silent);
+  if (level !== 'none' && p.haptics) {
+    tapHaptic(level === 'mark' ? 'success' : 'light');
+    feedback(level === 'mark' ? 'mark' : r.cycleCompleted ? 'cycle' : 'tap', { sound: p.sound && !feel.silent, haptics: true });
+  } else if (p.sound && !feel.silent) {
+    feedback(r.cycleCompleted ? 'cycle' : 'tap', { sound: true, haptics: false });
+  }
   if (r.cycleCompleted && source !== 'manuel') void bleCounter.vibrate();
   emitClicks(r.added, source);
 };
+const undoLast = () => tasbihStore.undoLast();
 const setTasbih = (f: (t: Tasbih) => Tasbih) => tasbihStore.set(f);
 const increment = () => addClicks(1, 'manuel');
+let tasbihFeel: { haptic: TasbihHaptic; silent: boolean } = { haptic: 'normal', silent: false };
+export function setTasbihFeel(next: { haptic: TasbihHaptic; silent: boolean }) {
+  tasbihFeel = next;
+}
+void loadJSON<{ haptic?: TasbihHaptic; silent?: boolean }>('tasbih-feel', {}).then((v) => {
+  tasbihFeel = { haptic: v.haptic === 'off' || v.haptic === 'light' ? v.haptic : 'normal', silent: v.silent === true };
+});
 /** Bouton « Enregistrer la session » : ligne séparée et close (les fins d'étape automatiques, elles, se regroupent). */
 const saveSession = () => tasbihStore.set((t) => closeSession(t, uid('s'), new Date().toISOString(), { explicit: true }));
 
@@ -115,7 +129,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const ready = r1 && r2;
   return (
     <ReadyC.Provider value={ready}>
-      <C.Provider value={{ content, setContent, tasbih, setTasbih, addClicks, increment, saveSession, ready }}>{children}</C.Provider>
+      <C.Provider value={{ content, setContent, tasbih, setTasbih, addClicks, increment, undoLast, saveSession, ready }}>{children}</C.Provider>
     </ReadyC.Provider>
   );
 }

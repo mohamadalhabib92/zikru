@@ -131,6 +131,41 @@ export function recordClicks(doc: TasbihDoc, n: number, src: ClickSource, at: nu
   return { doc: out, added: k, cycleCompleted, duplicate: false };
 }
 
+/**
+ * Annule le dernier appui encore présent dans le journal récent.
+ * Le total dérivé baisse de 1. Un événement déjà compacté dans `base` n’est pas réécrit :
+ * le compte affiché recule seulement s’il reste un appui de la session en cours.
+ */
+export function undoLastClick(doc: TasbihDoc): TasbihDoc {
+  if (doc.t.count <= 0) return doc;
+  const last = doc.log[doc.log.length - 1];
+  let log = doc.log;
+  let base = doc.base;
+  let ble = doc.ble;
+  if (last && last.n > 0) {
+    if (last.n === 1) log = doc.log.slice(0, -1);
+    else log = [...doc.log.slice(0, -1), { ...last, n: last.n - 1 }];
+    if (last.b) {
+      const prev = [...doc.log.slice(0, -1)].reverse().find((e) => e.b?.id === last.b?.id)?.b?.value;
+      ble = { ...doc.ble };
+      if (prev == null) delete ble[last.b.id];
+      else ble[last.b.id] = prev;
+    }
+  } else if (base > 0) {
+    base -= 1;
+  } else {
+    return doc;
+  }
+  const count = doc.t.count - 1;
+  const deviceCount = last && last.s !== 'manuel' && last.s !== 'watch' ? Math.max(0, (doc.t.deviceCount ?? 0) - 1) : doc.t.deviceCount;
+  const t: Tasbih = { ...doc.t, count, deviceCount, total: base + sumLog(log) };
+  if (count === 0) {
+    t.firstAt = undefined;
+    t.lastAt = undefined;
+  }
+  return { ...doc, base, log, ble, t };
+}
+
 /** Modification d'état (objectif, dhikr, remise à zéro, clôture de session) : le total reste celui du journal. */
 export function updateState(doc: TasbihDoc, f: (t: Tasbih) => Tasbih): TasbihDoc {
   const t = normTasbih(f(doc.t));
@@ -160,13 +195,14 @@ export function mergeLogs(...logs: TasbihEvent[][]): TasbihEvent[] {
 }
 
 /** Opérations faites AVANT la fin du chargement : rejouées dans l'ordre sur l'état chargé (aucun appui perdu). */
-export type PendingOp = { k: 'clicks'; n: number; src: ClickSource; at: number; cursor?: BleCursor } | { k: 'set'; f: (t: Tasbih) => Tasbih } | { k: 'cursor'; c: BleCursor } | { k: 'drop'; id: string };
+export type PendingOp = { k: 'clicks'; n: number; src: ClickSource; at: number; cursor?: BleCursor } | { k: 'set'; f: (t: Tasbih) => Tasbih } | { k: 'cursor'; c: BleCursor } | { k: 'drop'; id: string } | { k: 'undo' };
 export function replay(doc: TasbihDoc, ops: PendingOp[]): TasbihDoc {
   let d = doc;
   for (const op of ops) {
     if (op.k === 'clicks') d = recordClicks(d, op.n, op.src, op.at, op.cursor).doc;
     else if (op.k === 'set') d = updateState(d, op.f);
     else if (op.k === 'cursor') d = setCursor(d, op.c);
+    else if (op.k === 'undo') d = undoLastClick(d);
     else d = dropCursor(d, op.id);
   }
   return d;

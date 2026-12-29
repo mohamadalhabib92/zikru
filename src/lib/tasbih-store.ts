@@ -13,7 +13,7 @@
 import type { Durable } from './durable';
 import type { ClickSource, Tasbih } from './tasbih-core';
 import { tasbihGeneration } from './preserve';
-import { dropCursor, migrate, newDoc, recordClicks, replay, setCursor, updateState, type BleCursor, type PendingOp, type RecordResult, type TasbihDoc } from './tasbih-log';
+import { dropCursor, migrate, newDoc, recordClicks, replay, setCursor, undoLastClick, updateState, type BleCursor, type PendingOp, type RecordResult, type TasbihDoc } from './tasbih-log';
 import { mergeWatchSessions, syncPhoneSession, type WatchSession } from './watch-sync';
 
 export type TasbihStoreOpts = {
@@ -168,6 +168,19 @@ export function createTasbihStore(o: TasbihStoreOpts) {
         emit();
       }
       return r;
+    },
+    /** Annule le dernier appui et enregistre tout de suite. */
+    undoLast() {
+      if (!ready) {
+        pending.push({ k: 'undo' });
+        return;
+      }
+      const next = undoLastClick(doc);
+      if (next === doc) return;
+      doc = next;
+      if (holdNewer) inbox.state = doc.t;
+      persist();
+      emit();
     },
     set(f: (t: Tasbih) => Tasbih) {
       if (!ready) pending.push({ k: 'set', f });

@@ -4,7 +4,9 @@ import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { Hub, type HubSection } from '@/components/Hub';
 import { useSettings } from '@/lib/settings';
-import { usePersistentState } from '@/lib/storage';
+import { loadJSON, usePersistentState } from '@/lib/storage';
+import { resolveTijaniVisible } from '@/lib/tijani-visibility';
+import { useEffect, useState } from 'react';
 import { SURAHS } from '@/lib/surahs';
 import { Ionicons } from '@/ui/kit';
 import { Arabic } from '@/ui/light';
@@ -13,7 +15,12 @@ import { L } from '@/lib/l10n';
 
 /** Onglet « Lire » : Coran, invocations, Noms, savoir. */
 export default function Read() {
-  const { t: tr } = useSettings();
+  const { s, t: tr } = useSettings();
+  const [tijaniDone, setTijaniDone] = useState<unknown>({});
+  useEffect(() => {
+    void loadJSON('tijani-done', {}).then(setTijaniDone);
+  }, []);
+  const tijaniOn = resolveTijaniVisible(s.tijaniVisible, tijaniDone);
   const router = useRouter();
   const [last] = usePersistentState<{ n: number; ayah: number } | null>('quran-last', null);
   const surah = last ? SURAHS.find((x) => x[0] === last.n) : undefined;
@@ -41,8 +48,9 @@ export default function Read() {
         { icon: 'scale', title: 'Fiqh', sub: 'Maliki & Shafi‘i', href: '/fiqh', color: b.rust },
         { icon: 'construct', title: tr.sahw, sub: 'Prosternation de l’oubli', href: '/sahw', color: b.rust },
         { icon: 'calculator', title: 'Calculateur abjad', sub: 'Mashriqi & Maghribi', href: '/abjad', color: b.goldDeep },
-        { icon: 'leaf', title: 'Tariqa Tijaniyya', sub: 'Wird, wazifa, haylala, adilla', href: '/tijani', color: b.green },
+        ...(tijaniOn ? [{ icon: 'leaf' as const, title: 'Tariqa Tijaniyya', sub: 'Wird, wazifa, haylala, adilla', href: '/tijani', color: b.green }] : []),
         { icon: 'musical-notes', title: tr.songs, sub: 'Qasa’id et nasheeds', href: '/songs', color: b.purple },
+        { icon: 'school', title: 'Mémoriser le Coran', sub: 'Révision du jour', href: '/quran/hifz', color: b.green },
       ],
     },
   ];
