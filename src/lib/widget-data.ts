@@ -4,6 +4,7 @@
  * écrit ces instantanés dans le groupe d’apps ; le widget ne fait que les afficher.
  */
 import type { ContentItem } from './content';
+import { hhmm } from './prayer';
 
 export type WidgetLang = 'fr' | 'en' | 'de' | 'ar';
 export const FARD = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
@@ -16,8 +17,8 @@ export type TasbihProps = { title: string; count: number; target: number; dhikr:
 export type DhikrProps = { title: string; arabic: string; translit: string; meaning: string; source: string; empty: string; url: string; rtl: boolean; a11y: string };
 export type PrayerActivityProps = { title: string; name: string; time: string; at: number; from: number; place: string; kind: 'prayer' | 'suhur' | 'iftar' };
 
-const two = (n: number) => String(n).padStart(2, '0');
-export const hm = (d: Date) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+/** Même fonction d’affichage que l’app. Les ajustements ± minutes sont déjà dans `computeDay`. */
+export const hm = (d: Date) => hhmm(d);
 
 /** Prières obligatoires à venir (aujourd’hui puis demain), dans l’ordre, sans le lever du soleil. */
 export function upcomingFard(today: Row[], tomorrow: Row[], now: Date): { key: FardKey; time: Date }[] {
