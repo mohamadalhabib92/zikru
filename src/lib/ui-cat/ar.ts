@@ -918,6 +918,7 @@ export const CAT: Record<string, string> = {
   "Jawahir al-Ma‘ani, compilé par son disciple ‘Ali Harazim Berrada, rassemble ses enseignements et sa biographie.": "«جواهر المعاني»، جمعه تلميذه علي حرازم برادة، ويضم تعاليمه وسيرته.",
   "Je me sens loin de la prière ces jours-ci…": "أشعر بالبعد عن الصلاة هذه الأيام…",
   "Je suis El Ghaly Bilal, un compagnon pour vos habitudes, votre régularité et votre moral. Je ne suis ni un savant ni un médecin : pour une question de fiqh, consultez un imam ou votre muqaddam.": "أنا الغالي بلال، رفيق لعاداتك ومواظبتك ومعنوياتك. لست عالمًا ولا طبيبًا: في مسائل الفقه استشر إمامًا أو مقدَّمك.",
+  "Je vous invite dans « {name} » sur Zikru. Rejoindre est gratuit. {link} Code : {code}": "أدعوك إلى «{name}» على ذكر. الانضمام مجاني. {link} الرمز: {code}",
   "Je… (version minuscule, ex. je lis un verset)": "أنا… (نسخة صغيرة جدًا، مثال: أقرأ آية)",
   "Jour de Ramadan, iftar pendant le jeûne, fin du suhur pendant la nuit, avec votre marge. Désactivée par défaut. Hors Ramadan, elle s’arrête. Elle démarre quand vous ouvrez l’app.": "يوم رمضان، الإفطار أثناء الصيام، نهاية السحور في الليل، مع هامشك. معطّلة افتراضيًا. خارج رمضان تتوقف. تبدأ عند فتح التطبيق.",
   "Jour en dispense : il est neutre, votre série reste intacte.": "يوم إعفاء: هو محايد، وسلسلتك تبقى سليمة.",

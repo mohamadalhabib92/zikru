@@ -78,6 +78,11 @@ module.exports = ({ config }) => {
   // L’identifiant d’équipe est celui déjà utilisé pour la soumission (eas.json).
   config.ios = config.ios || {};
   if (!config.ios.appleTeamId) config.ios.appleTeamId = 'Y9XF9RY2BU';
+  // Universal Links : désactivé par défaut. ZIKRU_ASSOCIATED_DOMAINS=1 seulement
+  // après accord de Mohamed, car cela change les capacités de l’App ID et les profils.
+  if (process.env.ZIKRU_ASSOCIATED_DOMAINS === '1') {
+    config.ios.associatedDomains = ['applinks:go.zikru.app'];
+  }
   config.plugins = [...(config.plugins || []), '@bacons/apple-targets', './plugins/with-watch-version.js'];
   // Orientation : téléphone portrait, tablette / pliable / iPad libres.
   // Android TV (ZIKRU_ANDROID_TV=1) pose sensorLandscape dans ce même plugin.
