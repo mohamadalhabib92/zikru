@@ -22,6 +22,8 @@ insert into tests.ctx (k, v) values
   ('u_X', '20000000-0000-4000-8000-000000000003'), ('u_Y', '20000000-0000-4000-8000-000000000004'),
   ('u_Z', '20000000-0000-4000-8000-000000000005');
 insert into auth.users (id, raw_user_meta_data) select v::uuid, jsonb_build_object('display_name', substr(k, 3)) from tests.ctx where k like 'u\_%';
+update public.profiles set birth_date = date '1990-01-01' where birth_date is null;
+
 -- Seuils de test plus bas (les valeurs réelles sont dans app_config).
 update public.app_config set value = '{"max": 100, "window_s": 3600}' where key in ('rate.message', 'rate.message_burst');
 

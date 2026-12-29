@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/community/auth';
 import { Button, Card, Field, H1, H2, Muted, Notice, Screen, Spacer, Toggle } from '@/ui/kit';
 import { theme as t } from '@/ui/theme';
 import { roleFr } from '@/components/community/parts';
+import { CircleAgeGate } from '@/components/community/CircleAgeGate';
 import { L } from '@/lib/l10n';
 
 /** Rejoindre une famille ou un cercle avec un code (lien zikru://join?code=… ou …/zikru/join?code=…). */
@@ -27,6 +28,7 @@ export default function Join() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [sent, setSent] = useState(false);
+  const [ageOk, setAgeOk] = useState(false);
   useEffect(() => {
     if (!auth.session || !code) return;
     api
@@ -58,11 +60,12 @@ export default function Join() {
           <Field label="Votre nom ici" value={name} onChangeText={setName} maxLength={60} />
           <Field label={L('Message (facultatif)')} value={note} onChangeText={setNote} maxLength={280} />
           {sent ? <Notice tone="success" title={L('Demander à rejoindre')} text={L('Demande envoyée. L’administrateur doit l’accepter.')} /> : null}
+          {askScope === 'circle' ? <CircleAgeGate onReady={setAgeOk} /> : null}
           <Button
             title={L('Envoyer la demande')}
             icon="paper-plane-outline"
             loading={busy}
-            disabled={!name.trim() || sent}
+            disabled={!name.trim() || sent || (askScope === 'circle' && !ageOk)}
             onPress={async () => {
               setBusy(true);
               setErr(null);
@@ -92,6 +95,7 @@ export default function Join() {
           <Spacer />
           {p.role === 'child' ? <Notice tone="info" title="Compte enfant" text="Vos parents gèrent vos réglages. Vous ne pourrez pas rejoindre de cercles en dehors de la famille." /> : null}
           <Field label="Votre nom ici" value={name} onChangeText={setName} maxLength={60} />
+          {p.scope_type === 'circle' ? <CircleAgeGate onReady={setAgeOk} /> : null}
           {p.scope_type === 'circle' && p.rules ? (
             <>
               <Text style={{ color: t.text, fontWeight: '700' }}>Règlement du cercle</Text>
@@ -104,7 +108,7 @@ export default function Join() {
             title="Rejoindre"
             icon="enter-outline"
             loading={busy}
-            disabled={!!p.full || !name.trim() || (p.scope_type === 'circle' && !!p.rules && !accept)}
+            disabled={!!p.full || !name.trim() || (p.scope_type === 'circle' && !!p.rules && !accept) || (p.scope_type === 'circle' && !ageOk)}
             onPress={async () => {
               setBusy(true);
               try {

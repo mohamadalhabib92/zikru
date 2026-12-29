@@ -5,6 +5,7 @@ import { Text } from '@/ui/Text';
 import { ClassesHome } from '@/components/community/classes';
 import { LocalGroups } from '@/components/LocalGroups';
 import { BlockedList, confirmAsk, ErrorNote, ModerationContact, UnreadBadge, useGroupUnread, useLoad } from '@/components/community/parts';
+import { CircleAgeGate } from '@/components/community/CircleAgeGate';
 import * as api from '@/lib/community/api';
 import { useAuth } from '@/lib/community/auth';
 import { usePremium } from '@/lib/premium';
@@ -196,6 +197,7 @@ function MyCircles() {
   const [rules, setRules] = useState('Bienveillance, discrétion et sincérité. Pas de comparaison, pas de jugement.');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [ageOk, setAgeOk] = useState(false);
   const cap = useLoad(() => api.myGroupCap(), []);
   if (profile?.is_minor) return null; // les mineurs ne rejoignent pas de cercles (protection)
   return (
@@ -218,6 +220,7 @@ function MyCircles() {
           <Field label="Nom du cercle" placeholder={L("Cercle du jeudi")} value={name} onChangeText={setName} />
           <Field label="Description (facultatif)" value={desc} onChangeText={setDesc} />
           <Field label="Règlement (accepté par chaque membre)" value={rules} onChangeText={setRules} multiline error={err} />
+          <CircleAgeGate onReady={setAgeOk} />
           <Row gap={8}>
             <Button
               title="Créer"
@@ -225,6 +228,7 @@ function MyCircles() {
               loading={busy}
               onPress={async () => {
                 if (!name.trim()) return setErr('Nom requis.');
+                if (!ageOk) return setErr(L('Indiquez votre date de naissance (16 ans ou plus).'));
                 if (!premium.ready) return;
                 if (!premium.canCreate) return router.push('/premium');
                 setBusy(true);

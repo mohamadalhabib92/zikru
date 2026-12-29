@@ -39,6 +39,7 @@ src/app/planner.tsx
 src/app/privacy.tsx
 src/app/premium.tsx
 src/app/terms.tsx
+src/components/community/CircleAgeGate.tsx
 src/components/community/admin.tsx
 src/components/community/classes.tsx
 src/components/lesson/shared-reading.tsx
