@@ -237,7 +237,7 @@ t('widgets : traduction seulement si présente dans la langue (aucun repli), sou
   assert.equal(none.url, 'zikru:///zikrs');
 });
 t('widgets : tasbih en lecture seule, valeurs bornées', () => {
-  assert.deepEqual(W.tasbihProps({ count: 12, target: 33, dhikrId: 'a' }, 'SubhanAllah', 'Tasbih'), { title: 'Tasbih', count: 12, target: 33, dhikr: 'SubhanAllah', url: 'zikru:///tasbih' });
+  assert.deepEqual(W.tasbihProps({ count: 12, target: 33, dhikrId: 'a' }, 'SubhanAllah', 'Tasbih'), { title: 'Tasbih', count: 12, target: 33, dhikr: 'SubhanAllah', url: 'zikru:///tasbih', rtl: false, a11y: 'Tasbih : 12 / 33' });
   const z = W.tasbihProps({ count: -3, target: 0, dhikrId: 'a' }, '', 'Tasbih');
   assert.equal(z.count, 0);
   assert.equal(z.target, 0);
