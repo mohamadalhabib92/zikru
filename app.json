@@ -251,6 +251,15 @@
     "experiments": {
       "baseUrl": "/zikru"
     },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "url": "https://u.expo.dev/92e1bb51-c48f-41ed-9131-13a6ed6bdb22",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "owner": "habib548",
     "extra": {
       "router": {

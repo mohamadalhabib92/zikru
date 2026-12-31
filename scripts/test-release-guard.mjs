@@ -30,7 +30,7 @@ assert.match(policy, /LiveKit/);
 assert.match(policy, /ne demande pas le micro/);
 assert.doesNotMatch(policy, /Frankfurt/);
 assert.match(policy, /ne demande pas le micro/);
-assert.match(html, /28 décembre 2026 \(version 1\.0\.30\)/);
+assert.match(html, /31 décembre 2026 \(version 1\.0\.30\)/);
 assert.match(html, /LiveKit/);
 assert.match(html, /ne demande pas le micro/);
 assert.match(sounds, /adhan_cue\.wav/);

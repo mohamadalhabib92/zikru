@@ -155,6 +155,7 @@ function withAppleTv(config) {
   config.extra = config.extra || {};
   config.extra.eas = { ...(config.extra.eas || {}), projectId: '0093f2e3-7828-41e7-9e62-c3e06d9bee77' };
   if (config.extra.eas.build) delete config.extra.eas.build;
-  // expo-updates n’est pas configuré dans ce dépôt : pas d’URL u.expo.dev.
+  // Le projet TV est distinct : pas d’URL de mise à jour du téléphone.
+  delete config.updates;
   return config;
 }
