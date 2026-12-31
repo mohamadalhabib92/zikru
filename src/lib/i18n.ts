@@ -154,6 +154,21 @@ export const isReview = (l: Lang) => !!LANGS.find((x) => x.code === l)?.review;
 export const needsReview = isReview;
 /** Langues proposées dans les sélecteurs : pulaar et wolof restent masqués (sauf la langue déjà choisie). */
 export const pickableLangs = (current?: Lang) => LANGS.filter((l) => !l.pending || l.code === current);
+/** Langues du lancement. Les 13 autres restent sous « Bêta — aidez-nous à relire ». */
+export const LAUNCH_LANGS = ['fr', 'en', 'ar'] as const;
+export const isLaunchLang = (l: string): l is (typeof LAUNCH_LANGS)[number] => l === 'fr' || l === 'en' || l === 'ar';
+export const launchLangs = (current?: Lang) => pickableLangs(current).filter((l) => isLaunchLang(l.code));
+export const betaLangs = (current?: Lang) => pickableLangs(current).filter((l) => !isLaunchLang(l.code));
+/**
+ * Langue réellement peinte à l’écran.
+ * fr / en / ar : catalogue complet. de / de-CH : catalogue allemand, signalé non relu.
+ * Les autres langues bêta n’ont pas de catalogue d’écran : l’interface reste en français,
+ * pour qu’un même écran ne mélange pas deux langues. Le choix reste enregistré.
+ */
+export function uiLangOf(l: Lang): Lang {
+  if (isLaunchLang(l) || l === 'de' || l === 'de-CH') return l;
+  return 'fr';
+}
 
 /** Locale Intl pour les dates de l'interface. */
 export const UI_LOCALE: Record<Lang, string> = {

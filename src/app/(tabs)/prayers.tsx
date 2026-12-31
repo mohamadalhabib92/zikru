@@ -15,7 +15,7 @@ import { Button, Ionicons, Screen, Spacer } from '@/ui/kit';
 import { Arabic, LCard, LMuted, LTitle } from '@/ui/light';
 import { tapHaptic, useLayout } from '@/ui/ds';
 import { alpha, brand as b } from '@/ui/theme';
-import { UI_LOCALE } from '@/lib/i18n';
+import { UI_LOCALE, uiLangOf } from '@/lib/i18n';
 import { L } from '@/lib/l10n';
 const ICONS: Record<PrayerKey, string> = { fajr: 'partly-sunny', sunrise: 'sunny', dhuhr: 'sunny', asr: 'partly-sunny', maghrib: 'cloudy-night', isha: 'moon' };
 
@@ -40,7 +40,7 @@ export default function Prayers() {
 
   let greg = now.toDateString();
   try {
-    greg = now.toLocaleDateString(UI_LOCALE[s.lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    greg = now.toLocaleDateString(UI_LOCALE[uiLangOf(s.lang)], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   } catch {}
   const prayedToday = g.prayed[dk(now)] ?? [];
   const names = Object.fromEntries(list.map((p) => [p.key, tr[p.key]])) as Record<PrayerKey, string>;
@@ -67,7 +67,7 @@ export default function Prayers() {
           </View>
         </View>
         <Text style={{ color: b.heroMuted, marginTop: 10, fontSize: 13 }}>
-          {greg} · <Text style={{ color: b.gold }}>{formatHijri(now, s.lang, s.hijriOffset)}</Text> · {s.place.label}
+          {greg} · <Text style={{ color: b.gold }}>{formatHijri(now, uiLangOf(s.lang), s.hijriOffset)}</Text> · {s.place.label}
           {examplePlaceMark(s.place.source)}
         </Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>

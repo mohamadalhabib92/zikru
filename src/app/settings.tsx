@@ -5,7 +5,7 @@ import { Alert, Platform, View } from 'react-native';
 import { backendConfigured } from '@/lib/backend';
 import { examplePlaceMark } from '@/lib/release-content';
 import { internalToolsVisible } from '@/lib/internal-routes';
-import { needsReview, pickableLangs } from '@/lib/i18n';
+import { betaLangs, launchLangs, needsReview, pickableLangs } from '@/lib/i18n';
 import { GpsHint } from '@/components/GpsHint';
 import type { GpsFailure } from '@/lib/gps-hint';
 import { readGpsPlace } from '@/lib/location';
@@ -124,11 +124,16 @@ export default function SettingsScreen() {
       <Spacer h={8} />
       <H2>{tr.language}</H2>
       <Row wrap>
-        {pickableLangs(s.lang).map((l) => (
-          <Chip key={l.code} label={l.pending ? `${l.label} · ⏳` : l.review ? `${l.label} · β` : l.label} active={s.lang === l.code} onPress={() => set({ lang: l.code })} />
+        {launchLangs(s.lang).map((l) => (
+          <Chip key={l.code} label={l.label} active={s.lang === l.code} onPress={() => set({ lang: l.code })} />
         ))}
       </Row>
-      <Muted>β = {tr.translation_review}</Muted>
+      <Muted>{L('Bêta — aidez-nous à relire')}</Muted>
+      <Row wrap>
+        {betaLangs(s.lang).map((l) => (
+          <Chip key={l.code} label={l.pending ? `${l.label} · ⏳` : l.label} active={s.lang === l.code} onPress={() => set({ lang: l.code })} />
+        ))}
+      </Row>
       {needsReview(s.lang) ? <Muted>{tr.translation_review}</Muted> : null}
       {pickableLangs(s.lang).some((l) => l.pending) ? <Muted>⏳ = {tr.translation_pending} (repli : français).</Muted> : null}
       <Spacer h={20} />
@@ -195,7 +200,7 @@ export default function SettingsScreen() {
         value={fiqh}
         onChange={setFiqh}
       />
-      <Muted>{s.lang === 'fr' ? 'École utilisée pour le Fiqh et le Sujud as-sahw.' : 'School used for Fiqh and Sujud as-sahw.'}</Muted>
+      <Muted>{L('École utilisée pour le Fiqh et le Sujud as-sahw.')}</Muted>
       <Spacer h={10} />
       <Segmented
         label={tr.madhab}
@@ -204,9 +209,7 @@ export default function SettingsScreen() {
         onChange={(v) => set({ madhab: v, asrManual: v !== asrForSchool(fiqh) })}
       />
       <Muted>
-        {s.lang === 'fr' || s.lang === 'en' || s.lang === 'ar' || s.lang === 'de' || s.lang === 'de-CH'
-          ? `${L('Réglage distinct de l’école : ombre ×1 (majorité) ou ×2 (hanafite).')} ${L(s.asrManual ? 'Choisi manuellement.' : 'Suit l’école choisie ci-dessus.')}`
-          : `Separate from the school: shadow ×1 (majority) or ×2 (Hanafi). ${s.asrManual ? 'Set manually.' : 'Follows the school above.'}`}
+        {`${L('Réglage distinct de l’école : ombre ×1 (majorité) ou ×2 (hanafite).')} ${L(s.asrManual ? 'Choisi manuellement.' : 'Suit l’école choisie ci-dessus.')}`}
       </Muted>
       <Spacer />
       <Segmented label={tr.hijri_offset} options={[-2, -1, 0, 1, 2].map((n) => ({ label: n > 0 ? `+${n}` : String(n), value: n }))} value={s.hijriOffset} onChange={(v) => set({ hijriOffset: v })} />

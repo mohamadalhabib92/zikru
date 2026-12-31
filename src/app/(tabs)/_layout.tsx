@@ -7,7 +7,7 @@ import { tabLabelSize } from '@/lib/ipad-layout';
 import { Ionicons, type IconName } from '@/ui/kit';
 import { afterInteractive } from '@/lib/startup-defer';
 import { useOnboardingGate } from '@/lib/use-onboarding-gate';
-import { isRTL } from '@/lib/i18n';
+import { isRTL, uiLangOf } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import { GlassFill } from '@/ui/glass';
 import { L } from '@/lib/l10n';
@@ -34,7 +34,7 @@ export default function TabsLayout() {
   const glass = isGlass();
   // iPad paysage / grand iPad / ordinateur : barre latérale ; iPhone, iPad portrait et Split View étroit : onglets en bas.
   const sidebar = hasSidebar(width);
-  const rtl = isRTL(s.lang);
+  const rtl = isRTL(uiLangOf(s.lang));
   const landscape = sanitizeLandscape(s.landscape);
   // Avant l’onboarding : sur Apple TV cet arbre ne doit jamais dessiner la barre d’onglets ni l’assistant iPhone.
   if (Platform.isTV) return <Redirect href="/tv" />;

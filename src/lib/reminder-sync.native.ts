@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 import { ADHAN_CHANNEL_ID, ADHAN_CUE_SOUND } from './adhan-voices';
 import { pauseLevel, DISPENSE_KEY, DEFAULT_DISPENSE, normalize as normalizeDispense } from './dispense';
 import { hijriCalendar, setHijriCalendar } from './hijri';
-import { DICTS, type Lang } from './i18n';
+import { DICTS, uiLangOf, type Lang } from './i18n';
 import { loadUiCatalog, loadUiStrings, setUiLang } from './l10n';
 import { DEFAULT_QUIET, isPriority, planHash, type PlannedNotif } from './notify-plan';
 import { DEFAULT_PLACE, isUsablePlace } from './prayer';
@@ -118,9 +118,10 @@ async function writePlan(enabled: boolean, build: () => PlannedNotif[], lang: La
     await saveJSON(HASH_KEY, '');
     return;
   }
-  await loadUiCatalog(lang);
+  const ui = uiLangOf(lang);
+  await loadUiCatalog(ui);
   await loadUiStrings();
-  setUiLang(lang);
+  setUiLang(ui);
   const exact = await exactAlarmPermission();
   const decision = schedulePrecision({
     platform: Platform.OS === 'android' ? 'android' : Platform.OS === 'ios' ? 'ios' : 'other',
@@ -171,7 +172,7 @@ export async function syncStoredReminders(trigger: RescheduleTrigger): Promise<v
   const read = await readJSON<Settings>('settings', DEFAULTS);
   if (read.status === 'error' || read.status === 'corrupt') return;
   const raw = read.value;
-  const lang: Lang = raw?.lang && raw.lang in DICTS ? raw.lang : 'fr';
+  const lang: Lang = raw?.lang && raw.lang in DICTS ? uiLangOf(raw.lang) : 'fr';
   const notif = {
     ...DEFAULTS.notif,
     ...raw?.notif,

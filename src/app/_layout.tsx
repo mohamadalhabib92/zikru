@@ -12,7 +12,7 @@ import { CommunityProvider } from '@/lib/community/sync';
 import { DataProvider } from '@/lib/data';
 import { DispenseProvider } from '@/lib/dispense-context';
 import { setBleLang } from '@/lib/ble/messages';
-import { isRTL } from '@/lib/i18n';
+import { isRTL, uiLangOf } from '@/lib/i18n';
 import { SettingsProvider, useSettings } from '@/lib/settings';
 import { Text } from '@/ui/Text';
 import { TVPressable } from '@/ui/tv-pressable';
@@ -107,13 +107,13 @@ function Root() {
   // Les jetons sont réécrits AVANT le rendu des enfants ; la clé force un redessin complet.
   applyVisual(scheme, finish);
   // Messages Bluetooth (transports hors React) dans la langue de l'interface.
-  setBleLang(s.lang);
-  const rtl = isRTL(s.lang);
+  setBleLang(uiLangOf(s.lang));
+  const rtl = isRTL(uiLangOf(s.lang));
   const landscape = sanitizeLandscape(s.landscape);
   useEffect(() => {
     // Web : dir/lang sur <html> (lecteurs d'écran, sélection, barres de défilement côté droit en arabe).
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    document.documentElement.lang = s.lang;
+    document.documentElement.lang = uiLangOf(s.lang);
     document.documentElement.dir = rtl ? 'rtl' : 'ltr';
   }, [s.lang, rtl]);
   const [fontsLoaded] = useFonts({ Amiri_400Regular, Amiri_700Bold, AmiriQuran_400Regular });
@@ -140,7 +140,7 @@ function Root() {
   // Catalogue d'interface de la langue choisie (chargé à la demande, pré-caché hors-ligne ; rien pour le français).
   // Le catalogue d’interface (en / ar / de) se charge à la demande sans bloquer la première peinture.
   // Les libellés typés (DICTS) sont déjà là ; L() se met à jour quand le catalogue arrive.
-  useUiCatalog(s.lang);
+  useUiCatalog(uiLangOf(s.lang));
   return (
     <View key={`${scheme}-${finish}`} style={{ flex: 1, backgroundColor: t.bg, direction: rtl ? 'rtl' : 'ltr' }}>
       <AppLandscape id={landscape} />
