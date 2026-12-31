@@ -1,5 +1,5 @@
-import { Redirect, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef } from 'react';
 import { FlatList, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
@@ -37,6 +37,15 @@ function HifzRepeat() {
   const lines = useSurahUthmani(session.surah);
   const meta = SURAHS[session.surah - 1];
   const { rec, verses, playAt, jump, progress, rateOn } = session.player;
+  const stopRepeat = useRef(rec.stop);
+  useEffect(() => {
+    stopRepeat.current = rec.stop;
+  }, [rec.stop]);
+  useFocusEffect(
+    useCallback(() => {
+      return () => stopRepeat.current();
+    }, []),
+  );
   const list = useRef<FlatList<(typeof verses)[number]>>(null);
   const label = progress ? repeatProgressLabel(progress) : null;
   const playingA = rec.step?.s === session.surah ? rec.step.a : 0;
