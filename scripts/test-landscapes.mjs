@@ -40,7 +40,7 @@ const tasbih = readFileSync(join(root, 'src/app/(tabs)/tasbih.tsx'), 'utf8');
 assert.match(tasbih, /backgroundColor: t\.surface/);
 assert.match(tasbih, /LandscapeBackdrop/);
 
-const MAX = 300 * 1024;
+const MAX = 800 * 1024;
 const alpha = L.LANDSCAPE_PLATE_ALPHA;
 const scrim = L.APP_LANDSCAPE_SCRIM;
 assert.ok(scrim >= 0.9 && scrim < 1, 'le voile de l’application laisse voir le paysage sans poser le texte dessus à nu');
@@ -79,6 +79,7 @@ for (const id of L.LANDSCAPE_IDS) {
   assert.ok(size <= MAX, `${id} pèse ${size} octets (> 300 Ko)`);
   const { w, h, rgb } = decode(file);
   assert.ok(h > w, `${id} doit être un portrait`);
+  assert.ok(w >= 1440 && h >= 2560, `${id} doit rester net sur iPhone, iPad et TV (${w}×${h})`);
   let varied = false;
   const first = [rgb[0], rgb[1], rgb[2]];
   for (const [scheme, pal] of [['clair', palettes.LIGHT], ['sombre', palettes.DARK]]) {
