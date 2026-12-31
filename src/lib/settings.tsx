@@ -46,7 +46,7 @@ export type Settings = {
   adhanVoice?: string;
   /** Règle hautes latitudes, ajustements ±min et « Horaires de ma mosquée ». */
   prayer?: PrayerOpts;
-  /** Voie Tijaniyya. Absent : masquée, sauf usage déjà enregistré (migration). */
+  /** Voie Tijaniyya. Absent : masquée, sauf usage déjà enregistré. L’intro peut l’activer. */
   tijaniVisible?: boolean;
 };
 export const DEFAULTS: Settings = { lang: 'fr', place: DEFAULT_PLACE, method: resolveDefaultMethod(), madhab: 'shafi', hijriOffset: 0, onboarded: false, appearance: 'system', landscape: 'none', reminders: false, notif: DEFAULT_NOTIF, fatihaFirst: true, adhanVoice: DEFAULT_ADHAN_VOICE_ID, prayer: DEFAULT_PRAYER_OPTS };
