@@ -170,6 +170,14 @@
         "android.permission.WAKE_LOCK"
       ],
       "versionCode": 71,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "go.zikru.app", "pathPrefix": "/c" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
       ]
