@@ -4,6 +4,7 @@ import { Platform, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { enableBackgroundAudio, NowPlaying, PlayerBar } from '@/components/PlayerBar';
 import { fridayKey, getKahfText, isKahfTime, KAHF_AUDIO, type Ayah } from '@/lib/kahf';
+import { claimAudio, releaseAudio } from '@/lib/audio-focus';
 import { onQuranPreempted, quranMount, quranOwnsPlayback, quranRequestPlay, quranUnmount, quranUserPause, quranUserStop } from '@/lib/quran-playback';
 import { readerPrefs } from '@/lib/quran-store';
 import { useShared } from '@/lib/shared-state';
@@ -40,19 +41,19 @@ export default function Kahf() {
   useEffect(() => {
     void enableBackgroundAudio();
     quranMount(KAHF_ID);
-    const off = onQuranPreempted(KAHF_ID, () => {
+    const stopKahf = () => {
       wantPlay.current = false;
+      releaseAudio(KAHF_ID);
       try {
         player.pause();
+        player.replace(null);
       } catch {}
-    });
+    };
+    const off = onQuranPreempted(KAHF_ID, stopKahf);
     return () => {
       off();
-      wantPlay.current = false;
+      stopKahf();
       quranUnmount(KAHF_ID);
-      try {
-        player.pause();
-      } catch {}
     };
   }, [player]);
   // Fin naturelle du fichier entier : libère la récitation. Un échec de chargement n’est pas une fin.
@@ -127,6 +128,16 @@ export default function Kahf() {
           onPlay={() => {
             wantPlay.current = true;
             quranRequestPlay(KAHF_ID);
+            claimAudio(KAHF_ID, () => {
+              wantPlay.current = false;
+              try {
+                player.pause();
+                player.replace(null);
+              } catch {}
+            });
+            try {
+              player.replace({ uri: KAHF_AUDIO[src] });
+            } catch {}
           }}
           onPause={() => {
             wantPlay.current = false;

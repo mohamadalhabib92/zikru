@@ -22,7 +22,8 @@ import { enableBackgroundAudio } from '@/components/PlayerBar';
 import { playableUrl, prefetchPlayback } from './audio-dl';
 import { ayahFallbackUrl, gapMs, reciterById, type Gap, type Step } from './recitation';
 import { beginLoadWatch, canAcceptFinish, createTokenGate, handoff, isStalled, nativePauseKind, nextLoadedToken, observeHold, observePlayback, planVerseEnd, prefetchWindow, reachedTrackEnd, resumeAt, retryPlan, skipTarget, type PlaybackWatch, type ReadingMode } from './recitation-queue';
-import { onQuranPreempted, quranApplyMode, quranArmVerse, quranFirePending, quranIsCurrent, quranMount, quranOnVerseFinished, quranRequestPlay, quranResume, quranResumeNext, quranUnmount, quranUserPause, quranUserStop } from './quran-playback';
+import { audioIsCurrent, beginAudioStart, claimAudio, endAudioStart, releaseAudio } from './audio-focus';
+import { onQuranPreempted, quranApplyMode, quranArmVerse, quranFirePending, quranIsCurrent, quranMount, quranOnVerseFinished, quranOwnsPlayback, quranRequestPlay, quranResume, quranResumeNext, quranUnmount, quranUserPause, quranUserStop } from './quran-playback';
 import { SURAHS } from './surahs';
 
 export type RecState = { queue: Step[]; pos: number; playing: boolean; loading: boolean; holding: boolean; error: string | null; loop: boolean };
@@ -148,7 +149,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     (pos: number, queue = S.current.queue, useFallback = false) => {
       clear();
       const step = queue[pos];
-      if (!step) return;
+      if (!step || !quranOwnsPlayback(ownerId)) return;
       quranArmVerse(ownerId);
       const r = reciterById(O.current.reciter);
       const fallback = useFallback ? ayahFallbackUrl(r, step.s, step.a) : null;
@@ -182,7 +183,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
   }, [load]);
 
   const go = (next: number, same: boolean) => {
-    if (!alive.current || !S.current.playing) return;
+    if (!alive.current || !S.current.playing || !quranOwnsPlayback(ownerId)) return;
     update({ holding: false });
     const step = S.current.queue[next];
     const nextUrl = step ? playableUrl(O.current.reciter, step.s, step.a) : '';
@@ -410,14 +411,19 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     gate.begin();
     loadedToken.current = gate.current;
     sawProgress.current = false;
+    releaseAudio(ownerId);
     try {
       playerA.pause();
       playerB.pause();
+      playerA.replace(null);
+      playerB.replace(null);
       if (lockScreen) {
         playerA.clearLockScreenControls();
         playerB.clearLockScreenControls();
       }
     } catch {}
+    primedUrl.current = null;
+    readyUrl.current = null;
     update({ playing: false, holding: false, loading: false });
   };
   const yieldRef = useRef(yieldToOther);
@@ -450,9 +456,12 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       clear();
       dropPreload();
       quranUnmount(ownerId);
+      releaseAudio(ownerId);
       try {
         playerA.pause();
         playerB.pause();
+        playerA.replace(null);
+        playerB.replace(null);
         if (lockScreen) {
           playerA.clearLockScreenControls();
           playerB.clearLockScreenControls();
@@ -463,13 +472,19 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
 
   const start = useCallback(
     async (queue: Step[], pos = 0, loop = false) => {
-      const gen = quranRequestPlay(ownerId);
-      failures.current = 0;
-      interrupted.current = false;
-      update({ loop, holding: false });
-      if (native) await enableBackgroundAudio().catch(() => {});
-      if (!alive.current || !quranIsCurrent(ownerId, gen)) return;
-      load(pos, queue);
+      if (!beginAudioStart(ownerId)) return;
+      try {
+        const gen = quranRequestPlay(ownerId);
+        const audioGen = claimAudio(ownerId, () => yieldRef.current());
+        failures.current = 0;
+        interrupted.current = false;
+        update({ loop, holding: false });
+        if (native) await enableBackgroundAudio().catch(() => {});
+        if (!alive.current || !quranIsCurrent(ownerId, gen) || !audioIsCurrent(ownerId, audioGen)) return;
+        load(pos, queue);
+      } finally {
+        endAudioStart(ownerId);
+      }
     },
     [load, ownerId],
   );
@@ -486,8 +501,11 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
   };
   const resume = () => {
     if (S.current.pos < 0 && !quranResumeNext(ownerId)) return;
+    if (!beginAudioStart(ownerId)) return;
     const resumed = quranResume(ownerId);
-    if (!quranIsCurrent(ownerId, resumed.generation)) return;
+    const audioGen = claimAudio(ownerId, () => yieldRef.current());
+    endAudioStart(ownerId);
+    if (!quranIsCurrent(ownerId, resumed.generation) || !audioIsCurrent(ownerId, audioGen)) return;
     failures.current = 0;
     interrupted.current = false;
     if (native) void enableBackgroundAudio();
@@ -533,12 +551,15 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
   const stop = () => {
     clear();
     quranUserStop(ownerId);
+    releaseAudio(ownerId);
     gate.begin();
     sawProgress.current = false;
     dropPreload();
     try {
       playerA.pause();
       playerB.pause();
+      playerA.replace(null);
+      playerB.replace(null);
       if (lockScreen) {
         playerA.clearLockScreenControls();
         playerB.clearLockScreenControls();
@@ -553,6 +574,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     const i = skipTarget(S.current.queue, S.current.pos, d);
     if (i >= 0) {
       quranRequestPlay(ownerId);
+      claimAudio(ownerId, () => yieldRef.current());
       failures.current = 0;
       interrupted.current = false;
       load(i);

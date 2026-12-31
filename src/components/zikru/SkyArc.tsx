@@ -7,18 +7,18 @@ import { L } from '@/lib/l10n';
 
 type P = { key: PrayerKey; time: Date };
 /** Illustration du ciel : dégradé selon l'heure, arc du soleil (lever → coucher), points des prières. */
-export function SkyArc({ list, now, names, tz }: { list: P[]; now: Date; names: Record<PrayerKey, string>; tz?: string }) {
-  const [w, setW] = useState(340);
-  const H = 190;
+export function SkyArc({ list, now, names, tz, large }: { list: P[]; now: Date; names: Record<PrayerKey, string>; tz?: string; large?: boolean }) {
+  const [w, setW] = useState(large ? 960 : 340);
+  const H = large ? 340 : 190;
   const get = (k: PrayerKey) => list.find((x) => x.key === k)!.time.getTime();
   const rise = get('sunrise');
   const set = get('maghrib');
   const t = now.getTime();
-  const pad = 34;
+  const pad = large ? 56 : 34;
   const cx = w / 2;
-  const base = H - 44;
+  const base = H - (large ? 64 : 44);
   const rx = (w - pad * 2) / 2;
-  const ry = H - 80;
+  const ry = H - (large ? 120 : 80);
   const pos = (ms: number) => {
     const f = Math.min(1, Math.max(0, (ms - rise) / (set - rise)));
     const a = Math.PI * (1 - f);
@@ -70,7 +70,7 @@ export function SkyArc({ list, now, names, tz }: { list: P[]; now: Date; names: 
       </Svg>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: '#0A1236' }}>
         {(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerKey[]).map((k) => (
-          <Text key={k} style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700', minHeight: 24 }}>{`${names[k]} ${hhmm(new Date(get(k)), tz)}`}</Text>
+          <Text key={k} style={{ color: '#FFFFFF', fontSize: large ? 28 : 12, fontWeight: '700', minHeight: large ? 40 : 24 }}>{`${names[k]} ${hhmm(new Date(get(k)), tz)}`}</Text>
         ))}
       </View>
     </View>

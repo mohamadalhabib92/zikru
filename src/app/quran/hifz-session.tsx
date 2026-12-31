@@ -1,5 +1,5 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
@@ -83,6 +83,15 @@ function Learn({ pal, s, from: f0, to: t0 }: { pal: Pal; s: number; from: number
   const all = useUthmani();
   const reciter = hp.reciter ?? rp.reciter;
   const rec = useRecitation({ reciter, rate: hp.rate, gap: hp.gap });
+  const stopLearn = useRef(rec.stop);
+  useEffect(() => {
+    stopLearn.current = rec.stop;
+  }, [rec.stop]);
+  useFocusEffect(
+    useCallback(() => {
+      return () => stopLearn.current();
+    }, []),
+  );
   const [reveal, setReveal] = useState(false);
   const [settings, setSettings] = useState(false);
   const [graded, setGraded] = useState<string | null>(null);
@@ -222,6 +231,15 @@ function Review({ pal }: { pal: Pal }) {
   const [rp] = useShared(readerPrefs);
   const all = useUthmani();
   const rec = useRecitation({ reciter: hp.reciter ?? rp.reciter, rate: hp.rate, gap: 0 });
+  const stopReview = useRef(rec.stop);
+  useEffect(() => {
+    stopReview.current = rec.stop;
+  }, [rec.stop]);
+  useFocusEffect(
+    useCallback(() => {
+      return () => stopReview.current();
+    }, []),
+  );
   const [items, setItems] = useState<{ k: number; part: string }[] | null>(null);
   const [i, setI] = useState(0);
   const [reveal, setReveal] = useState(false);

@@ -823,4 +823,14 @@ for (const mod of ['zikru-watch', 'zikru-ocr', 'expo-widgets', 'expo-iap', 'expo
 assert.equal(linked.includes('@react-native-tvos/config-tv'), false);
 assert.equal(linked.includes('react-native-ble-plx'), false, 'ble-plx est lié par son plugin, pas par la liste Expo');
 
+const tvPrayers = readFileSync(path.join(root, 'src/app/tv/prayers.tsx'), 'utf8');
+assert.match(tvPrayers, /SkyArc/);
+assert.match(tvPrayers, /hhmm\(next\.time, s\.place\.tz\)/);
+assert.match(tvPrayers, /hhmm\(p\.time, s\.place\.tz\)/);
+assert.match(tvPrayers, /computeDay\(now, s\.place, s\.method, s\.madhab, s\.prayer\)/);
+assert.doesNotMatch(tvPrayers, /Apple TV est disponible|disponible sur Apple TV/);
+const sky = readFileSync(path.join(root, 'src/components/zikru/SkyArc.tsx'), 'utf8');
+assert.match(sky, /large \? 28 : 12/);
+assert.doesNotMatch(sky, /Animated/);
+
 console.log('test-tv OK');
