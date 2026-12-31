@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { RamadanBanner } from '@/components/ramadan-banner';
 import { SkyArc } from '@/components/zikru/SkyArc';
 import { dayKey, useGrowth } from '@/lib/growth';
 import { formatHijri } from '@/lib/hijri';
@@ -82,7 +81,7 @@ export default function Home() {
     <FadeIn>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${tr.next_prayer} : ${tr[next.key]} ${hhmm(next.time)}, ${tr.in} ${countdownClock(leftMs)}`}
+        accessibilityLabel={`${tr.next_prayer} : ${tr[next.key]} ${hhmm(next.time, s.place.tz)}, ${tr.in} ${countdownClock(leftMs)}`}
         onPress={go('/prayers')}
         style={({ pressed }) => ({ backgroundColor: b.hero, borderRadius: 24, overflow: 'hidden', transform: [{ scale: pressed ? 0.99 : 1 }] })}
       >
@@ -101,7 +100,7 @@ export default function Home() {
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
-              <Text maxFontSizeMultiplier={1.8} style={{ color: b.heroText, fontSize: 34, fontWeight: '300', fontVariant: ['tabular-nums'] }}>{hhmm(next.time)}</Text>
+              <Text maxFontSizeMultiplier={1.8} style={{ color: b.heroText, fontSize: 34, fontWeight: '300', fontVariant: ['tabular-nums'] }}>{hhmm(next.time, s.place.tz)}</Text>
               <View style={{ backgroundColor: alpha(b.gold, 0.18), borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
                 <Text style={{ color: '#E2C171', fontWeight: '800', fontSize: 16, fontVariant: ['tabular-nums'] }}>
                   {tr.in} {"\u2066" + countdownClock(leftMs) + "\u2069"}
@@ -160,7 +159,6 @@ export default function Home() {
             <RoundBtn icon="search" label={tr.search} onPress={go('/search')} />
             <RoundBtn icon="settings-outline" label={tr.settings_title} onPress={go('/settings')} />
           </View>
-          <RamadanBanner />
           {Rest ? <Rest hero={hero} wide={wide} /> : hero}
         </Container>
       </ScrollView>

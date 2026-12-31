@@ -104,14 +104,15 @@ assert.deepEqual(G.resolveOnboardingGate(true, { ready: false, skip: false }), {
 assert.deepEqual(G.resolveOnboardingGate(false, { ready: true, skip: false }), { ready: true, skip: false });
 assert.deepEqual(G.resolveOnboardingGate(false, { ready: false, skip: true }), { ready: false, skip: true });
 
-assert.deepEqual([...G.ONBOARDING_STEPS], ['locale', 'notify', 'enter']);
+assert.deepEqual([...G.ONBOARDING_STEPS], ['lang', 'place', 'reminders']);
 assert.ok(G.ONBOARDING_STEPS.length <= G.ONBOARDING_MAX_STEPS);
 assert.equal(G.ONBOARDING_MAX_STEPS, 4);
 assert.equal(G.ONBOARDING_MAX_SECONDS, 60);
 assert.equal(G.onboardingWithinBudget(), true);
 assert.equal(G.onboardingWithinBudget(['a', 'b', 'c', 'd', 'e']), false);
 assert.ok(G.ONBOARDING_STEP_SECONDS * G.ONBOARDING_STEPS.length <= 60);
-for (const code of ['fr', 'en', 'ar', 'de', 'it']) assert.ok(G.ONBOARDING_PRIMARY_LANGS.includes(code), code);
+for (const code of ['fr', 'en', 'ar']) assert.ok(G.ONBOARDING_PRIMARY_LANGS.includes(code), code);
+assert.equal(G.ONBOARDING_PRIMARY_LANGS.includes('de'), false);
 
 S.resetStartupMarks();
 S.markStartup('boot', 5000);

@@ -13,7 +13,8 @@ const Tasbih = (p: TasbihProps, env: WidgetEnvironment) => {
   const count = p && p.count > 0 ? p.count : 0;
   const target = p && p.target > 0 ? p.target : 0;
   const ratio = target > 0 ? Math.min(1, (count % target === 0 && count > 0 ? target : count % target) / target) : 0;
-  const label = `${p?.title ?? 'Tasbih'} : ${count}${target ? ` / ${target}` : ''}`;
+  const label = p?.a11y || `${p?.title ?? 'Tasbih'} : ${count}${target ? ` / ${target}` : ''}`;
+  const align = p?.rtl ? 'trailing' : 'leading';
   if (env.widgetFamily === 'accessoryCircular') {
     return (
       <VStack spacing={0} modifiers={[widgetURL('zikru:///tasbih'), accessibilityLabel(label)]}>
@@ -23,7 +24,7 @@ const Tasbih = (p: TasbihProps, env: WidgetEnvironment) => {
     );
   }
   return (
-    <VStack alignment="leading" spacing={4} modifiers={[padding({ all: 2 }), containerBackground(bg, 'widget'), widgetURL('zikru:///tasbih'), accessibilityLabel(label)]}>
+    <VStack alignment={align} spacing={4} modifiers={[padding({ all: 2 }), containerBackground(bg, 'widget'), widgetURL('zikru:///tasbih'), accessibilityLabel(label)]}>
       <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(accent)]}>{p?.title ?? 'Tasbih'}</Text>
       <Text modifiers={[font({ size: 13 }), foregroundStyle(fg), lineLimit(1)]}>{p?.dhikr ?? ''}</Text>
       <Spacer />

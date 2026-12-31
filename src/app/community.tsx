@@ -181,7 +181,6 @@ function MyFamilies() {
 
 function MyCircles() {
   const { displayName, profile } = useAuth();
-  const premium = usePremium();
   const list = useLoad(() => api.listCircles(), []);
   const unread = useGroupUnread();
   useFocusEffect(
@@ -229,13 +228,17 @@ function MyCircles() {
               onPress={async () => {
                 if (!name.trim()) return setErr('Nom requis.');
                 if (!ageOk) return setErr(L('Indiquez votre date de naissance (16 ans ou plus).'));
-                if (!premium.ready) return;
-                if (!premium.canCreate) return router.push('/premium');
                 setBusy(true);
                 try {
                   const id = await api.createCircle(name.trim(), desc.trim(), rules.trim(), displayName);
+                  const inv = await api.createInvitation('circle', id, 'member', 5, 7);
                   setCreating(false);
                   router.push(`/circle/${id}`);
+                  if (inv?.code) {
+                    const { Share } = await import('react-native');
+                    const { circleInviteUrl } = await import('@/lib/circle-link');
+                    void Share.share({ message: L('Je vous invite dans « {name} » sur Zikru. Rejoindre est gratuit. {link} Code : {code}', { name: name.trim(), code: inv.code, link: circleInviteUrl(inv.code) }) }).catch(() => {});
+                  }
                 } catch (e) {
                   setErr(api.frError(e));
                 } finally {
@@ -247,7 +250,7 @@ function MyCircles() {
           </Row>
         </Card>
       ) : (
-        <Button small variant="secondary" icon="people-outline" title="Créer un cercle" onPress={() => { if (!premium.ready) return; if (!premium.canCreate) return router.push('/premium'); setCreating(true); }} />
+        <Button small variant="secondary" icon="people-outline" title="Créer un cercle" onPress={() => setCreating(true)} />
       )}
     </View>
   );

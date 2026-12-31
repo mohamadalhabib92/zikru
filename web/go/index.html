@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Zikru — invitation</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f6f1e7; color: #1c2b24; }
+    main { max-width: 28rem; margin: 0 auto; padding: 2rem 1.25rem; }
+    a, button { display: block; min-height: 48px; line-height: 48px; text-align: center; border-radius: 14px; text-decoration: none; margin-top: 12px; }
+    .primary { background: #1f6b4a; color: #fff; }
+    .secondary { background: #fff; color: #1c2b24; border: 1px solid #d9d0c1; }
+    .code { font-size: 1.4rem; letter-spacing: 0.12em; font-weight: 700; }
+    html[dir="rtl"] body { text-align: right; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">Invitation Zikru</h1>
+    <p id="lead">Ouvrez le cercle dans l’application. Rejoindre est gratuit.</p>
+    <p class="code" id="code"></p>
+    <a class="primary" id="open" href="#">Ouvrir dans l’app</a>
+    <a class="secondary" id="ios" href="https://apps.apple.com/app/id6773032754">App Store</a>
+    <a class="secondary" id="play" href="https://play.google.com/store/apps/details?id=ch.mohamadba.zikru">Google Play — bientôt</a>
+    <p id="contact">Contact : <a href="mailto:contact@zikru.app">contact@zikru.app</a></p>
+  </main>
+  <script>
+    (function () {
+      var copy = {
+        fr: { title: 'Invitation Zikru', lead: 'Ouvrez le cercle dans l’application. Rejoindre est gratuit.', open: 'Ouvrir dans l’app', play: 'Google Play — bientôt' },
+        en: { title: 'Zikru invitation', lead: 'Open the circle in the app. Joining is free.', open: 'Open in the app', play: 'Google Play — coming soon' },
+        ar: { title: 'دعوة ذكر', lead: 'افتح الحلقة في التطبيق. الانضمام مجاني.', open: 'افتح في التطبيق', play: 'Google Play — قريبًا' }
+      };
+      var lang = (navigator.language || 'fr').slice(0, 2);
+      if (!copy[lang]) lang = 'fr';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      var t = copy[lang];
+      document.getElementById('title').textContent = t.title;
+      document.getElementById('lead').textContent = t.lead;
+      document.getElementById('open').textContent = t.open;
+      document.getElementById('play').textContent = t.play;
+      var m = /\/c\/([A-Za-z0-9]{8,10})/.exec(location.pathname);
+      var code = m ? m[1].toUpperCase() : '';
+      document.getElementById('code').textContent = code;
+      document.getElementById('open').href = code ? 'zikru://join?code=' + code : 'zikru://community';
+    })();
+  </script>
+</body>
+</html>

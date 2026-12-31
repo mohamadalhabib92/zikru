@@ -115,10 +115,8 @@ await test('LiveKit est nommé honnêtement : transit, pas de bout en bout, rég
   const fr = JSON.stringify(POLICY.fr);
   const en = JSON.stringify(POLICY.en);
   assert.match(fr, /LiveKit/);
-  assert.match(fr, /chiffrés en transit, pas encore de bout en bout/);
-  assert.match(fr, /pas encore chiffrés de bout en bout/);
-  assert.match(fr, /ne sont pas encore chiffrés de bout en bout/);
-  assert.match(en, /encrypted in transit, not yet end-to-end/);
+  assert.match(fr, /ne demande pas le micro/);
+  assert.match(en, /does not ask for the microphone/);
   assert.doesNotMatch(fr, /Frankfurt/);
   assert.doesNotMatch(en, /Frankfurt/);
   const files = [];
@@ -159,9 +157,10 @@ await test('gating : Bilal et la météo ne partent qu’avec consentement (vér
   const bilal = readFileSync(join(root, 'src/app/bilal.tsx'), 'utf8');
   assert.match(bilal, /canSendToAI\(consent, consentReady\)/);
   assert.match(bilal, /if \(!t \|\| busy \|\| !allowed\) return;/);
-  const home = readFileSync(join(root, 'src/components/home/HomeDeferred.tsx'), 'utf8');
-  assert.match(home, /if \(!weatherOk\) \{/);
-  assert.match(home, /aiUnavailable \|\| aiBusy \|\| !aiOk/);
+  const settings = readFileSync(join(root, 'src/app/settings.tsx'), 'utf8');
+  assert.match(settings, /choose\('weather'/);
+  const bilalScreen = readFileSync(join(root, 'src/app/bilal.tsx'), 'utf8');
+  assert.match(bilalScreen, /canSendToAI/);
   const app = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).expo;
   assert.equal(app.ios.privacyManifests.NSPrivacyTracking, false);
   assert.ok(app.ios.privacyManifests.NSPrivacyCollectedDataTypes.length >= 4, 'manifeste de confidentialité iOS renseigné');

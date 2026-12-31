@@ -25,6 +25,7 @@ export function WidgetSettings() {
             {Platform.OS === 'ios'
               ? L('Ajoutez un widget : appui long sur l’écran d’accueil ou l’écran verrouillé, puis « + » et Zikru. Les horaires sont calculés sur l’appareil, sans réseau.')
               : L('Ajoutez un widget : appui long sur l’écran d’accueil, puis « Widgets » et Zikru. Les horaires sont calculés sur l’appareil, sans réseau.')}
+            <Muted>{L('Toucher un widget ouvre l’écran correspondant : prières, tasbih ou dhikr.')}</Muted>
           </Muted>
         )}
         {widgetsAvailable && Platform.OS === 'ios' && !isIosAppOnMac() ? (

@@ -13,7 +13,8 @@ const NextPrayer = (p: NextPrayerProps, env: WidgetEnvironment) => {
   const gold = '#D9B65C';
   const has = !!p && p.at > 0;
   const range = { lower: new Date(has ? p.from : Date.now()), upper: new Date(has ? p.at : Date.now()) };
-  const label = has ? `${p.title} : ${p.name}, ${p.time}` : 'Zikru';
+  const label = has ? p.a11y || `${p.title} : ${p.name}, ${p.time}` : 'Zikru';
+  const align = p?.rtl ? 'trailing' : 'leading';
   const fam = env.widgetFamily;
   if (fam === 'accessoryInline') {
     return <Text modifiers={[widgetURL('zikru:///prayers'), accessibilityLabel(label)]}>{has ? `${p.name} ${p.time}` : 'Zikru'}</Text>;
@@ -37,7 +38,7 @@ const NextPrayer = (p: NextPrayerProps, env: WidgetEnvironment) => {
   }
   const big = fam === 'systemMedium';
   return (
-    <VStack alignment="leading" spacing={4} modifiers={[padding({ all: big ? 4 : 2 }), containerBackground(bg, 'widget'), widgetURL('zikru:///prayers'), accessibilityLabel(label)]}>
+    <VStack alignment={align} spacing={4} modifiers={[padding({ all: big ? 4 : 2 }), containerBackground(bg, 'widget'), widgetURL('zikru:///prayers'), accessibilityLabel(label)]}>
       <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(accent), lineLimit(1)]}>{has ? p.title : 'Zikru'}</Text>
       <HStack spacing={6}>
         <Text modifiers={[font({ size: big ? 26 : 22, weight: 'bold' }), foregroundStyle(fg), lineLimit(1), minimumScaleFactor(0.7)]}>{has ? p.name : '–'}</Text>

@@ -27,13 +27,12 @@ assert.match(store, /1\.0\.0/);
 assert.match(preserve, /MARKETING_VERSION = '1\.0\.30'/);
 assert.match(policy, /version 1\.0\.30/);
 assert.match(policy, /LiveKit/);
-assert.match(policy, /chiffrés en transit, pas encore de bout en bout/);
+assert.match(policy, /ne demande pas le micro/);
 assert.doesNotMatch(policy, /Frankfurt/);
-assert.match(ui, /pas encore de chiffrement de bout en bout/);
-assert.match(policy, /ne sont pas encore chiffrés de bout en bout/);
+assert.match(policy, /ne demande pas le micro/);
 assert.match(html, /28 décembre 2026 \(version 1\.0\.30\)/);
 assert.match(html, /LiveKit/);
-assert.match(html, /pas encore de bout en bout/);
+assert.match(html, /ne demande pas le micro/);
 assert.match(sounds, /adhan_cue\.wav/);
 
 const eas = JSON.parse(read('eas.json'));

@@ -19,11 +19,12 @@ import { DataExportItem, GroupPushToggle, ModerationLink } from '@/components/Ac
 import { WidgetSettings } from '@/components/WidgetSettings';
 import { DispenseSettings } from '@/components/DispenseSettings';
 import { PrayerOptions } from '@/components/PrayerOptions';
+import { CitySearch } from '@/components/CitySearch';
 import { useSettings } from '@/lib/settings';
 import { LANDSCAPE_THEMES_REQUIRE_PREMIUM, sanitizeLandscape, type LandscapeChoice } from '@/lib/landscapes';
 import { useFeatureFlags } from '@/lib/use-premium';
 import { setPendingRoute, takePendingRoute } from '@/ui/appearance';
-import { clearAll, saveJSON } from '@/lib/storage';
+import { clearAll, saveJSON, usePersistentState } from '@/lib/storage';
 import { consentStore, useConsent } from '@/lib/consent';
 import { DEFAULT_CONSENT } from '@/lib/privacy';
 import { privacyText } from '@/lib/privacy-text';
@@ -36,6 +37,8 @@ import { readerPrefs } from '@/lib/quran-store';
 import { shownReciters } from '@/lib/content-meta';
 import { applyReciterChoice } from '@/lib/recitation';
 import { useShared } from '@/lib/shared-state';
+import { setTasbihFeel } from '@/lib/data';
+import type { TasbihHaptic } from '@/lib/tasbih-feel';
 import { hijriCalendar } from '@/lib/hijri';
 import { ramadanStatus } from '@/lib/ramadan';
 import { ramadanStore } from '@/lib/ramadan-store';
@@ -130,6 +133,18 @@ export default function SettingsScreen() {
       {pickableLangs(s.lang).some((l) => l.pending) ? <Muted>⏳ = {tr.translation_pending} (repli : français).</Muted> : null}
       <Spacer h={20} />
 
+      <H2>{L('Voie Tijaniyya')}</H2>
+      <Muted>{L('Masquée tant que vous ne l’avez pas choisie. Rien n’est effacé si vous la masquez ensuite.')}</Muted>
+      <Row>
+        <Button title={s.tijaniVisible ? L('Masquer la voie Tijaniyya') : L('Afficher la voie Tijaniyya')} variant="secondary" onPress={() => set({ tijaniVisible: !s.tijaniVisible })} />
+      </Row>
+      <Spacer h={12} />
+      <H2>{L('Tasbih')}</H2>
+      <Muted>{L('Vibration à chaque dhikr, plus marquée à 33, 66, 99 et 100.')}</Muted>
+      <TasbihFeelSettings />
+      <Muted>{L('Les boutons de volume ne peuvent pas compter le dhikr sur cette version : iPhone, Android et le navigateur ne laissent pas l’application les intercepter sans un module natif dédié. L’option reste masquée.')}</Muted>
+      <Spacer h={12} />
+
       <NotifSettings />
       <AudioOfflineCard />
       <GroupPushToggle lang={s.lang} />
@@ -156,6 +171,8 @@ export default function SettingsScreen() {
         }}
       />
       <GpsHint reason={gpsErr} />
+      <Spacer h={8} />
+      <CitySearch onPick={(c) => set({ place: { label: c.label, lat: c.lat, lng: c.lng, tz: c.tz, source: 'manual', updatedAt: new Date().toISOString() } })} />
       <Spacer h={8} />
       <Row wrap>
         {CITIES.map((c) => (
@@ -378,5 +395,22 @@ function ThemeFinishPicker() {
       {suggested && current !== 'nuits' ? <Muted>{L('Proposé pendant le Ramadan. Votre choix de thème n’est pas modifié.')}</Muted> : null}
       {current !== 'classic' && (current === 'nuits' || themesOn) ? <Muted>{L('Fond dépoli et boutons en relief. Réduire la transparence du système revient à un fond plein.')}</Muted> : null}
     </>
+  );
+}
+
+function TasbihFeelSettings() {
+  const [feel, setFeel] = usePersistentState<{ haptic: TasbihHaptic; silent: boolean }>('tasbih-feel', { haptic: 'normal', silent: false });
+  const apply = (next: { haptic: TasbihHaptic; silent: boolean }) => {
+    setFeel(next);
+    setTasbihFeel(next);
+  };
+  return (
+    <View style={{ gap: 8, marginTop: 8 }}>
+      <Row wrap>
+        <Chip label={L('Vibration normale')} active={!feel.silent && feel.haptic === 'normal'} onPress={() => apply({ haptic: 'normal', silent: false })} />
+        <Chip label={L('Vibration légère')} active={!feel.silent && feel.haptic === 'light'} onPress={() => apply({ haptic: 'light', silent: false })} />
+        <Chip label={L('Mode silencieux')} active={feel.silent || feel.haptic === 'off'} onPress={() => apply({ haptic: 'off', silent: true })} />
+      </Row>
+    </View>
   );
 }

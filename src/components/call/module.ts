@@ -7,4 +7,4 @@ import { UI_STRINGS_CALL } from '@/lib/ui-strings-call';
 
 registerUiStrings(UI_STRINGS_CALL);
 
-export { default as CallScreen } from './call-screen';
+export { CallScreen } from './call-screen';

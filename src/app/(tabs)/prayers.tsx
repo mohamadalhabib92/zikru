@@ -25,6 +25,7 @@ export default function Prayers() {
   const router = useRouter();
   const { tablet } = useLayout({ inTabs: true });
   const [now, setNow] = useState(() => new Date());
+  const [showGrid, setShowGrid] = useState(false);
   const { rows, next, list } = useMemo(() => {
     const today = computeDay(now, s.place, s.method, s.madhab, s.prayer);
     const tomorrow = computeDay(new Date(now.getTime() + 86400000), s.place, s.method, s.madhab, s.prayer);
@@ -59,7 +60,7 @@ export default function Prayers() {
             </Arabic>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
-            <Text maxFontSizeMultiplier={1.8} style={{ color: b.heroText, fontSize: 34, fontWeight: '300', fontVariant: ['tabular-nums'] }}>{hhmm(next.time)}</Text>
+            <Text maxFontSizeMultiplier={1.8} style={{ color: b.heroText, fontSize: 34, fontWeight: '300', fontVariant: ['tabular-nums'] }}>{hhmm(next.time, s.place.tz)}</Text>
             <Text style={{ color: '#E2C171', fontWeight: '800', fontSize: 16, fontVariant: ['tabular-nums'] }}>
               {tr.in} {countdownClock(leftMs)}
             </Text>
@@ -92,26 +93,35 @@ export default function Prayers() {
       </PatternBg>
 
       <View style={{ padding: 16, width: '100%', maxWidth: tablet ? 820 : undefined, alignSelf: 'center' }}>
-        <SkyArc list={list} now={now} names={names} />
-        <Spacer />
-        {/* Grille de 6 horaires */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {rows.map((p) => {
-            const hi = p.state === 'current' || p.state === 'next';
-            return (
-              <View
-                key={p.key}
-                accessible
-                accessibilityLabel={`${tr[p.key]}, ${hhmm(p.time)}, ${stateLabel[p.state]}`}
-                style={{ width: '31%', flexGrow: 1, minHeight: 72, borderRadius: 14, padding: 10, alignItems: 'center', backgroundColor: hi ? b.gold : b.paper, borderWidth: 1, borderColor: hi ? b.goldDeep : b.line }}
-              >
-                <Ionicons name={ICONS[p.key] as 'sunny'} size={18} color={hi ? '#13261F' : b.goldDeep} />
-                <Text maxFontSizeMultiplier={2} numberOfLines={2} style={{ color: hi ? '#13261F' : b.ink, fontWeight: '800', marginTop: 4, textAlign: 'center' }}>{tr[p.key]}</Text>
-                <Text maxFontSizeMultiplier={2} style={{ color: hi ? '#13261F' : b.ink, fontVariant: ['tabular-nums'] }}>{hhmm(p.time)}</Text>
-              </View>
-            );
-          })}
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: !showGrid }} onPress={() => setShowGrid(false)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 16, backgroundColor: !showGrid ? b.greenTint : b.paper }}>
+            <Text style={{ color: b.ink, fontWeight: '800' }}>{L('Arc')}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: showGrid }} onPress={() => setShowGrid(true)} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 16, backgroundColor: showGrid ? b.greenTint : b.paper }}>
+            <Text style={{ color: b.ink, fontWeight: '800' }}>{L('Grille')}</Text>
+          </Pressable>
         </View>
+        {showGrid ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {rows.map((p) => {
+              const hi = p.state === 'current' || p.state === 'next';
+              return (
+                <View
+                  key={p.key}
+                  accessible
+                  accessibilityLabel={`${tr[p.key]}, ${hhmm(p.time, s.place.tz)}, ${stateLabel[p.state]}`}
+                  style={{ width: '31%', flexGrow: 1, minHeight: 72, borderRadius: 14, padding: 10, alignItems: 'center', backgroundColor: hi ? b.gold : b.paper, borderWidth: 1, borderColor: hi ? b.goldDeep : b.line }}
+                >
+                  <Ionicons name={ICONS[p.key] as 'sunny'} size={18} color={hi ? '#13261F' : b.goldDeep} />
+                  <Text maxFontSizeMultiplier={2} numberOfLines={2} style={{ color: hi ? '#13261F' : b.ink, fontWeight: '800', marginTop: 4, textAlign: 'center' }}>{tr[p.key]}</Text>
+                  <Text maxFontSizeMultiplier={2} style={{ color: hi ? '#13261F' : b.ink, fontVariant: ['tabular-nums'] }}>{hhmm(p.time, s.place.tz)}</Text>
+                </View>
+              );
+            })}
+          </View>
+        ) : (
+          <SkyArc list={list} now={now} names={names} tz={s.place.tz} />
+        )}
         {Platform.OS === 'web' ? (
           <Text style={{ color: b.inkMuted, fontSize: 13, marginTop: 12, lineHeight: 19 }}>
             {L('L’adhan automatique dépend du navigateur : il peut être bloqué tant que la page n’a pas été ouverte par un geste. Le bouton d’écoute, lui, joue la voix choisie.')}
@@ -131,7 +141,7 @@ export default function Prayers() {
               <View
                 key={p.key}
                 accessible={isSun}
-                accessibilityLabel={`${tr[p.key]}, ${hhmm(p.time)}, ${stateLabel[p.state]}`}
+                accessibilityLabel={`${tr[p.key]}, ${hhmm(p.time, s.place.tz)}, ${stateLabel[p.state]}`}
                 style={{ flexDirection: 'row', alignItems: 'center', minHeight: 54, paddingHorizontal: 10, borderRadius: 12, marginTop: i ? 4 : 0, backgroundColor: isSun ? b.goldSoft : hi ? b.greenTint : 'transparent' }}
               >
                 {isSun ? (
@@ -142,7 +152,7 @@ export default function Prayers() {
                   <Pressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: done }} aria-checked={done}
-                    accessibilityLabel={`${tr[p.key]} ${hhmm(p.time)} — ${done ? L('priée') : L('marquer comme priée')}`}
+                    accessibilityLabel={`${tr[p.key]} ${hhmm(p.time, s.place.tz)} — ${done ? L('priée') : L('marquer comme priée')}`}
                     onPress={() => {
                       tapHaptic(done ? 'light' : 'success');
                       g.togglePrayed(p.key);
@@ -160,7 +170,7 @@ export default function Prayers() {
                 <Arabic size={18} style={{ color: b.goldDeep, marginRight: 12, lineHeight: 30 }}>
                   {AR_NAMES[p.key]}
                 </Arabic>
-                <Text style={{ color: b.ink, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{hhmm(p.time)}</Text>
+                <Text style={{ color: b.ink, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{hhmm(p.time, s.place.tz)}</Text>
               </View>
             );
           })}
@@ -171,6 +181,7 @@ export default function Prayers() {
           {METHODS[s.method]} · {s.madhab === 'hanafi' ? tr.hanafi : tr.shafi} · {tr.offline_ready}
         </LMuted>
         <LMuted style={{ marginTop: 4 }}>{L('Horaires calculés : vérifie avec ta mosquée locale.')}</LMuted>
+        <LMuted style={{ marginTop: 4 }}>{L('Les heures sont affichées dans le fuseau de la ville choisie.')}</LMuted>
         <Button title={L('Ajuster les horaires')} variant="secondary" icon="options-outline" onPress={() => router.push('/settings')} />
         <Spacer h={16} />
         <AudioPlayer />

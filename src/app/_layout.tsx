@@ -219,6 +219,7 @@ function Root() {
         <Stack.Screen name="auth" options={{ title: L("Connexion") }} />
         <Stack.Screen name="auth-callback" options={{ title: L("Connexion") }} />
         <Stack.Screen name="join" options={{ title: L("Rejoindre") }} />
+        <Stack.Screen name="c/[code]" options={{ title: L("Invitation") }} />
         <Stack.Screen name="family/[id]" options={{ title: L("Ma famille") }} />
         <Stack.Screen name="circle/[id]" options={{ title: L("Mon cercle") }} />
         <Stack.Screen name="live/[id]" options={{ title: L("Zikr en direct") }} />

@@ -8,7 +8,8 @@ import { useData } from '@/lib/data';
 import { haylalaCountable, haylalaWindow } from '@/lib/haylala-window';
 import { computeDay, hhmm } from '@/lib/prayer';
 import { useSettings } from '@/lib/settings';
-import { uid, usePersistentState } from '@/lib/storage';
+import { loadJSON, uid, usePersistentState } from '@/lib/storage';
+
 import { closeSession, type Tasbih } from '@/lib/tasbih-core';
 import { advanceGuide, completeUncounted, guideProgress, guideSteps, practiceById, type GuideState } from '@/lib/tijani-guide';
 import { idVisible } from '@/lib/content-meta';
@@ -23,6 +24,7 @@ import { useVisualEffects } from '@/ui/effects';
 import { raisedShadow } from '@/ui/glass';
 import { brand as b, isGlass } from '@/ui/theme';
 import { L, useUiLang } from '@/lib/l10n';
+import { resolveTijaniVisible } from '@/lib/tijani-visibility';
 
 export default function TijaniGuide() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -48,6 +50,18 @@ export default function TijaniGuide() {
   const hay = haylalaWindow(now, times.find((x) => x.key === 'asr')?.time ?? null, times.find((x) => x.key === 'maghrib')?.time ?? null);
   const steps = useMemo(() => (practice ? guideSteps(practice) : []), [practice]);
   const blocked = !practice ? 'missing' : practice.id === 'hailala' && !hay.shown ? 'not-friday' : practice.id === 'hailala' && !haylalaCountable(hay) ? 'outside' : !guideOn ? 'premium' : null;
+
+  const [tijaniDone, setTijaniDone] = useState<unknown>(null);
+  useEffect(() => {
+    void loadJSON('tijani-done', {}).then(setTijaniDone);
+  }, []);
+  if (tijaniDone != null && !resolveTijaniVisible(s.tijaniVisible, tijaniDone)) {
+    return (
+      <Screen bg={b.cream}>
+        <LText>{L('La voie Tijaniyya est masquée. Vous pouvez l’afficher dans les Réglages.')}</LText>
+      </Screen>
+    );
+  }
 
   if (!idVisible('tijani:fatiha')) {
     return (

@@ -3,12 +3,20 @@ import { Text } from '@/ui/Text';
 import { Hub, type HubSection } from '@/components/Hub';
 import { requestWebHelp } from '@/lib/web-keys';
 import { useSettings } from '@/lib/settings';
+import { loadJSON } from '@/lib/storage';
+import { resolveTijaniVisible } from '@/lib/tijani-visibility';
+import { useEffect, useState } from 'react';
 import { brand as b } from '@/ui/theme';
 import { L } from '@/lib/l10n';
 
 /** Onglet « Plus » : outils, parcours, communauté, réglages. */
 export default function More() {
-  const { t: tr } = useSettings();
+  const { s, t: tr } = useSettings();
+  const [tijaniDone, setTijaniDone] = useState<unknown>({});
+  useEffect(() => {
+    void loadJSON('tijani-done', {}).then(setTijaniDone);
+  }, []);
+  const tijaniOn = resolveTijaniVisible(s.tijaniVisible, tijaniDone);
   const sections: HubSection[] = [
     {
       title: tr.tools,
@@ -16,14 +24,16 @@ export default function More() {
         { icon: 'compass', title: tr.qibla_title, sub: 'Boussole et distance à la Ka‘ba', href: '/qibla', color: b.teal },
         { icon: 'bluetooth', title: tr.ring, sub: 'Compteurs Bluetooth compatibles', href: '/ring', color: b.blue },
         { icon: 'calculator', title: 'Istikhraj', sub: 'Abjad, mashriqi et maghribi', href: '/abjad', color: b.goldDeep },
+        { icon: 'partly-sunny', title: 'Météo', sub: 'Position arrondie, seulement si vous l’acceptez', href: '/settings', color: b.teal },
       ],
     },
     {
       title: tr.spiritual_path,
       items: [
         { icon: 'sunny', title: 'Adhkar du jour', sub: 'Matin, soir, après la prière, avant de dormir', href: '/adhkar', color: b.teal },
-        { icon: 'leaf', title: 'Tariqa Tijaniyya', sub: 'Wird, wazifa, haylala', href: '/tijani', color: b.green },
-        { icon: 'flag', title: 'Objectifs du jour', sub: 'Prières, wird, Coran, tasbih · privé', href: '/goals', color: b.green },
+        ...(tijaniOn ? [{ icon: 'leaf' as const, title: 'Tariqa Tijaniyya', sub: 'Wird, wazifa, haylala', href: '/tijani', color: b.green }] : []),
+        { icon: 'moon', title: 'Ramadan', sub: 'Horaires et suivi, quand la période est là', href: '/ramadan', color: b.goldDeep },
+        { icon: 'flag', title: 'Objectifs du jour', sub: tijaniOn ? 'Prières, wird, Coran, tasbih · privé' : 'Prières, Coran, tasbih · privé', href: '/goals', color: b.green },
         { icon: 'trending-up', title: 'Mon parcours', sub: 'Niveaux, séries, statistiques', href: '/journey', color: b.wirdGreen },
         { icon: 'checkmark-done', title: 'Habitudes', sub: 'Suivi quotidien', href: '/habits', color: b.teal },
         { icon: 'calendar', title: 'Planificateur', sub: 'Tâches du jour', href: '/planner', color: b.indigo },

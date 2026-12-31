@@ -1,7 +1,7 @@
 import { BleStatusChip } from '@/components/BleStatusChip';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, TextInput, View } from 'react-native';
+import { Alert, Animated, Platform, TextInput, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { approvedOnly } from '@/lib/content';
@@ -19,6 +19,8 @@ import { uid } from '@/lib/storage';
 import { formatCount, formatSessionSpan } from '@/lib/locale-format';
 import { closeSession, groupSessions, resetCount, switchDhikr } from '@/lib/tasbih-core';
 import { isTasbihCountKey, tasbihRingSize } from '@/lib/ipad-layout';
+import { AFTER_PRAYER_CHAIN, nextChainStep } from '@/lib/tasbih-feel';
+import { useKeepAwake } from 'expo-keep-awake';
 
 /** Compteur clavier : les touches comptent tant que l’écran du compteur est ouvert. */
 function RingKeys({ onCount }: { onCount: () => void }) {
@@ -41,7 +43,7 @@ function RingKeys({ onCount }: { onCount: () => void }) {
   );
   return (
     <View>
-      {hid ? <Muted>{L('Mode clavier actif : les touches du compteur comptent ici.')}</Muted> : <Muted>{L('Clavier externe : Espace ou Entrée compte ici.')}</Muted>}
+      {hid ? <Muted>{L('Clavier / télécommande actif')}</Muted> : null}
       {Platform.OS === 'web' && !hid ? null : <TextInput
         autoFocus
         value={v}
@@ -68,7 +70,7 @@ function RingKeys({ onCount }: { onCount: () => void }) {
         showSoftInputOnFocus={false}
         autoCorrect={false}
         autoCapitalize="none"
-        accessibilityLabel={L('Clavier externe : Espace ou Entrée compte ici.')}
+        accessibilityLabel={L('Clavier / télécommande actif')}
         style={{ height: 1, opacity: 0 }}
       />}
     </View>
@@ -79,7 +81,8 @@ export default function TasbihScreen() {
   const { s, t: tr } = useSettings();
   const landscape = sanitizeLandscape(s.landscape);
   const plated = landscape !== 'none';
-  const { tasbih, setTasbih, increment, saveSession, content, ready } = useData();
+  const { tasbih, setTasbih, increment, undoLast, saveSession, content, ready } = useData();
+  useKeepAwake('zikru-tasbih');
   const router = useRouter();
   const approved = approvedOnly(content);
   const current = approved.find((c) => c.id === tasbih.dhikrId) ?? approved[0];
@@ -125,7 +128,7 @@ export default function TasbihScreen() {
   // Les appuis du compteur Bluetooth / clavier arrivent via DataProvider (aucun double comptage ici).
 
   return (
-    <View style={{ flex: 1, backgroundColor: landscape === 'none' ? t.bg : 'transparent' }}>
+    <View style={{ flex: 1, backgroundColor: '#050807' }}>
       <LandscapeBackdrop id={landscape} />
       <Screen bg="transparent">
       <ReadingPlate on={plated}>
@@ -144,14 +147,14 @@ export default function TasbihScreen() {
         </View>
       ) : null}
       </ReadingPlate>
-      <View style={{ alignItems: 'center', marginVertical: 12 }}>
+      <Pressable
+        onPress={tap}
+        accessibilityRole="button"
+        accessibilityLabel={`${tr.tap_to_count}. ${tasbih.count} / ${tasbih.target || '∞'}`}
+        style={{ flexGrow: 1, minHeight: 280, alignItems: 'center', justifyContent: 'center', marginVertical: 12 }}
+      >
         <Animated.View style={{ transform: [{ scale }] }}>
-          <Pressable
-            onPress={tap}
-            accessibilityRole="button"
-            accessibilityLabel={`${tr.tap_to_count}. ${tasbih.count} / ${tasbih.target || '∞'}`}
-            style={{ width: ring, height: ring, borderRadius: ring / 2, alignItems: 'center', justifyContent: 'center' }}
-          >
+          <View style={{ width: ring, height: ring, borderRadius: ring / 2, alignItems: 'center', justifyContent: 'center' }}>
             <ProgressRing size={ring} stroke={10} progress={progress} color={done ? b.gold : t.primary}>
               <View style={{ width: ring - 36, height: ring - 36, borderRadius: (ring - 36) / 2, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: glass ? glassHairline() : t.border, overflow: 'hidden' }}>
                 {glass ? <View pointerEvents="none" style={{ position: 'absolute', top: 8, left: 28, right: 28, height: 14, borderRadius: 8, backgroundColor: currentFinish() === 'nuits' ? 'rgba(240,212,138,0.35)' : 'rgba(255,255,255,0.35)' }} /> : null}
@@ -160,9 +163,9 @@ export default function TasbihScreen() {
                 <Muted style={{ marginTop: 6, color: done ? t.accent : t.muted, fontWeight: done ? '700' : '400' }}>{done ? tr.cycle_done : tr.tap_to_count}</Muted>
               </View>
             </ProgressRing>
-          </Pressable>
+          </View>
         </Animated.View>
-      </View>
+      </Pressable>
       <ReadingPlate on={plated}>
       {current?.targets?.length ? (
         <Row wrap>
@@ -186,11 +189,42 @@ export default function TasbihScreen() {
         ))}
       </Row>
       <Spacer />
+      <Button
+        title={L('Après la prière : 33, 33, 34')}
+        variant="secondary"
+        onPress={() => {
+          const step = AFTER_PRAYER_CHAIN[0];
+          setTasbih((x) => ({ ...switchDhikr(resetCount(x), step.dhikrId, step.target), target: step.target }));
+        }}
+      />
+      {nextChainStep(tasbih.dhikrId, tasbih.count, tasbih.target) ? (
+        <Button
+          title={L('Continuer l’enchaînement')}
+          onPress={() => {
+            const step = nextChainStep(tasbih.dhikrId, tasbih.count, tasbih.target);
+            if (!step) return;
+            setTasbih((x) => ({ ...switchDhikr(resetCount(x), step.dhikrId, step.target), target: step.target }));
+          }}
+        />
+      ) : null}
+      <Spacer h={8} />
       <Button title={tr.my_zikrs} icon="albums-outline" variant="secondary" onPress={() => router.push('/zikrs')} />
       <Spacer h={8} />
       <Row>
         <Button title={tr.save_session} icon="bookmark-outline" onPress={saveSession} disabled={tasbih.count === 0} style={{ flex: 1 }} />
-        <Button title={tr.reset} icon="refresh" variant="ghost" onPress={() => setTasbih(resetCount)} disabled={tasbih.count === 0} />
+        <Button title={L('Annuler')} icon="arrow-undo" variant="ghost" onPress={undoLast} disabled={tasbih.count === 0} />
+        <Button
+          title={tr.reset}
+          icon="refresh"
+          variant="ghost"
+          onPress={() =>
+            Alert.alert(L('Remettre le compteur à zéro ?'), L('Le total et l’historique restent enregistrés.'), [
+              { text: L('Annuler'), style: 'cancel' },
+              { text: tr.reset, style: 'destructive', onPress: () => setTasbih(resetCount) },
+            ])
+          }
+          disabled={tasbih.count === 0}
+        />
       </Row>
       </ReadingPlate>
       <Spacer h={12} />

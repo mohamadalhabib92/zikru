@@ -9,7 +9,8 @@ import { dayKey } from '@/lib/growth';
 import { haylalaWindow, isLocalFriday, type HaylalaWindow } from '@/lib/haylala-window';
 import { computeDay, hhmm, type PrayerKey } from '@/lib/prayer';
 import { useSettings } from '@/lib/settings';
-import { usePersistentState } from '@/lib/storage';
+import { loadJSON, usePersistentState } from '@/lib/storage';
+
 import { ADILLA_I18N } from '@/lib/i18n-content/tijani';
 import { ADILLA, BIOGRAPHY, CONDITIONS, FORMULAS, MUQADDAM_NOTE, PRACTICES, SHAYKH, practiceDoneKey, type Practice } from '@/lib/tijani';
 import { Button, Ionicons, Screen, type IconName } from '@/ui/kit';
@@ -18,6 +19,7 @@ import { brand as b } from '@/ui/theme';
 import { ProvenanceBadges } from '@/components/zikru/Provenance';
 import { idVisible } from '@/lib/content-meta';
 import { L, useUiLang } from '@/lib/l10n';
+import { resolveTijaniVisible } from '@/lib/tijani-visibility';
 
 type Tab = 'wird' | 'wazifa' | 'hailala' | 'path' | 'adilla';
 const TABS: { v: Tab; label: string; icon: IconName }[] = [
@@ -31,6 +33,7 @@ const TABS: { v: Tab; label: string; icon: IconName }[] = [
 export default function Tijani() {
   const p = useLocalSearchParams<{ tab?: string }>();
   const { s } = useSettings();
+  const router = useRouter();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000);
@@ -47,6 +50,18 @@ export default function Tijani() {
   const [tab, setTab] = useState<Tab>(initial);
   const visible = tabs.some((x) => x.v === tab) ? tab : 'wird';
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
+  const [tijaniDone, setTijaniDone] = useState<unknown>(null);
+  useEffect(() => {
+    void loadJSON('tijani-done', {}).then(setTijaniDone);
+  }, []);
+  if (tijaniDone != null && !resolveTijaniVisible(s.tijaniVisible, tijaniDone)) {
+    return (
+      <Screen bg={b.cream}>
+        <LText>{L('La voie Tijaniyya est masquée. Vous pouvez l’afficher dans les Réglages.')}</LText>
+        <Button title={L('Réglages')} onPress={() => router.push('/settings')} />
+      </Screen>
+    );
+  }
   if (!idVisible('tijani:fatiha')) {
     return (
       <Screen bg={b.cream}>

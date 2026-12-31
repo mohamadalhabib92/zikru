@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Alert, Linking, Platform, Share, View } from 'react-native';
 import { Text } from '@/ui/Text';
-import { PWA_URL } from '@/lib/backend';
+import { circleInviteUrl } from '@/lib/circle-link';
 import { callRights, callStatus } from '@/lib/calls/api';
 import { availability, LABEL_TRANSIT, type CallAvailability } from '@/lib/calls/core';
 import { callsSupported } from '@/lib/calls/support';
@@ -287,9 +287,9 @@ export function InvitePanel({ scope, scopeId, scopeName, roles }: { scope: api.S
   const [err, setErr] = useState<string | null>(null);
   const list = useLoad(() => api.listInvitations(scope, scopeId), [scope, scopeId]);
   const share = (code: string) => {
-    const link = `${PWA_URL}join?code=${code}`;
+    const link = circleInviteUrl(code);
     void Share.share({
-      message: L('Assalāmu ‘alaykum ! Rejoignez « {name} » sur Zikru.\nCode d’invitation : {code}\nDans l’app : Communauté › Rejoindre avec un code, ou ouvrez {link}', { name: scopeName, code, link }),
+      message: L('Je vous invite dans « {name} » sur Zikru. Rejoindre est gratuit. {link} Code : {code}', { name: scopeName, code, link }),
     }).catch(() => {});
   };
   return (

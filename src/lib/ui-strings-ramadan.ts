@@ -73,7 +73,6 @@ export const UI_STRINGS_RAMADAN: Record<string, [en: string, ar: string, de: str
   "Privé, sur cet appareil. Aucune série, aucun score : un jour excusé ne casse rien.": ["Private, on this device. No streak, no score: an excused day breaks nothing.","خاص، على هذا الجهاز. لا سلسلة ولا نقاط: يوم العذر لا يكسر شيئًا.","Privat, auf diesem Gerät. Keine Serie, keine Punkte: Ein befreiter Tag unterbricht nichts."],
   "Privé, sur cet appareil. Le rappel s’arrête.": ["Private, on this device. The reminder stops.","خاص، على هذا الجهاز. يتوقف التذكير.","Privat, auf diesem Gerät. Die Erinnerung endet."],
   "Priée · retirer": ["Prayed · remove","صلّيت · إزالة","Gebetet · entfernen"],
-  "Ramadan": ["Ramadan","رمضان","Ramadan"],
   "Ramadan est terminé pour cette année.": ["Ramadan is over for this year.","انتهى رمضان لهذا العام.","Der Ramadan ist für dieses Jahr vorbei."],
   "Ramadan {y} : dans {n} j · {d}": ["Ramadan {y}: in {n} days · {d}","رمضان {y}: بعد {n} يوم · {d}","Ramadan {y}: in {n} Tagen · {d}"],
   "Ramadan {y} de l’Hégire": ["Ramadan {y} AH","رمضان {y} هـ","Ramadan {y} n. H."],

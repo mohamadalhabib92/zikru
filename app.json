@@ -29,9 +29,8 @@
         "NSLocationTemporaryUsageDescriptionDictionary": {
           "ExpoLocationFullAccuracy": "La position précise sert aux horaires et à la qibla."
         },
-        "NSCameraUsageDescription": "Zikru utilise l’appareil photo pour lire le texte d’un zikr photographié, ou pour la vidéo d’un appel si vous l’allumez.",
-        "NSPhotoLibraryUsageDescription": "Zikru lit uniquement la photo que vous choisissez, pour en reconnaître le texte sur l’appareil.",
-        "NSMicrophoneUsageDescription": "Zikru utilise le micro seulement si vous l’activez pendant un appel de groupe."
+        "NSCameraUsageDescription": "Zikru utilise l’appareil photo pour lire le texte d’un zikr photographié.",
+        "NSPhotoLibraryUsageDescription": "Zikru lit uniquement la photo que vous choisissez, pour en reconnaître le texte sur l’appareil."
       },
       "buildNumber": "86",
       "config": {
@@ -164,14 +163,22 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.INTERNET",
         "android.permission.WAKE_LOCK"
       ],
       "versionCode": 71,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "go.zikru.app", "pathPrefix": "/c" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -236,26 +243,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Zikru lit uniquement la photo que vous choisissez, pour en reconnaître le texte sur l’appareil.",
-          "cameraPermission": "Zikru utilise l’appareil photo pour lire le texte d’un zikr photographié, ou pour la vidéo d’un appel si vous l’allumez.",
-          "microphonePermission": "Zikru utilise le micro seulement si vous l’activez pendant un appel de groupe."
-        }
-      ],
-      [
-        "@livekit/react-native-expo-plugin",
-        {
-          "android": {
-            "audioType": "communication"
-          },
-          "ios": {
-            "enableMultitaskingCameraAccess": false
-          }
-        }
-      ],
-      [
-        "@config-plugins/react-native-webrtc",
-        {
-          "cameraPermission": "Zikru utilise l’appareil photo pour lire le texte d’un zikr photographié, ou pour la vidéo d’un appel si vous l’allumez.",
-          "microphonePermission": "Zikru utilise le micro seulement si vous l’activez pendant un appel de groupe."
+          "cameraPermission": "Zikru utilise l’appareil photo pour lire le texte d’un zikr photographié.",
+          "microphonePermission": false
         }
       ]
     ],

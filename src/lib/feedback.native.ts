@@ -20,10 +20,18 @@ function getPlayers() {
   }
   return players;
 }
-export function feedback(kind: 'tap' | 'cycle', opts: { sound: boolean; haptics: boolean }) {
-  if (opts.haptics && Haptics && !isIosAppOnMac()) void (kind === 'cycle' ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.selectionAsync()).catch(() => {});
+export function feedback(kind: 'tap' | 'cycle' | 'mark', opts: { sound: boolean; haptics: boolean }) {
+  if (opts.haptics && Haptics && !isIosAppOnMac()) {
+    const run =
+      kind === 'mark'
+        ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
+        : kind === 'cycle'
+          ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+          : Haptics.selectionAsync();
+    void run.catch(() => {});
+  }
   if (opts.sound) {
-    const p = getPlayers()?.[kind];
+    const p = getPlayers()?.[kind === 'tap' ? 'tap' : 'cycle'];
     if (p) {
       try {
         p.seekTo(0);
