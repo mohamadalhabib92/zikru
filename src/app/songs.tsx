@@ -4,6 +4,7 @@ import { Alert, Platform, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { enableBackgroundAudio, NowPlaying, PlayerBar } from '@/components/PlayerBar';
+import { claimAudio, releaseAudio } from '@/lib/audio-focus';
 import { useSettings } from '@/lib/settings';
 import { importFiles, removeFile, resolveUri } from '@/lib/songs';
 import { titleFromName, validUrl, type Track } from '@/lib/songs-types';
@@ -27,7 +28,14 @@ export default function Songs() {
 
   useEffect(() => {
     void enableBackgroundAudio();
-  }, []);
+    return () => {
+      releaseAudio('songs');
+      try {
+        player.pause();
+        player.replace(null);
+      } catch {}
+    };
+  }, [player]);
 
   const play = async (i: number) => {
     const tk = tracks[i];
@@ -39,6 +47,13 @@ export default function Songs() {
       return;
     }
     try {
+      claimAudio('songs', () => {
+        autoNext.current = false;
+        try {
+          player.pause();
+          player.replace(null);
+        } catch {}
+      });
       player.replace({ uri });
       setCur(i);
       autoNext.current = true;

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
+import { claimAudio, releaseAudio } from '@/lib/audio-focus';
 import { getAdhanSnap, pauseAdhan, playAdhanSource, subscribeAdhan, type AdhanSnap } from '@/lib/adhan-playback';
 import { adhanVoices, selectedAdhanVoice, type AdhanVoice } from '@/lib/audio';
 import { useSettings } from '@/lib/settings';
@@ -108,9 +109,11 @@ function PlayerCard() {
     try {
       if (st.playing) {
         pauseAdhan();
+        releaseAudio('adhan-preview');
         return;
       }
       const atEnd = st.duration > 0 && st.currentTime >= st.duration - 0.2;
+      claimAudio('adhan-preview', () => pauseAdhan());
       void playAdhanSource(source, { title: voice.title, artist: voice.reciter }, { restart: atEnd || st.failed }).catch(() => {});
     } catch {
       // fallback silencieux : jamais de crash
