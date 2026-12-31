@@ -80,13 +80,17 @@ export async function syncLiveActivity(p: PrayerActivityProps | null): Promise<v
       await Promise.all(list.map((a) => a.end('immediate')));
       return;
     }
-    const stale = new Date(p.at + 10 * 60000);
+    if (Date.now() >= p.at) {
+      await Promise.all(list.map((a) => a.end('immediate')));
+      return;
+    }
+    // staleDate = heure de la prière : le minuteur s’arrête à 0 et iOS grise l’activité.
+    // L’app la termine ou la remplace dès qu’elle est ouverte, ou au minuteur de widget-sync.
+    const stale = new Date(p.at);
     const [first, ...rest] = list;
     await Promise.all(rest.map((a) => a.end('immediate')));
     if (first) await first.update(p, stale);
     else m.live.start(p, 'zikru:///prayers', stale);
-    // Après l’heure : le minuteur système s’arrête à 0, iOS grise l’activité (staleDate) et la
-    // prochaine ouverture de l’app la remplace ou la termine. Aucun push serveur.
   } catch {
     /* activités désactivées par l’utilisateur dans Réglages iOS : sans effet */
   }
@@ -118,7 +122,11 @@ export async function syncRamadanLiveActivity(p: RamadanActivityProps | null): P
       await Promise.all(list.map((a) => a.end('immediate')));
       return;
     }
-    const stale = new Date(p.at + 60 * 1000);
+    if (Date.now() >= p.at) {
+      await Promise.all(list.map((a) => a.end('immediate')));
+      return;
+    }
+    const stale = new Date(p.at);
     const [first, ...rest] = list;
     await Promise.all(rest.map((a) => a.end('immediate')));
     if (first) await first.update(p, stale);

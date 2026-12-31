@@ -4,12 +4,15 @@ import { approvedOnly, type ContentItem } from './content';
 import { emitClicks } from './community/clicks';
 import { tasbihStore, useData } from './data';
 import { withFatiha } from './fatiha';
+import { DICTS } from './i18n';
+import { computeDay, hhmm, type Place } from './prayer';
 import { useSettings } from './settings';
 import { afterInteractive } from './startup-defer';
+import { upcomingFard } from './widget-data';
 import { useZikrs } from './zikrs';
 import type { Zikr } from './zikr';
 import { watchNative } from './watch-bridge';
-import { buildCatalog, sessionsFromPayload, sessionsPayload, type WatchMeta } from './watch-sync';
+import { buildCatalog, sessionsFromPayload, sessionsPayload, watchLang, type WatchMeta, type WatchPrayer } from './watch-sync';
 
 /**
  * Envoie à la montre la liste du jour et la composition courante, et range les séances
@@ -22,6 +25,18 @@ function pickComposition(zikrs: Zikr[], activeId: string): Zikr | null {
   const filled = zikrs.filter((z) => z.items.some((it) => it.ar.trim()));
   filled.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   return filled[0] ?? null;
+}
+
+/** Mêmes heures que l’app : calcul partagé, fuseau de la ville, ajustements déjà dans computeDay. */
+function prayersOf(s: { place: Place; method: Parameters<typeof computeDay>[2]; madhab: 'shafi' | 'hanafi'; prayer?: Parameters<typeof computeDay>[4]; lang: string }, now: Date): WatchPrayer[] {
+  const dict = DICTS[watchLang(s.lang)];
+  const today = computeDay(now, s.place, s.method, s.madhab, s.prayer);
+  const tomorrow = computeDay(new Date(now.getTime() + 86400000), s.place, s.method, s.madhab, s.prayer);
+  return upcomingFard(today, tomorrow, now).slice(0, 8).map((row) => ({
+    name: dict[row.key],
+    time: hhmm(row.time, s.place.tz),
+    at: row.time.getTime(),
+  }));
 }
 
 function todayOf(content: ContentItem[], activeId: string, target: number) {
@@ -84,6 +99,7 @@ export function useWatchSync() {
         applied: meta?.applied ?? {},
         epochs: meta?.epochs ?? {},
         now: Date.now(),
+        prayers: prayersOf(cur.s, new Date()),
       });
       native.pushContext(JSON.stringify(catalog));
       const live = sessionsPayload([phone]);
@@ -103,5 +119,5 @@ export function useWatchSync() {
       clearTimeout(timer);
       sub?.remove();
     };
-  }, [native, settingsReady, dataReady, zikrReady, tasbih, content, zikrs, s.lang, s.fatihaFirst]);
+  }, [native, settingsReady, dataReady, zikrReady, tasbih, content, zikrs, s.lang, s.fatihaFirst, s.place, s.method, s.madhab, s.prayer]);
 }
