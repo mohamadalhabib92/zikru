@@ -9,7 +9,7 @@ import type { PolicyLang } from './privacy';
 export type PolicySection = { id: string; h: string; p?: string[]; li?: string[] };
 export type Policy = { title: string; updated: string; lead: string; sections: PolicySection[]; prevails?: string };
 
-export const POLICY_UPDATED = '2026-12-28';
+export const POLICY_UPDATED = '2026-12-31';
 export const PUBLISHER_NAME = 'Mohamed El Habib Ba';
 export const PUBLIC_CONTACT = 'contact@zikru.app';
 /** Identité publique : nom exact + pays, sans adresse postale. */
@@ -21,7 +21,7 @@ export const CONTROLLER: Record<PolicyLang, string> = {
 
 const fr: Policy = {
   title: 'Politique de confidentialité de Zikru',
-  updated: 'Dernière mise à jour : 28 décembre 2026 (version 1.0.30)',
+  updated: 'Dernière mise à jour : 31 décembre 2026 (version 1.0.30)',
   lead: 'Zikru fonctionne sans compte et sans publicité. Sans compte, vos compteurs, réglages et lectures restent sur votre appareil. Certaines fonctions facultatives envoient des données à des serveurs : elles sont décrites ci-dessous, une par une, et les plus sensibles ne s’activent qu’avec votre accord explicite.',
   sections: [
     {
@@ -136,7 +136,11 @@ const fr: Policy = {
     {
       id: 'security',
       h: '12. Sécurité',
-      p: ['Connexions chiffrées (HTTPS), connexion sans mot de passe, règles d’accès par utilisateur dans la base de données, codes d’invitation enregistrés sous forme hachée, aucune clé secrète dans l’application. Les messages ne sont pas encore chiffrés de bout en bout.'],
+      p: [
+        'Connexions chiffrées (HTTPS), connexion sans mot de passe, règles d’accès par utilisateur dans la base de données, codes d’invitation enregistrés sous forme hachée, aucune clé secrète dans l’application. Les messages ne sont pas encore chiffrés de bout en bout.',
+        'Rapports de plantage : désactivés par défaut. Ils ne pourraient partir qu’avec votre accord explicite, dans Réglages. Un rapport ne contient ni e-mail, ni position, ni texte religieux. Aucun prestataire de rapports n’est choisi dans cette version : même avec l’accord, rien n’est envoyé.',
+        'Mises à jour à distance : l’application peut recevoir une correction du code JavaScript par EAS Update, uniquement pour la même version d’application. Aucune mise à jour de production n’est publiée dans ce lot. Le retour à la version précédente est décrit pour l’équipe, sans changer vos données locales.',
+      ],
     },
     {
       id: 'purchases',
@@ -159,7 +163,7 @@ const fr: Policy = {
 
 const en: Policy = {
   title: 'Zikru privacy policy',
-  updated: 'Last updated: 28 December 2026 (version 1.0.30)',
+  updated: 'Last updated: 31 December 2026 (version 1.0.30)',
   lead: 'Zikru works without an account and without ads. Without an account, your counters, settings and reading stay on your device. Some optional features send data to servers: each is described below, and the most sensitive ones only turn on with your explicit consent.',
   sections: [
     {
@@ -274,7 +278,11 @@ const en: Policy = {
     {
       id: 'security',
       h: '12. Security',
-      p: ['Encrypted connections (HTTPS), password-less sign-in, per-user access rules in the database, invitation codes stored hashed, no secret keys in the app. Messages are not yet end-to-end encrypted.'],
+      p: [
+        'Encrypted connections (HTTPS), password-less sign-in, per-user access rules in the database, invitation codes stored hashed, no secret keys in the app. Messages are not yet end-to-end encrypted.',
+        'Crash reports: off by default. They could only be sent with your explicit consent, in Settings. A report contains no email, no location and no religious text. No crash-report provider is chosen in this version: even with consent, nothing is sent.',
+        'Remote updates: the app may receive a JavaScript correction through EAS Update, only for the same app version. No production update is published in this lot. Rolling back to the previous version is documented for the team and does not change your local data.',
+      ],
     },
     {
       id: 'purchases',
@@ -298,7 +306,7 @@ const en: Policy = {
 
 const ar: Policy = {
   title: 'سياسة الخصوصية لتطبيق ذكرو',
-  updated: 'آخر تحديث: 28 ديسمبر 2026 (الإصدار 1.0.30)',
+  updated: 'آخر تحديث: 31 ديسمبر 2026 (الإصدار 1.0.30)',
   lead: 'يعمل ذكرو بدون حساب وبدون إعلانات. بدون حساب، تبقى عدّاداتك وإعداداتك وقراءتك على جهازك. بعض الميزات الاختيارية ترسل بيانات إلى خوادم: نصفها أدناه واحدةً واحدة، ولا تعمل أكثرها حساسيةً إلا بموافقتك الصريحة.',
   sections: [
     {
@@ -413,7 +421,11 @@ const ar: Policy = {
     {
       id: 'security',
       h: '12. الأمان',
-      p: ['اتصالات مشفّرة (HTTPS)، وتسجيل دخول بدون كلمة مرور، وقواعد وصول لكل مستخدم في قاعدة البيانات، ورموز الدعوة محفوظة بصيغة مجزّأة (hash)، ولا مفاتيح سرية داخل التطبيق. الرسائل ليست مشفّرة بعدُ تشفيرًا تامًّا بين الطرفين.'],
+      p: [
+        'اتصالات مشفّرة (HTTPS)، وتسجيل دخول بدون كلمة مرور، وقواعد وصول لكل مستخدم في قاعدة البيانات، ورموز الدعوة محفوظة بصيغة مجزّأة (hash)، ولا مفاتيح سرية داخل التطبيق. الرسائل ليست مشفّرة بعدُ تشفيرًا تامًّا بين الطرفين.',
+        'تقارير الأعطال: متوقفة افتراضيًا. ولا يمكن إرسالها إلا بموافقتك الصريحة من الإعدادات. ولا يتضمّن التقرير بريدًا ولا موقعًا ولا نصًا دينيًا. ولم يُختر أي مزوّد لتقارير الأعطال في هذه النسخة: حتى مع الموافقة لا يُرسَل شيء.',
+        'التحديثات عن بُعد: قد يتلقى التطبيق تصحيحًا لرمز JavaScript عبر EAS Update، لنفس إصدار التطبيق فقط. ولا يُنشَر أي تحديث للإنتاج في هذه الدفعة. والعودة إلى الإصدار السابق موثّقة للفريق ولا تغيّر بياناتك المحلية.',
+      ],
     },
     {
       id: 'purchases',

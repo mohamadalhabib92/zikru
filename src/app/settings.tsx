@@ -282,6 +282,7 @@ export default function SettingsScreen() {
         value={consent.weather === true ? 'on' : 'off'}
         onChange={(v) => choose('weather', v === 'on')}
       />
+      <CrashReportToggle />
       <Card>
         <ListItem title={pt.policy_link} icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
         <Divider />
@@ -394,6 +395,25 @@ function ThemeFinishPicker() {
       {locked ? <Muted>{L('Thème Premium. Votre thème actuel est conservé.')}</Muted> : null}
       {suggested && current !== 'nuits' ? <Muted>{L('Proposé pendant le Ramadan. Votre choix de thème n’est pas modifié.')}</Muted> : null}
       {current !== 'classic' && (current === 'nuits' || themesOn) ? <Muted>{L('Fond dépoli et boutons en relief. Réduire la transparence du système revient à un fond plein.')}</Muted> : null}
+    </>
+  );
+}
+
+function CrashReportToggle() {
+  const [crashOptIn, setCrashOptIn] = usePersistentState('crash-opt-in', false);
+  const { t: tr } = useSettings();
+  return (
+    <>
+      <Segmented
+        label={L('Rapports de plantage')}
+        options={[
+          { label: L('Oui'), value: 'on' as const },
+          { label: L('Non'), value: 'off' as const },
+        ]}
+        value={crashOptIn ? 'on' : 'off'}
+        onChange={(v) => setCrashOptIn(v === 'on')}
+      />
+      <Muted>{L('Désactivés par défaut. Aucun rapport n’est envoyé dans cette version, même si vous acceptez.')}</Muted>
     </>
   );
 }

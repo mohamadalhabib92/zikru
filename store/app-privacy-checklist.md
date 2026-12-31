@@ -1,6 +1,6 @@
 # Zikru 1.0.30 — réponses « App Privacy » (App Store Connect), « Data safety » (Google Play) et classification par âge
 
-Source de vérité : `src/lib/privacy-policy.ts` (politique publiée sur https://mohamadalhabib92.github.io/zikru/privacy/, version 1.0.30, 28 décembre 2026). Tableau des domaines et réponses stores : `docs/store-privacy-alignment.md`.
+Source de vérité : `src/lib/privacy-policy.ts` (politique publiée sur https://mohamadalhabib92.github.io/zikru/privacy/, version 1.0.30, 31 décembre 2026). Tableau des domaines et réponses stores : `docs/store-privacy-alignment.md`.
 Ces réponses décrivent le comportement **réel** de la version 1.0.30 sur iPhone, iPad, Mac (app iPad sur Apple Silicon) et Apple Watch embarquée. Cette soumission ne présente pas d’autre appareil comme déjà disponible.
 
 Faits techniques qui fondent les réponses :
