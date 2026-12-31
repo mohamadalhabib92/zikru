@@ -150,11 +150,11 @@ const fn = readFileSync(join(root, 'supabase/functions/call-token/index.ts'), 'u
 assert.ok(!/Egress|egress|roomRecord:\s*true|roomAdmin:\s*true,\s*canPublish/.test(fn.replace(/aucun appel Egress/g, '')), 'pas d’enregistrement ni de droit admin client');
 assert.ok(!/(API|SECRET)[A-Z_]*\s*=\s*['"][A-Za-z0-9]{8,}/.test(fn), 'aucun secret en dur');
 
-// --- Isolement : seul l'écran /call charge le module d'appel ; les SDK LiveKit/WebRTC restent dans src/components/call ---
+// --- Appels fermés : aucun SDK LiveKit/WebRTC dans l’app ---
 for (const f of walk(join(root, 'src'))) {
   const rel = f.slice(root.length).replace(/\\/g, '/');
   const t = readFileSync(f, 'utf8');
-  if (/from '(livekit-client|@livekit\/[\w-]+)'|require\('(livekit-client|@livekit\/)/.test(t)) assert.ok(rel.startsWith('src/components/call/'), 'SDK d’appel importé hors du module : ' + rel);
+  if (/from '(livekit-client|@livekit\/[\w-]+)'|require\('(livekit-client|@livekit\/)/.test(t)) assert.fail('SDK d’appel encore importé : ' + rel);
   if (/from '@\/components\/call\//.test(t) || /import\('@\/components\/call\//.test(t)) assert.ok(rel === 'src/app/call.tsx' || rel.startsWith('src/components/call/'), 'module d’appel chargé hors de /call : ' + rel);
   // Toute mention « bout en bout » doit être une réserve (« pas encore », « jamais », « ne sont pas »…), jamais une promesse.
   for (const line of t.split('\n')) if (/bout en bout/.test(line)) assert.ok(/pas encore|jamais|aucune promesse|promesse de|ne sont pas|n’est pas|n'est pas/.test(line), 'mention « bout en bout » sans réserve : ' + rel + ' : ' + line.trim().slice(0, 120));

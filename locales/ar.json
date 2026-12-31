@@ -1,8 +1,7 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "يستخدم Zikru الكاميرا لقراءة نص ذكر مصوَّر، أو لفيديو المكالمة إذا شغّلته.",
+    "NSCameraUsageDescription": "يستخدم Zikru الكاميرا لقراءة نص ذكر مصوَّر.",
     "NSPhotoLibraryUsageDescription": "يقرأ Zikru فقط الصورة التي تختارها، للتعرّف على نصها على الجهاز.",
-    "NSMicrophoneUsageDescription": "يستخدم Zikru الميكروفون فقط إذا شغّلته أثناء مكالمة جماعية.",
     "NSLocationWhenInUseUsageDescription": "يستخدم Zikru موقعك على الجهاز لمواقيت الصلاة والقبلة. وإذا فعّلت الطقس، يُرسل موقع مقرَّب إلى Open-Meteo.",
     "NSBluetoothAlwaysUsageDescription": "يستخدم Zikru البلوتوث لقراءة ضغطات عدّاد ذكر متوافق."
   }
