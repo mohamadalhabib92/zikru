@@ -1,3 +1,4 @@
+import '@/lib/launch-guard';
 import { markStartup } from '@/lib/startup-timing';
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran';
