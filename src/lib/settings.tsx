@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { DICTS, type Dict, type Lang } from './i18n';
+import { DICTS, uiLangOf, type Dict, type Lang } from './i18n';
 import { DEFAULT_PLACE, DEFAULT_PRAYER_OPTS, isUsablePlace, migratePlaceTz, type MethodKey, type Place, type PrayerOpts } from './prayer';
 import { resolveDefaultMethod } from './app-placeholders';
 import { usePersistentState } from './storage';
@@ -66,11 +66,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // Affichage seulement : la clé « settings » n’est pas réécrite. Un lieu illisible retombe sur Lausanne (exemple).
   const place = migratePlaceTz(isUsablePlace(rawPlace) ? rawPlace : DEFAULT_PLACE);
   const merged = { ...DEFAULTS, ...s, hijriOffset: clampHijriOffset(s.hijriOffset), place, landscape: sanitizeLandscape(s.landscape), notif: { ...DEFAULT_NOTIF, ...s.notif, prayers: { ...DEFAULT_NOTIF.prayers, ...s.notif?.prayers }, quiet: { ...DEFAULT_QUIET, ...s.notif?.quiet } }, prayer };
-  setUiLang(merged.lang);
+  const ui = uiLangOf(merged.lang);
+  setUiLang(ui);
   setHijriCalendar(merged.hijriCalendar);
   return (
-    <C.Provider value={{ s: merged, set: (p) => setS((prev) => ({ ...DEFAULTS, ...prev, ...p })), t: DICTS[merged.lang] ?? DICTS.fr, ready }}>
-      <UiLangContext.Provider value={merged.lang}>{children}</UiLangContext.Provider>
+    <C.Provider value={{ s: merged, set: (p) => setS((prev) => ({ ...DEFAULTS, ...prev, ...p })), t: DICTS[ui] ?? DICTS.fr, ready }}>
+      <UiLangContext.Provider value={ui}>{children}</UiLangContext.Provider>
     </C.Provider>
   );
 }

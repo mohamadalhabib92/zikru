@@ -15,7 +15,7 @@ import { Container, FadeIn, tapHaptic, useLayout } from '@/ui/ds';
 import { Ionicons, type IconName } from '@/ui/kit';
 import { Arabic } from '@/ui/light';
 import { alpha, brand as b, glassHairline, glassSolidColor, isGlass } from '@/ui/theme';
-import { UI_LOCALE } from '@/lib/i18n';
+import { UI_LOCALE, uiLangOf } from '@/lib/i18n';
 import { L } from '@/lib/l10n';
 
 const FARD: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -64,11 +64,11 @@ export default function Home() {
 
   let greg = now.toDateString();
   try {
-    greg = now.toLocaleDateString(UI_LOCALE[s.lang], { weekday: 'long', day: 'numeric', month: 'long' });
+    greg = now.toLocaleDateString(UI_LOCALE[uiLangOf(s.lang)], { weekday: 'long', day: 'numeric', month: 'long' });
   } catch {
     /* locale inconnue : la date brute suffit */
   }
-  const hijri = formatHijri(now, s.lang, s.hijriOffset);
+  const hijri = formatHijri(now, uiLangOf(s.lang), s.hijriOffset);
   const prayedToday = g.prayed[dayKey(now)] ?? [];
   const names = Object.fromEntries(list.map((p) => [p.key, tr[p.key]])) as Record<PrayerKey, string>;
   const greet = now.getHours() < 17 ? tr.greet_morning : tr.greet_evening;
