@@ -19,7 +19,7 @@ assert.match(catchBlock, /RCTLogError/);
 assert.equal(catchBlock.includes('@throw'), false, 'le filet ne doit pas relancer l’exception void');
 
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.scripts.postinstall, 'patch-package');
+assert.equal(pkg.scripts.postinstall, 'node scripts/apply-patches.mjs');
 assert.ok(pkg.devDependencies['patch-package']);
 
 assert.match(read('src/lib/native-exception.ts'), /zikru\.lastNativeException\.txt/);

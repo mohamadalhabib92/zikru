@@ -123,12 +123,14 @@ const layout = readFileSync(join(src, 'app/_layout.tsx'), 'utf8');
 assert.match(layout, /from '@\/lib\/reminder-renewal-install'/);
 assert.equal(existsSync(join(src, 'lib/reminder-renewal-install.native.ts')), false);
 assert.equal(existsSync(join(src, 'lib/reminder-renewal-install.ios.ts')), false);
-const iosInstall = resolveImport(join(src, 'app/_layout.tsx'), '@/lib/reminder-renewal-install', 'ios');
-assert.equal(relative(root, iosInstall), 'src/lib/reminder-renewal-install.ts');
-assert.ok(exportedNames(iosInstall, 'ios').has('installReminderRenewal'));
-// L’ancien chemin, lui, résout encore le fichier natif, qui n’exporte pas l’installateur.
-const iosLegacy = resolveImport(join(src, 'app/_layout.tsx'), '@/lib/reminder-renewal', 'ios');
-assert.equal(relative(root, iosLegacy), 'src/lib/reminder-renewal.native.ts');
-assert.equal(exportedNames(iosLegacy, 'ios').has('installReminderRenewal'), false);
-
+assert.equal(existsSync(join(src, 'lib/reminder-renewal-install.android.ts')), false);
+for (const platform of ['ios', 'android']) {
+  const resolved = resolveImport(join(src, 'app/_layout.tsx'), '@/lib/reminder-renewal-install', platform);
+  assert.equal(relative(root, resolved), 'src/lib/reminder-renewal-install.ts', platform);
+  assert.ok(exportedNames(resolved, platform).has('installReminderRenewal'), platform);
+  // Même résolution `.native` que sur iOS : l’ancien chemin ne doit plus être celui du démarrage.
+  const legacy = resolveImport(join(src, 'app/_layout.tsx'), '@/lib/reminder-renewal', platform);
+  assert.equal(relative(root, legacy), 'src/lib/reminder-renewal.native.ts', platform);
+  assert.equal(exportedNames(legacy, platform).has('installReminderRenewal'), false, platform);
+}
 console.log('platform exports OK');

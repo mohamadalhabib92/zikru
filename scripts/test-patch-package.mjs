@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const patches = readdirSync(new URL('../patches', import.meta.url)).filter((name) => name.endsWith('.patch'));
 assert.ok(patches.length > 0, 'aucun patch');
@@ -35,7 +36,7 @@ for (const name of patches) {
   }
 }
 
-const applied = spawnSync('npx', ['patch-package', '--error-on-fail'], {
+const applied = spawnSync(process.execPath, [fileURLToPath(new URL('./apply-patches.mjs', import.meta.url))], {
   cwd: new URL('..', import.meta.url),
   encoding: 'utf8',
 });

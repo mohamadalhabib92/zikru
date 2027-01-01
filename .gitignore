@@ -4,6 +4,7 @@ dist/
 web-build/
 expo-env.d.ts
 .metro-health-check*
+.zikru-patches/
 *.tsbuildinfo
 npm-debug.*
 .DS_Store
