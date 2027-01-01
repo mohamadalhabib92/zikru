@@ -6,11 +6,13 @@ import type { WidgetPayload } from './widget-bridge';
 
 /** Android : widgets d’écran d’accueil (pas de chronologie ni d’activité en direct sur Android). */
 const native = requireOptionalNativeModule('ExpoWidgets');
+const expoUi = requireOptionalNativeModule('ExpoUI');
+const widgetLayoutsReady = !!native && !!expoUi;
 type Mods = { next: Widget<NextPrayerProps>; tasbih: Widget<TasbihProps>; dhikr: Widget<DhikrProps> };
 let mods: Mods | null | undefined;
 function load(): Mods | null {
   if (mods !== undefined) return mods;
-  if (!native) return (mods = null);
+  if (!widgetLayoutsReady) return (mods = null);
   try {
     /* eslint-disable @typescript-eslint/no-require-imports */
     mods = {
@@ -25,7 +27,7 @@ function load(): Mods | null {
   return mods;
 }
 
-export const widgetsAvailable = !!native;
+export const widgetsAvailable = widgetLayoutsReady;
 export const liveActivityAvailable = false;
 
 export function pushWidgets(p: Partial<WidgetPayload>): void {

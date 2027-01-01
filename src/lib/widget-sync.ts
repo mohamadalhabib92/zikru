@@ -35,6 +35,7 @@ export function useWidgetSync() {
   useEffect(() => {
     if (!widgetsAvailable || !ready || !dataReady || !prefsReady) return;
     const run = () => {
+      try {
       const { s: cur, tr: t, content: c, prefs: p, pausedToday: paused, lang: lg, ram: rm } = latest.current;
       const now = new Date();
       const today = computeDay(now, cur.place, cur.method, cur.madhab, cur.prayer);
@@ -62,6 +63,9 @@ export function useWidgetSync() {
       });
       if (surfaces.timeline.length) pushRamadanWidget(surfaces.timeline);
       void syncRamadanLiveActivity(surfaces.live);
+      } catch {
+        /* un horaire ou un widget ne doit pas fermer l’app */
+      }
     };
     run();
     const sub = AppState.addEventListener('change', (st) => st === 'active' && run());

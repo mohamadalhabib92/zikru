@@ -23,6 +23,8 @@ export default function TabsLayout() {
     const stop = afterInteractive(() => {
       void import('@/components/startup/DeferredTabs').then((m) => {
         if (!cancel) setEffects(() => m.DeferredTabs);
+      }).catch(() => {
+        /* widgets, rappels ou raccourcis absents : l’accueil reste ouvert */
       });
     });
     return () => {
