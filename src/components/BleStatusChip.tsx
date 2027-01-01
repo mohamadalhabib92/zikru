@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
@@ -14,6 +15,9 @@ import { L } from '@/lib/l10n';
 export function BleStatusChip({ showIdle = false }: { showIdle?: boolean }) {
   const s = useBleCounter();
   const router = useRouter();
+  useEffect(() => {
+    void bleCounter.init();
+  }, []);
   let label: string;
   let icon: IconName;
   let fg: string;

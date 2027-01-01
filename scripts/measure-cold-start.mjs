@@ -112,7 +112,9 @@ const g = graph();
 const parseMs = Math.round(performance.now() - t0);
 const forbidden = g.files.map((f) => f.rel).filter((rel) => FORBIDDEN.some((p) => rel === p || rel.startsWith(p)));
 const data = readFileSync(join(root, 'src/lib/data.tsx'), 'utf8');
-const bleDeferred = /afterInteractive\(\(\) => \{\s*void bleCounter\.init\(\)/.test(data);
+// Le Bluetooth ne doit pas démarrer sur le chemin de lancement : ni tout de suite,
+// ni après la première peinture. Il attend l’écran compteur.
+const bleDeferred = !data.includes('bleCounter.init(');
 
 const report = {
   before: { files: BEFORE_FILES, bytes: BEFORE_BYTES },
