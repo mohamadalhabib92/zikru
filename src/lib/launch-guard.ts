@@ -16,6 +16,16 @@ function asLaunchError(error: unknown): LaunchError {
   return { message: String(error), stack: '' };
 }
 
+/** Nom, message et les 15 premières frames : l’alerte native n’avait que le message. */
+export function formatLaunchAlert(error: LaunchError, name = 'Error'): string {
+  const frames = error.stack
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 15);
+  return [ `${name}: ${error.message}`, ...frames ].join('\n');
+}
+
 export function noteLaunchError(error: unknown): LaunchError {
   last = asLaunchError(error);
   // L’alerte native reste joignable même si React ne monte pas l’écran de secours.
@@ -23,7 +33,8 @@ export function noteLaunchError(error: unknown): LaunchError {
     // Import tardif : le garde est chargé avant Expo Router.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const alert = require('./launch-alert') as typeof import('./launch-alert');
-    alert.noteLaunchAlert(last.message);
+    const name = error instanceof Error ? error.name || 'Error' : 'Error';
+    alert.noteLaunchAlert(formatLaunchAlert(last, name));
   } catch {
     /* pas de module natif : l’écran de secours suffit s’il monte */
   }

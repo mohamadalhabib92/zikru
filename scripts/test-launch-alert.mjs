@@ -22,6 +22,10 @@ assert.match(read('modules/zikru-launch-alert/expo-module.config.json'), /ZikruL
 
 assert.match(read('app.config.js'), /with-launch-alert/);
 assert.match(read('src/lib/launch-guard.ts'), /noteLaunchAlert/);
+assert.match(read('src/lib/launch-guard.ts'), /formatLaunchAlert/);
+assert.match(read('src/lib/launch-guard.ts'), /slice\(0, 15\)/);
+assert.match(read('modules/zikru-launch-alert/ios/ZikruLaunchFatal.m'), /RCTJSStackTraceKey/);
+assert.match(read('modules/zikru-launch-alert/ios/ZikruLaunchFatal.m'), /15/);
 assert.match(read('src/lib/launch-alert.ts'), /markRootReady/);
 assert.match(read('src/app/_layout.tsx'), /markLaunchRootReady/);
 assert.match(read('src/components/AppErrorBoundary.tsx'), /lastLaunchError\(\)/);

@@ -61,19 +61,31 @@ export function useWatchSync() {
   });
 
   useEffect(() => {
-    if (!native?.supported()) return;
-    return native.subscribe((json) => {
-      const sessions = sessionsFromPayload(json);
-      if (!sessions.length) return;
-      const r = tasbihStore.mergeWatch(sessions);
-      if (r.added > 0) emitClicks(r.added, 'watch');
-    });
+    try {
+      if (!native?.supported()) return;
+      return native.subscribe((json) => {
+        try {
+          const sessions = sessionsFromPayload(json);
+          if (!sessions.length) return;
+          const r = tasbihStore.mergeWatch(sessions);
+          if (r.added > 0) emitClicks(r.added, 'watch');
+        } catch {
+          /* une séance montre illisible ne doit pas arrêter le téléphone */
+        }
+      });
+    } catch {
+      return;
+    }
   }, [native]);
 
   useEffect(() => {
-    if (!native?.supported() || !native.pushLive || !dataReady) return;
-    const phone = tasbihStore.notePhone(Date.now());
-    if (phone) native.pushLive(sessionsPayload([phone]));
+    try {
+      if (!native?.supported() || !native.pushLive || !dataReady) return;
+      const phone = tasbihStore.notePhone(Date.now());
+      if (phone) native.pushLive(sessionsPayload([phone]));
+    } catch {
+      /* idem */
+    }
   }, [native, dataReady, tasbih]);
 
   useEffect(() => {
@@ -83,6 +95,7 @@ export function useWatchSync() {
     let sub: { remove: () => void } | undefined;
     const send = () => {
       if (dead) return;
+      try {
       const phone = tasbihStore.notePhone(Date.now());
       if (!phone) return;
       const cur = latest.current;
@@ -105,6 +118,9 @@ export function useWatchSync() {
       const live = sessionsPayload([phone]);
       if (native.pushLive) native.pushLive(live);
       else native.transferSessions(live);
+      } catch {
+        /* la montre peut manquer : l’accueil continue */
+      }
     };
     // L’abonnement aux séances reçues reste immédiat (plus haut). L’envoi du catalogue attend la première peinture.
     const cancel = afterInteractive(() => {

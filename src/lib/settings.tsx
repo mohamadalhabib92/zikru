@@ -66,9 +66,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // Affichage seulement : la clé « settings » n’est pas réécrite. Un lieu illisible retombe sur Lausanne (exemple).
   const place = migratePlaceTz(isUsablePlace(rawPlace) ? rawPlace : DEFAULT_PLACE);
   const merged = { ...DEFAULTS, ...s, hijriOffset: clampHijriOffset(s.hijriOffset), place, landscape: sanitizeLandscape(s.landscape), notif: { ...DEFAULT_NOTIF, ...s.notif, prayers: { ...DEFAULT_NOTIF.prayers, ...s.notif?.prayers }, quiet: { ...DEFAULT_QUIET, ...s.notif?.quiet } }, prayer };
-  const ui = uiLangOf(merged.lang);
-  setUiLang(ui);
-  setHijriCalendar(merged.hijriCalendar);
+  let ui: Lang = 'fr';
+  try {
+    ui = uiLangOf(merged.lang);
+    setUiLang(ui);
+    setHijriCalendar(merged.hijriCalendar);
+  } catch {
+    ui = 'fr';
+    setUiLang('fr');
+  }
   return (
     <C.Provider value={{ s: merged, set: (p) => setS((prev) => ({ ...DEFAULTS, ...prev, ...p })), t: DICTS[ui] ?? DICTS.fr, ready }}>
       <UiLangContext.Provider value={ui}>{children}</UiLangContext.Provider>

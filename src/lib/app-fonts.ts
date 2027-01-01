@@ -24,6 +24,12 @@ export function useAppFonts(map: Record<string, number>): boolean {
     const timer = setTimeout(() => {
       if (!cancel) setLoaded(true);
     }, 2500);
+    if (typeof Font.loadAsync !== 'function') {
+      return () => {
+        cancel = true;
+        clearTimeout(timer);
+      };
+    }
     void Font.loadAsync(map)
       .then(() => {
         if (!cancel) setLoaded(true);
