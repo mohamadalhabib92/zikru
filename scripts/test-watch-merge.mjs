@@ -212,6 +212,12 @@ test('tours et vibrations', () => {
   assert.equal(W.hapticFor(10, 12, 33, 100), 'tap');
   assert.equal(W.hapticFor(31, 34, 33, 100), 'round');
   assert.equal(W.hapticFor(98, 100, 33, 100), 'goal');
+  assert.equal(W.hapticFor(32, 33, 99, 99), 'round');
+  assert.equal(W.hapticFor(65, 66, 99, 99), 'round');
+  assert.equal(W.hapticFor(98, 99, 99, 99), 'goal');
+  assert.equal(W.hapticFor(32, 33, 100, 100), 'round');
+  assert.equal(W.hapticFor(65, 66, 100, 100), 'round');
+  assert.equal(W.hapticFor(99, 100, 100, 100), 'goal');
 });
 
 test('catalogue : anglais ou français, arabe conservé, composition courante', () => {
@@ -233,6 +239,23 @@ test('catalogue : anglais ou français, arabe conservé, composition courante', 
   assert.equal(cat.composition[0].round, 33);
   assert.equal(cat.composition[0].goal, 1000);
   assert.equal(cat.today[0].round, 33);
+  assert.deepEqual(cat.prayers, []);
+  const withPrayer = W.buildCatalog({
+    lang: 'fr',
+    today: cat.today,
+    composition: [],
+    compositionTitle: '',
+    activeId: 'subhanallah',
+    phone,
+    applied: {},
+    epochs: {},
+    now: 7,
+    prayers: [{ name: 'Maghrib', time: '18:04', at: 1_800_000 }, { name: '', time: '19:00', at: 2 }],
+  });
+  assert.equal(withPrayer.prayers.length, 1);
+  assert.equal(withPrayer.prayers[0].time, '18:04');
+  assert.equal(W.nextWatchPrayer(withPrayer.prayers, 1_700_000)?.name, 'Maghrib');
+  assert.equal(W.nextWatchPrayer(withPrayer.prayers, 1_800_000), null);
   const en = W.buildCatalog({ ...{ lang: 'en', today: cat.today, composition: [], compositionTitle: '', activeId: 'subhanallah', phone, applied: {}, epochs: {}, now: 6 } });
   assert.equal(en.lang, 'en');
   assert.equal(en.prefer, 'today');

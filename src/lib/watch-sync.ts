@@ -81,6 +81,8 @@ export type WatchCatalog = {
   applied: Record<string, number>;
   epochs: Record<string, number>;
   at: number;
+  /** Horaires déjà calculés sur le téléphone (fuseau de la ville). La montre les garde hors ligne. */
+  prayers: WatchPrayer[];
 };
 
 export type MergeResult = {
@@ -109,7 +111,10 @@ export function roundFor(goal: number): number {
   return 33;
 }
 
-/** Un seul retour pour une rafale : l’objectif gagne sur le tour, le tour gagne sur le clic. */
+/** Paliers demandés sur la montre, en plus du tour et de l’objectif du zikr. */
+export const WATCH_HAPTIC_MARKS = [33, 66, 99, 100] as const;
+
+/** Un seul retour pour une rafale : l’objectif gagne, puis 33 / 66 / 99 / 100, puis le tour. */
 export function hapticFor(prev: number, next: number, round: number, goal: number): HapticKind {
   const a = Math.floor(prev);
   const b = Math.floor(next);
@@ -120,8 +125,25 @@ export function hapticFor(prev: number, next: number, round: number, goal: numbe
     return false;
   };
   if (hit(goal)) return 'goal';
+  if (WATCH_HAPTIC_MARKS.some((mark) => mark !== goal && hit(mark))) return 'round';
   if (round !== goal && hit(round)) return 'round';
   return 'tap';
+}
+
+export type WatchPrayer = { name: string; time: string; at: number };
+
+/** Prochaine prière encore à venir. Une liste vide ou toute passée : rien à afficher. */
+export function nextWatchPrayer(prayers: WatchPrayer[] | undefined, now: number): WatchPrayer | null {
+  if (!prayers?.length) return null;
+  return prayers.find((p) => p.at > now) ?? null;
+}
+
+function prayerOf(x: WatchPrayer): WatchPrayer | null {
+  const name = typeof x?.name === 'string' ? x.name.trim().slice(0, 40) : '';
+  const time = typeof x?.time === 'string' ? x.time.trim().slice(0, 8) : '';
+  const at = typeof x?.at === 'number' && Number.isFinite(x.at) ? Math.floor(x.at) : 0;
+  if (!name || !/^\d{2}:\d{2}$/.test(time) || at <= 0) return null;
+  return { name, time, at };
 }
 
 export function isWatchSession(x: unknown): x is WatchSession {
@@ -383,6 +405,7 @@ export type CatalogSource = {
   applied: Record<string, number>;
   epochs: Record<string, number>;
   now: number;
+  prayers?: WatchPrayer[];
 };
 
 function zikrOf(x: { id: string; ar: string; label: string; goal: number; alias?: string }): WatchZikr | null {
@@ -403,6 +426,7 @@ export function buildCatalog(src: CatalogSource): WatchCatalog {
   const applied: Record<string, number> = {};
   const ids = Object.keys(src.applied);
   for (const id of ids.slice(Math.max(0, ids.length - 200))) applied[id] = Math.max(0, Math.floor(src.applied[id]) || 0);
+  const prayers = (src.prayers ?? []).map(prayerOf).filter((p): p is WatchPrayer => !!p).slice(0, 8);
   const catalog = (comp: WatchZikr[]): WatchCatalog => ({
     v: 1,
     kind: 'catalog',
@@ -416,6 +440,7 @@ export function buildCatalog(src: CatalogSource): WatchCatalog {
     applied,
     epochs: src.epochs,
     at: src.now,
+    prayers,
   });
   while (composition.length && JSON.stringify(catalog(composition)).length > CATALOG_JSON_MAX) composition = composition.slice(0, -1);
   return catalog(composition);

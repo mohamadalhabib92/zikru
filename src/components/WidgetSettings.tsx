@@ -36,7 +36,7 @@ export function WidgetSettings() {
             <Divider />
             <Toggle
               label={L('Activité en direct : prochaine prière')}
-              hint={L('Sur l’écran verrouillé et la Dynamic Island, dans les 2 heures avant la prière. Elle démarre quand vous ouvrez l’app.')}
+              hint={L('Sur l’écran verrouillé et la Dynamic Island, dans les 2 heures avant la prière. Elle démarre quand vous ouvrez l’app. Elle se termine à l’heure de la prière.')}
               value={p.live}
               onChange={(v) => set({ ...p, live: v })}
             />
@@ -50,7 +50,7 @@ export function WidgetSettings() {
             ) : null}
             <Toggle
               label={L('Activité en direct : Ramadan')}
-              hint={L('Jour de Ramadan, iftar pendant le jeûne, fin du suhur pendant la nuit, avec votre marge. Désactivée par défaut. Hors Ramadan, elle s’arrête. Elle démarre quand vous ouvrez l’app.')}
+              hint={L('Jour de Ramadan, iftar pendant le jeûne, fin du suhur pendant la nuit, avec votre marge. Désactivée par défaut. Hors Ramadan, elle s’arrête. Elle démarre quand vous ouvrez l’app. Elle se termine à l’heure affichée.')}
               value={p.ramadanLive}
               onChange={(v) => set({ ...p, ramadanLive: v })}
             />

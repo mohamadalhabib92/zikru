@@ -80,12 +80,26 @@ export function migratePlaceTz(place: Place): Place {
   return hit?.tz ? { ...place, tz: hit.tz } : place;
 }
 
+/** Intl peut lever (fuseau inconnu, moteur sans hourCycle). Le démarrage ne doit pas en dépendre. */
+function zonedParts(date: Date, tz: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormatPart[] | null {
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: tz, ...opts }).formatToParts(date);
+  } catch {
+    return null;
+  }
+}
+
 /** Jour civil de la ville, lu ensuite par adhan via getFullYear/getMonth/getDate. */
 export function cityCalendarDate(now: Date, tz: string | undefined): Date {
   if (!tz) return now;
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const parts = zonedParts(now, tz, { year: 'numeric', month: '2-digit', day: '2-digit' });
+  if (!parts) return now;
   const num = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  return new Date(num('year'), num('month') - 1, num('day'), 12, 0, 0, 0);
+  const year = num('year');
+  const month = num('month');
+  const day = num('day');
+  if (![year, month, day].every((n) => Number.isFinite(n) && n > 0)) return now;
+  return new Date(year, month - 1, day, 12, 0, 0, 0);
 }
 
 /** Instant dont l’heure murale dans `tz` est hour:minute le jour civil de `day`. */
@@ -96,7 +110,8 @@ export function zonedWallTime(day: Date, hour: number, minute: number, tz: strin
   const d = day.getDate();
   let utc = Date.UTC(y, m, d, hour, minute, 0);
   for (let i = 0; i < 3; i++) {
-    const shown = new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(utc));
+    const shown = zonedParts(new Date(utc), tz, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    if (!shown) return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute, 0, 0);
     const get = (t: string) => Number(shown.find((p) => p.type === t)?.value);
     const wanted = Date.UTC(y, m, d, hour, minute);
     const got = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
@@ -172,8 +187,10 @@ export function distanceToKaabaKm(place: Place): number {
 }
 
 export function hhmm(d: Date, tz?: string) {
-  if (!tz) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+  const local = () => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (!tz) return local();
+  const parts = zonedParts(d, tz, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  if (!parts) return local();
   const hour = parts.find((p) => p.type === 'hour')?.value ?? '00';
   const minute = parts.find((p) => p.type === 'minute')?.value ?? '00';
   return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;

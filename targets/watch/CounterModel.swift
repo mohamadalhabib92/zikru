@@ -21,6 +21,12 @@ struct WatchZikr: Codable, Identifiable, Equatable {
   var alias: String?
 }
 
+struct WatchPrayer: Codable, Equatable {
+  var name: String
+  var time: String
+  var at: Double
+}
+
 struct PhoneSnap: Codable, Equatable {
   var id: String
   var zikrId: String
@@ -40,6 +46,8 @@ struct Catalog: Codable, Equatable {
   var phone: PhoneSnap
   var applied: [String: Int]
   var epochs: [String: Int]
+  /// Absent sur un état enregistré avant ce lot : le décodage reste possible.
+  var prayers: [WatchPrayer]?
 }
 
 struct LocalSession: Codable, Equatable {
@@ -60,6 +68,10 @@ struct ProgressSnap: Codable {
   var total: Int
   var lang: String
   var title: String
+  var prayerName: String
+  var prayerTime: String
+  var prayerAt: Double
+  var prayers: [WatchPrayer]
 }
 
 private struct Disk: Codable {
@@ -103,6 +115,12 @@ final class CounterModel: ObservableObject {
     if listKind == "composition", let list = catalog?.composition, !list.isEmpty { return list }
     if let today = catalog?.today, !today.isEmpty { return today }
     return fallback()
+  }
+
+  /// Prochaine prière encore à venir. Sans horaire reçu, rien n’est inventé.
+  func nextPrayer(at date: Date = Date()) -> WatchPrayer? {
+    let now = date.timeIntervalSince1970 * 1000
+    return catalog?.prayers?.first { $0.at > now }
   }
 
   func active() -> WatchZikr? {
@@ -162,7 +180,11 @@ final class CounterModel: ObservableObject {
   func ingest(_ raw: [String: Any]) {
     let kind = raw["kind"] as? String
     if kind == "catalog" || raw["today"] != nil {
-      if let next = parseCatalog(raw) { apply(next) }
+      if var next = parseCatalog(raw) {
+      // Un ancien téléphone n’envoie pas les horaires : on garde ceux déjà reçus, pour le hors-ligne.
+      if raw["prayers"] == nil { next.prayers = catalog?.prayers }
+      apply(next)
+    }
     }
     if kind == "sessions" || raw["sessions"] != nil {
       applyPhone(parseSessions(raw["sessions"]))
@@ -269,7 +291,8 @@ final class CounterModel: ObservableObject {
     let current = active()
     let count = current.map(shown) ?? 0
     let done = list.filter { $0.goal > 0 && shown($0) >= $0.goal }.count
-    let snap = ProgressSnap(count: count, goal: current?.goal ?? 0, done: done, total: list.count, lang: lang, title: current?.label ?? "Zikru")
+    let prayer = nextPrayer()
+    let snap = ProgressSnap(count: count, goal: current?.goal ?? 0, done: done, total: list.count, lang: lang, title: current?.label ?? "Zikru", prayerName: prayer?.name ?? "", prayerTime: prayer?.time ?? "", prayerAt: prayer?.at ?? 0, prayers: catalog?.prayers ?? [])
     guard let data = try? JSONEncoder().encode(snap) else { return }
     UserDefaults(suiteName: WatchBox.groupId)?.set(data, forKey: WatchBox.snapshotKey)
   }
@@ -315,6 +338,7 @@ struct WatchCopy {
   var hint: String { en ? "Tap or turn the crown" : "Touchez ou tournez la couronne" }
   var empty: String { en ? "Open Zikru on iPhone" : "Ouvrez Zikru sur l’iPhone" }
   var goal: String { en ? "Goal" : "Objectif" }
+  var nextPrayer: String { en ? "Next prayer" : "Prochaine prière" }
   func countLabel(_ n: Int, goal: Int) -> String {
     en ? "Count, \(n) of \(goal)" : "Compter, \(n) sur \(goal)"
   }
@@ -331,6 +355,8 @@ private func hapticKind(prev: Int, next: Int, round: Int, goal: Int) -> String {
   if next <= prev { return "tap" }
   func hit(_ step: Int) -> Bool { step > 0 && prev / step < next / step }
   if hit(goal) { return "goal" }
+  // Mêmes paliers que hapticFor : 33, 66, 99 et 100, même si l’objectif est autre.
+  if [33, 66, 99, 100].contains(where: { $0 != goal && hit($0) }) { return "round" }
   if round != goal && hit(round) { return "round" }
   return "tap"
 }
@@ -397,8 +423,19 @@ private func parseCatalog(_ raw: [String: Any]) -> Catalog? {
     activeId: (raw["activeId"] as? String) ?? "",
     phone: snap,
     applied: applied,
-    epochs: epochs
+    epochs: epochs,
+    prayers: parsePrayers(raw["prayers"])
   )
+}
+
+private func parsePrayers(_ any: Any?) -> [WatchPrayer] {
+  guard let rows = any as? [[String: Any]] else { return [] }
+  return rows.compactMap { row in
+    guard let name = row["name"] as? String, let time = row["time"] as? String, !name.isEmpty, time.count == 5 else { return nil }
+    let at = (row["at"] as? NSNumber)?.doubleValue ?? Double(intVal(row["at"]) ?? 0)
+    guard at > 0 else { return nil }
+    return WatchPrayer(name: name, time: time, at: at)
+  }
 }
 
 private func parseSessions(_ any: Any?) -> [PhoneSnap] {

@@ -54,6 +54,17 @@ struct CounterView: View {
               .foregroundStyle(n > 0 && n % goal == 0 ? Ink.cream : Ink.cream.opacity(0.7))
           }
           if !dim {
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+              if let prayer = model.nextPrayer(at: context.date) {
+                Text("\(model.copy.nextPrayer) · \(prayer.name) \(prayer.time)")
+                  .font(.system(size: 11))
+                  .foregroundStyle(Ink.cream.opacity(0.78))
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.6)
+              }
+            }
+          }
+          if !dim {
             Text(model.copy.hint)
               .font(.system(size: 10))
               .foregroundStyle(Ink.cream.opacity(0.55))

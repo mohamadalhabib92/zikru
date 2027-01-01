@@ -12,11 +12,16 @@ import type { WidgetPayload } from './widget-bridge';
  * ne plante pas — tout devient sans effet.
  */
 const native = requireOptionalNativeModule('ExpoWidgets');
+/** Les mises en page widget importent @expo/ui, qui appelle requireNativeModule('ExpoUI'). */
+const expoUi = requireOptionalNativeModule('ExpoUI');
+const widgetLayoutsReady = !!native && !!expoUi;
 type Mods = { next: Widget<NextPrayerProps>; tasbih: Widget<TasbihProps>; dhikr: Widget<DhikrProps>; live: LiveActivityFactory<PrayerActivityProps> };
 let mods: Mods | null | undefined;
 function load(): Mods | null {
   if (mods !== undefined) return mods;
-  if (!native) return (mods = null);
+  // Ne pas require() les mises en page si ExpoUI manque : Metro signale l’erreur
+  // comme fatale avant le catch, et expo-updates abort le lancement.
+  if (!widgetLayoutsReady) return (mods = null);
   try {
     /* eslint-disable @typescript-eslint/no-require-imports */
     mods = {
@@ -37,7 +42,7 @@ type RamadanMods = { widget: Widget<RamadanWidgetProps>; live: LiveActivityFacto
 let ramadanMods: RamadanMods | null | undefined;
 function loadRamadan(): RamadanMods | null {
   if (ramadanMods !== undefined) return ramadanMods;
-  if (!native || isIosAppOnMac()) return (ramadanMods = null);
+  if (!widgetLayoutsReady || isIosAppOnMac()) return (ramadanMods = null);
   try {
     /* eslint-disable @typescript-eslint/no-require-imports */
     ramadanMods = {
@@ -51,7 +56,7 @@ function loadRamadan(): RamadanMods | null {
   return ramadanMods;
 }
 
-export const widgetsAvailable = !!native && !isIosAppOnMac();
+export const widgetsAvailable = widgetLayoutsReady && !isIosAppOnMac();
 export const liveActivityAvailable = widgetsAvailable;
 
 export function pushWidgets(p: Partial<WidgetPayload>): void {
@@ -80,13 +85,17 @@ export async function syncLiveActivity(p: PrayerActivityProps | null): Promise<v
       await Promise.all(list.map((a) => a.end('immediate')));
       return;
     }
-    const stale = new Date(p.at + 10 * 60000);
+    if (Date.now() >= p.at) {
+      await Promise.all(list.map((a) => a.end('immediate')));
+      return;
+    }
+    // staleDate = heure de la prière : le minuteur s’arrête à 0 et iOS grise l’activité.
+    // L’app la termine ou la remplace dès qu’elle est ouverte, ou au minuteur de widget-sync.
+    const stale = new Date(p.at);
     const [first, ...rest] = list;
     await Promise.all(rest.map((a) => a.end('immediate')));
     if (first) await first.update(p, stale);
     else m.live.start(p, 'zikru:///prayers', stale);
-    // Après l’heure : le minuteur système s’arrête à 0, iOS grise l’activité (staleDate) et la
-    // prochaine ouverture de l’app la remplace ou la termine. Aucun push serveur.
   } catch {
     /* activités désactivées par l’utilisateur dans Réglages iOS : sans effet */
   }
@@ -118,7 +127,11 @@ export async function syncRamadanLiveActivity(p: RamadanActivityProps | null): P
       await Promise.all(list.map((a) => a.end('immediate')));
       return;
     }
-    const stale = new Date(p.at + 60 * 1000);
+    if (Date.now() >= p.at) {
+      await Promise.all(list.map((a) => a.end('immediate')));
+      return;
+    }
+    const stale = new Date(p.at);
     const [first, ...rest] = list;
     await Promise.all(rest.map((a) => a.end('immediate')));
     if (first) await first.update(p, stale);

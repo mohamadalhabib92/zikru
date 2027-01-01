@@ -34,7 +34,9 @@ export function useWidgetSync() {
   // Prières + dhikr du jour + activité en direct : au démarrage, au retour au premier plan, à minuit.
   useEffect(() => {
     if (!widgetsAvailable || !ready || !dataReady || !prefsReady) return;
+    let endTimer: ReturnType<typeof setTimeout> | undefined;
     const run = () => {
+      try {
       const { s: cur, tr: t, content: c, prefs: p, pausedToday: paused, lang: lg, ram: rm } = latest.current;
       const now = new Date();
       const today = computeDay(now, cur.place, cur.method, cur.madhab, cur.prayer);
@@ -62,6 +64,15 @@ export function useWidgetSync() {
       });
       if (surfaces.timeline.length) pushRamadanWidget(surfaces.timeline);
       void syncRamadanLiveActivity(surfaces.live);
+      clearTimeout(endTimer);
+      const ends = [live?.at, surfaces.live?.at].filter((at): at is number => typeof at === 'number' && at > now.getTime());
+      if (ends.length) {
+        const wait = Math.max(250, Math.min(...ends) - now.getTime() + 400);
+        endTimer = setTimeout(run, wait);
+      }
+      } catch {
+        /* un horaire ou un widget ne doit pas fermer l’app */
+      }
     };
     run();
     const sub = AppState.addEventListener('change', (st) => st === 'active' && run());
@@ -80,6 +91,7 @@ export function useWidgetSync() {
     return () => {
       sub.remove();
       clearTimeout(timer);
+      clearTimeout(endTimer);
     };
   }, [ready, dataReady, prefsReady, s.place, s.method, s.madhab, s.prayer, s.lang, s.hijriOffset, s.hijriCalendar, prefs.live, prefs.ramadan, prefs.ramadanLive, pausedToday, content, ram.active, ram.imsakMin, rp]);
 
