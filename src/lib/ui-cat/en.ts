@@ -644,6 +644,7 @@ export const CAT: Record<string, string> = {
   "Dernier verset": "Last verse",
   "Dernier verset (facultatif)": "Last verse (optional)",
   "Dernière erreur · {t}": "Last error · {t}",
+  "Dernière exception native": "Last native exception",
   "Dernière touche reçue :": "Last key received:",
   "Des repères discrets, pas une compétition. Al-ḥamdu li-llāh.": "Quiet markers, not a contest. Al-ḥamdu li-llāh.",
   "Descendre": "Move down",

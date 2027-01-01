@@ -18,6 +18,9 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "env": {
+        "RCT_USE_PREBUILT_RNCORE": "0"
+      },
       "ios": {
         "image": "sdk-58"
       },
@@ -40,7 +43,8 @@
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_STORE_RELEASE": "1"
+        "EXPO_PUBLIC_STORE_RELEASE": "1",
+        "RCT_USE_PREBUILT_RNCORE": "0"
       },
       "ios": {
         "image": "sdk-58"

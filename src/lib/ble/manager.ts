@@ -279,6 +279,7 @@ class BleCounterManager {
     else if (Platform.OS === 'web') this.set({ availability: await transport.availability({ prompt: false }).catch(() => null) });
   }
   async refreshAvailability() {
+    await this.init();
     const availability = await transport.availability().catch((e: unknown) => ({ ok: false as const, kind: 'unsupported' as const, reason: String(e) }));
     this.set({ availability });
     return availability;

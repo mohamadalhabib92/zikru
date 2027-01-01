@@ -139,7 +139,7 @@ const fr: Policy = {
       p: [
         'Connexions chiffrées (HTTPS), connexion sans mot de passe, règles d’accès par utilisateur dans la base de données, codes d’invitation enregistrés sous forme hachée, aucune clé secrète dans l’application. Les messages ne sont pas encore chiffrés de bout en bout.',
         'Rapports de plantage : désactivés par défaut. Ils ne pourraient partir qu’avec votre accord explicite, dans Réglages. Un rapport ne contient ni e-mail, ni position, ni texte religieux. Aucun prestataire de rapports n’est choisi dans cette version : même avec l’accord, rien n’est envoyé.',
-        'Mises à jour à distance : l’application peut recevoir une correction du code JavaScript par EAS Update, uniquement pour la même version d’application. Aucune mise à jour de production n’est publiée dans ce lot. Le retour à la version précédente est décrit pour l’équipe, sans changer vos données locales.',
+        'Mises à jour à distance : désactivées temporairement dans cette version. L’application n’interroge pas EAS Update au lancement. La configuration est conservée pour une réactivation ultérieure, uniquement pour la même version d’application. Aucune mise à jour de production n’est publiée. Le retour à la version précédente est décrit pour l’équipe, sans changer vos données locales.',
       ],
     },
     {
@@ -281,7 +281,7 @@ const en: Policy = {
       p: [
         'Encrypted connections (HTTPS), password-less sign-in, per-user access rules in the database, invitation codes stored hashed, no secret keys in the app. Messages are not yet end-to-end encrypted.',
         'Crash reports: off by default. They could only be sent with your explicit consent, in Settings. A report contains no email, no location and no religious text. No crash-report provider is chosen in this version: even with consent, nothing is sent.',
-        'Remote updates: the app may receive a JavaScript correction through EAS Update, only for the same app version. No production update is published in this lot. Rolling back to the previous version is documented for the team and does not change your local data.',
+        'Remote updates: temporarily off in this version. The app does not contact EAS Update at launch. The configuration is kept so updates can be turned back on later, only for the same app version. No production update is published. Rolling back to the previous version is documented for the team and does not change your local data.',
       ],
     },
     {
@@ -424,7 +424,7 @@ const ar: Policy = {
       p: [
         'اتصالات مشفّرة (HTTPS)، وتسجيل دخول بدون كلمة مرور، وقواعد وصول لكل مستخدم في قاعدة البيانات، ورموز الدعوة محفوظة بصيغة مجزّأة (hash)، ولا مفاتيح سرية داخل التطبيق. الرسائل ليست مشفّرة بعدُ تشفيرًا تامًّا بين الطرفين.',
         'تقارير الأعطال: متوقفة افتراضيًا. ولا يمكن إرسالها إلا بموافقتك الصريحة من الإعدادات. ولا يتضمّن التقرير بريدًا ولا موقعًا ولا نصًا دينيًا. ولم يُختر أي مزوّد لتقارير الأعطال في هذه النسخة: حتى مع الموافقة لا يُرسَل شيء.',
-        'التحديثات عن بُعد: قد يتلقى التطبيق تصحيحًا لرمز JavaScript عبر EAS Update، لنفس إصدار التطبيق فقط. ولا يُنشَر أي تحديث للإنتاج في هذه الدفعة. والعودة إلى الإصدار السابق موثّقة للفريق ولا تغيّر بياناتك المحلية.',
+        'التحديثات عن بُعد: متوقفة مؤقتًا في هذه النسخة. لا يتصل التطبيق بخدمة EAS Update عند الفتح. والإعداد محفوظ لإعادة التفعيل لاحقًا، لنفس إصدار التطبيق فقط. ولا يُنشَر أي تحديث للإنتاج. والعودة إلى الإصدار السابق موثّقة للفريق ولا تغيّر بياناتك المحلية.',
       ],
     },
     {

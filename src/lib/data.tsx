@@ -5,7 +5,6 @@ import { bleCounter, type BleCursor } from './ble/manager';
 import { mergePresets, SEED_CONTENT, type ContentItem } from './content';
 import { feedback } from './feedback';
 import { tapHaptic } from '@/ui/ds';
-import { afterInteractive } from './startup-defer';
 import { durable, flushStorage, loadJSON, onStorageCleared, storageKey, uid, usePersistentState } from './storage';
 import { tasbihHapticLevel, type TasbihHaptic } from './tasbih-feel';
 import { closeSession, type ClickSource, type Tasbih } from './tasbih-core';
@@ -117,15 +116,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
     };
   }, []);
-  // Reconnexion Bluetooth seulement après la première peinture, et une fois le compteur chargé
-  // (aucun appui rattrapé ne peut être perdu ; le scan ne bloque pas l’accueil).
-  useEffect(() => {
-    if (!r2) return;
-    return afterInteractive(() => {
-      void bleCounter.init();
-    });
-  }, [r2]);
-
+  // Pas de BleManager au lancement : createClient est une méthode void du module
+  // legacy BlePlx. Une NSException sur sa file native abort le processus, et un
+  // try/catch JS ne l’attrape pas. Le Bluetooth démarre à l’ouverture d’un écran compteur.
   const ready = r1 && r2;
   return (
     <ReadyC.Provider value={ready}>
