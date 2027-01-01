@@ -87,7 +87,7 @@ module.exports = ({ config }) => {
   // Orientation : téléphone portrait, tablette / pliable / iPad libres.
   // Android TV (ZIKRU_ANDROID_TV=1) pose sensorLandscape dans ce même plugin.
   // EXPO_TV reste le chemin Apple TV, déjà renvoyé plus haut.
-  config.plugins = [...(config.plugins || []), './plugins/with-orientation.js', './plugins/with-abi-splits.js'];
+  config.plugins = [...(config.plugins || []), './plugins/with-orientation.js', './plugins/with-abi-splits.js', './plugins/with-launch-alert.js'];
   return config;
 };
 

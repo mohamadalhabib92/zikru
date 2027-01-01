@@ -24,6 +24,7 @@ index f3ec9bc..912d17f 100644
 +      NSString *message = [NSString stringWithFormat:@"%@.%@ %@: %@", module, method, exception.name, exception.reason ?: @""];
 +      RCTLogError(@"Zikru native void exception: %@", message);
 +      [[NSUserDefaults standardUserDefaults] setObject:message forKey:@"zikru.lastNativeException"];
++      [[NSNotificationCenter defaultCenter] postNotificationName:@"ZikruNativeException" object:message];
 +      NSArray<NSString *> *dirs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
 +      if (dirs.count > 0) {
 +        NSString *path = [dirs.firstObject stringByAppendingPathComponent:@"zikru.lastNativeException.txt"];

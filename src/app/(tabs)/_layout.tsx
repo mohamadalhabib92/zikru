@@ -10,6 +10,7 @@ import { useOnboardingGate } from '@/lib/use-onboarding-gate';
 import { isRTL, uiLangOf } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import { GlassFill } from '@/ui/glass';
+import { Text } from '@/ui/Text';
 import { L } from '@/lib/l10n';
 import { glassHairline, isGlass, theme as t } from '@/ui/theme';
 import { sanitizeLandscape } from '@/lib/landscapes';
@@ -46,6 +47,7 @@ export default function TabsLayout() {
     return (
       <View accessibilityRole="progressbar" accessibilityLabel={L('Chargement')} style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color={t.primary} />
+        <Text maxFontSizeMultiplier={1.6} style={{ color: t.text, marginTop: 12, fontSize: 16 }}>{L('Chargement')}</Text>
       </View>
     );
   if (!gate.skip) return <Redirect href="/onboarding" />;

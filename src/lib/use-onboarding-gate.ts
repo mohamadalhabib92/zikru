@@ -33,15 +33,20 @@ export function useOnboardingGate() {
   const [state, setState] = useState<{ ready: boolean; skip: boolean }>({ ready: false, skip: true });
   useEffect(() => {
     let alive = true;
+    const timer = setTimeout(() => {
+      if (alive) setState({ ready: true, skip: true });
+    }, 4000);
     void loadProbe()
       .then((probe) => {
         if (alive) setState({ ready: true, skip: shouldSkipOnboarding(probe) });
       })
       .catch(() => {
         if (alive) setState({ ready: true, skip: true });
-      });
+      })
+      .finally(() => clearTimeout(timer));
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
   }, []);
   return resolveOnboardingGate(settingsReady && s.onboarded, state);

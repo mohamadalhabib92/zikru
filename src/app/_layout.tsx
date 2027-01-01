@@ -28,6 +28,7 @@ import { isPremiumActive } from '@/lib/premium-logic';
 import { GrowthProvider } from '@/lib/growth';
 import { ZikrProvider } from '@/lib/zikrs';
 import { AppErrorBoundary, ErrorScreen } from '@/components/AppErrorBoundary';
+import { markLaunchRootReady } from '@/lib/launch-alert';
 import { StorageAlert } from '@/components/StorageAlert';
 import { MiniPlayer } from '@/components/quran/MiniPlayer';
 import { RecitationProvider } from '@/lib/recitation-context';
@@ -249,6 +250,9 @@ function Root() {
 
 export default function Layout() {
   markStartup('root-mount');
+  useEffect(() => {
+    markLaunchRootReady();
+  }, []);
   return (
     <AppErrorBoundary>
       <SafeAreaProvider>
