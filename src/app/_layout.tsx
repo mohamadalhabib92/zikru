@@ -42,7 +42,7 @@ import { AppLandscape } from '@/components/landscape-backdrop';
 import { MacKeys } from '@/components/MacKeys';
 import { WebKeys } from '@/components/WebKeys';
 import '@/lib/mac-native';
-import { installReminderRenewal } from '@/lib/reminder-renewal';
+import { installReminderRenewal } from '@/lib/reminder-renewal-install';
 
 const APP_FONTS = { Amiri_400Regular, Amiri_700Bold, AmiriQuran_400Regular };
 
