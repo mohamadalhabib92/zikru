@@ -1,4 +1,4 @@
-import { BlurView } from 'expo-blur';
+import { requireOptionalNativeModule } from 'expo';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useVisualEffects } from './effects';
@@ -34,6 +34,17 @@ export function GlassLayers({ children, style, radius = 18, borderColor }: { chi
     );
   }
   const wash = glassWash();
+  const blurNative = Platform.OS === 'web' || !!requireOptionalNativeModule('ExpoBlur');
+  if (!blurNative) {
+    return (
+      <View style={[lift, style]}>
+        <View style={[clip, { backgroundColor: glassSolidColor() }]}>{children}</View>
+      </View>
+    );
+  }
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const { BlurView } = require('expo-blur') as typeof import('expo-blur');
+  /* eslint-enable @typescript-eslint/no-require-imports */
   return (
     <View style={[lift, style]}>
       <View style={clip}>
@@ -51,6 +62,13 @@ export function GlassFill() {
   if (!fx.blur || fx.intensity <= 0) {
     return <View style={[StyleSheet.absoluteFill, { backgroundColor: glassSolidColor() }]} />;
   }
+  const blurNative = Platform.OS === 'web' || !!requireOptionalNativeModule('ExpoBlur');
+  if (!blurNative) {
+    return <View style={[StyleSheet.absoluteFill, { backgroundColor: glassSolidColor() }]} />;
+  }
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const { BlurView } = require('expo-blur') as typeof import('expo-blur');
+  /* eslint-enable @typescript-eslint/no-require-imports */
   return (
     <View style={StyleSheet.absoluteFill}>
       <BlurView intensity={fx.intensity} tint={dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />

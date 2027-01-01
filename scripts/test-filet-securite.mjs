@@ -31,7 +31,12 @@ assert.match(html, /Rapports de plantage/);
 const app = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).expo;
 assert.equal(app.runtimeVersion.policy, 'appVersion');
 assert.equal(app.updates.url, 'https://u.expo.dev/92e1bb51-c48f-41ed-9131-13a6ed6bdb22');
-assert.equal(app.updates.enabled, true);
+assert.equal(app.updates.enabled, false);
+assert.match(rollbackPreview(), /enabled: false|désactivé/);
+
+function rollbackPreview() {
+  return readFileSync(join(root, 'docs/eas-update-rollback.md'), 'utf8');
+}
 
 const rollback = readFileSync(join(root, 'docs/eas-update-rollback.md'), 'utf8');
 assert.match(rollback, /Retour arrière/);

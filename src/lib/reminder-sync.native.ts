@@ -3,7 +3,7 @@
  * minuit, ville, méthode) et par la tâche d’arrière-plan.
  */
 import Constants from 'expo-constants';
-import { File, Paths } from 'expo-file-system';
+import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 import { ADHAN_CHANNEL_ID, ADHAN_CUE_SOUND } from './adhan-voices';
 import { pauseLevel, DISPENSE_KEY, DEFAULT_DISPENSE, normalize as normalizeDispense } from './dispense';
@@ -29,8 +29,14 @@ import { DEFAULTS, type Settings } from './settings';
 import { readJSON, saveJSON } from './storage';
 
 type Notes = typeof import('expo-notifications');
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const Notifications: Notes | null = Platform.isTV ? null : (require('expo-notifications') as Notes);
+const fileSystemReady = Platform.OS === 'web' || !!requireOptionalNativeModule('FileSystem');
+const notificationsReady = Platform.OS !== 'web' && !Platform.isTV && !!requireOptionalNativeModule('ExpoNotificationScheduler');
+/* eslint-disable @typescript-eslint/no-require-imports */
+const FileSystem = fileSystemReady ? (require('expo-file-system') as typeof import('expo-file-system')) : null;
+const Notifications: Notes | null = notificationsReady ? (require('expo-notifications') as Notes) : null;
+/* eslint-enable @typescript-eslint/no-require-imports */
+const File = FileSystem?.File;
+const Paths = FileSystem?.Paths;
 
 const CHANNEL = 'prayers';
 const CHANNEL_OTHER = 'reminders';
@@ -59,6 +65,7 @@ export async function openExactAlarmSettings(): Promise<void> {
 export async function takeRescheduleFlag(): Promise<RescheduleTrigger | null> {
   if (Platform.OS !== 'android') return null;
   try {
+    if (!File || !Paths) return null;
     const f = new File(Paths.document, RESCHEDULE_FLAG);
     if (!f.exists) return null;
     const text = (await f.text()).trim();

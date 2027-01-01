@@ -2,7 +2,7 @@ import '@/lib/launch-guard';
 import { markStartup } from '@/lib/startup-timing';
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran';
-import { useFonts } from 'expo-font';
+import { useAppFonts } from '@/lib/app-fonts';
 import { Redirect, router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentType } from 'react';
@@ -42,6 +42,8 @@ import { MacKeys } from '@/components/MacKeys';
 import { WebKeys } from '@/components/WebKeys';
 import '@/lib/mac-native';
 import { installReminderRenewal } from '@/lib/reminder-renewal';
+
+const APP_FONTS = { Amiri_400Regular, Amiri_700Bold, AmiriQuran_400Regular };
 
 installReminderRenewal();
 
@@ -117,7 +119,7 @@ function Root() {
     document.documentElement.lang = uiLangOf(s.lang);
     document.documentElement.dir = rtl ? 'rtl' : 'ltr';
   }, [s.lang, rtl]);
-  const [fontsLoaded] = useFonts({ Amiri_400Regular, Amiri_700Bold, AmiriQuran_400Regular });
+  const fontsLoaded = useAppFonts(APP_FONTS);
   useEffect(() => {
     setFontsReady(fontsLoaded);
   }, [fontsLoaded]);
