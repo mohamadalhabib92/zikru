@@ -12,11 +12,16 @@ import type { WidgetPayload } from './widget-bridge';
  * ne plante pas — tout devient sans effet.
  */
 const native = requireOptionalNativeModule('ExpoWidgets');
+/** Les mises en page widget importent @expo/ui, qui appelle requireNativeModule('ExpoUI'). */
+const expoUi = requireOptionalNativeModule('ExpoUI');
+const widgetLayoutsReady = !!native && !!expoUi;
 type Mods = { next: Widget<NextPrayerProps>; tasbih: Widget<TasbihProps>; dhikr: Widget<DhikrProps>; live: LiveActivityFactory<PrayerActivityProps> };
 let mods: Mods | null | undefined;
 function load(): Mods | null {
   if (mods !== undefined) return mods;
-  if (!native) return (mods = null);
+  // Ne pas require() les mises en page si ExpoUI manque : Metro signale l’erreur
+  // comme fatale avant le catch, et expo-updates abort le lancement.
+  if (!widgetLayoutsReady) return (mods = null);
   try {
     /* eslint-disable @typescript-eslint/no-require-imports */
     mods = {
@@ -37,7 +42,7 @@ type RamadanMods = { widget: Widget<RamadanWidgetProps>; live: LiveActivityFacto
 let ramadanMods: RamadanMods | null | undefined;
 function loadRamadan(): RamadanMods | null {
   if (ramadanMods !== undefined) return ramadanMods;
-  if (!native || isIosAppOnMac()) return (ramadanMods = null);
+  if (!widgetLayoutsReady || isIosAppOnMac()) return (ramadanMods = null);
   try {
     /* eslint-disable @typescript-eslint/no-require-imports */
     ramadanMods = {
@@ -51,7 +56,7 @@ function loadRamadan(): RamadanMods | null {
   return ramadanMods;
 }
 
-export const widgetsAvailable = !!native && !isIosAppOnMac();
+export const widgetsAvailable = widgetLayoutsReady && !isIosAppOnMac();
 export const liveActivityAvailable = widgetsAvailable;
 
 export function pushWidgets(p: Partial<WidgetPayload>): void {

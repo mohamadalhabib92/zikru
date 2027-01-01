@@ -36,6 +36,7 @@ export function useWidgetSync() {
     if (!widgetsAvailable || !ready || !dataReady || !prefsReady) return;
     let endTimer: ReturnType<typeof setTimeout> | undefined;
     const run = () => {
+      try {
       const { s: cur, tr: t, content: c, prefs: p, pausedToday: paused, lang: lg, ram: rm } = latest.current;
       const now = new Date();
       const today = computeDay(now, cur.place, cur.method, cur.madhab, cur.prayer);
@@ -68,6 +69,9 @@ export function useWidgetSync() {
       if (ends.length) {
         const wait = Math.max(250, Math.min(...ends) - now.getTime() + 400);
         endTimer = setTimeout(run, wait);
+      }
+      } catch {
+        /* un horaire ou un widget ne doit pas fermer l’app */
       }
     };
     run();
