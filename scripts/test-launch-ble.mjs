@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 const turbo = read('node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm');
 assert.match(turbo, /performVoidMethodInvocation/);
-assert.match(turbo, /Void methods are always async, re-throw/);
+assert.match(turbo, /zikru\.lastNativeException/);
 
 const ble = read('node_modules/react-native-ble-plx/ios/BlePlx.m');
 assert.match(ble, /RCT_EXPORT_METHOD\(createClient:/);

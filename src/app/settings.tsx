@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { umalquraAvailable } from '@/lib/hijri';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { backendConfigured } from '@/lib/backend';
 import { examplePlaceMark } from '@/lib/release-content';
@@ -38,6 +38,7 @@ import { shownReciters } from '@/lib/content-meta';
 import { applyReciterChoice } from '@/lib/recitation';
 import { useShared } from '@/lib/shared-state';
 import { setTasbihFeel } from '@/lib/data';
+import { readLastNativeException } from '@/lib/native-exception';
 import type { TasbihHaptic } from '@/lib/tasbih-feel';
 import { hijriCalendar } from '@/lib/hijri';
 import { ramadanStatus } from '@/lib/ramadan';
@@ -286,6 +287,7 @@ export default function SettingsScreen() {
         onChange={(v) => choose('weather', v === 'on')}
       />
       <CrashReportToggle />
+      <NativeExceptionNote />
       <Card>
         <ListItem title={pt.policy_link} icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
         <Divider />
@@ -398,6 +400,20 @@ function ThemeFinishPicker() {
       {locked ? <Muted>{L('Thème Premium. Votre thème actuel est conservé.')}</Muted> : null}
       {suggested && current !== 'nuits' ? <Muted>{L('Proposé pendant le Ramadan. Votre choix de thème n’est pas modifié.')}</Muted> : null}
       {current !== 'classic' && (current === 'nuits' || themesOn) ? <Muted>{L('Fond dépoli et boutons en relief. Réduire la transparence du système revient à un fond plein.')}</Muted> : null}
+    </>
+  );
+}
+
+function NativeExceptionNote() {
+  const [message, setMessage] = useState<string | null>(null);
+  useEffect(() => {
+    void readLastNativeException().then(setMessage);
+  }, []);
+  if (!message) return null;
+  return (
+    <>
+      <Muted>{L('Dernière exception native')}</Muted>
+      <Muted>{message}</Muted>
     </>
   );
 }
