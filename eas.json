@@ -18,6 +18,9 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "env": {
+        "RCT_USE_PREBUILT_RNCORE": "0"
+      },
       "ios": {
         "image": "sdk-58"
       },
