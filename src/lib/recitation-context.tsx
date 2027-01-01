@@ -1,14 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { readerPrefs } from './reader-prefs';
-import { nextSurahQueue, type Step } from './recitation';
-import { useShared } from './shared-state';
-import { armSleep, sleepDue, SLEEP_OFF, type Sleep } from './sleep-timer';
-import { useRecitation } from './use-recitation';
+import { createContext, useContext, type ReactNode } from 'react';
+import { audioNativeReady } from './audio-native';
+import type { Step } from './recitation';
+import { SLEEP_OFF, type Sleep } from './sleep-timer';
+import type { useRecitation } from './use-recitation';
 
 /**
  * Lecteur de récitation global (un seul pour toute l’app) : la lecture continue quand on quitte la sourate
  * (mini-lecteur persistant), enchaîne la sourate suivante si « Lecture continue » est activée, et porte la
  * minuterie de sommeil. Les lecteurs Kahf et Nasheed restent séparés ; la séance Hifz garde son propre lecteur.
+ *
+ * use-recitation n’est chargé que si ExpoAudio est dans le binaire. Sinon le fournisseur reste inerte
+ * et l’ouverture de l’app continue.
  */
 export type Next = 'surah' | ((queue: Step[]) => Step[] | null);
 type Rec = ReturnType<typeof useRecitation>;
@@ -18,70 +20,45 @@ export type GlobalRec = Omit<Rec, 'start'> & {
   setSleep: (choice: number | 'surah' | 'off') => void;
 };
 
-const Ctx = createContext<GlobalRec | null>(null);
+export const RecitationCtx = createContext<GlobalRec | null>(null);
+
+const SILENT: GlobalRec = {
+  queue: [],
+  pos: -1,
+  playing: false,
+  loading: false,
+  holding: false,
+  error: null,
+  loop: false,
+  step: null,
+  player: null,
+  start: async () => {},
+  pause: () => {},
+  resume: () => {},
+  stop: () => {},
+  skip: () => {},
+  setLoop: () => {},
+  sleep: SLEEP_OFF,
+  setSleep: () => {},
+} as unknown as GlobalRec;
 
 export function RecitationProvider({ children }: { children: ReactNode }) {
-  const [p] = useShared(readerPrefs);
-  const next = useRef<Next | null>(null);
-  const [sleep, setSl] = useState<Sleep>(SLEEP_OFF);
-  const sleepRef = useRef(sleep);
-  useEffect(() => {
-    sleepRef.current = sleep;
-  }, [sleep]);
-  const onEnd = useCallback((q: Step[]) => {
-    // « fin de sourate » : on s’arrête au lieu d’enchaîner
-    if (sleepRef.current.kind === 'surah') {
-      setSl(SLEEP_OFF);
-      return null;
-    }
-    const n = next.current;
-    if (!n) return null;
-    if (n === 'surah') return readerPrefs.get().autoNext ? nextSurahQueue(q[q.length - 1]) : null;
-    return n(q);
-  }, []);
-  const rec = useRecitation({ reciter: p.reciter, rate: p.rate, gap: 0, mode: p.readingMode, onEnd });
-  const recRef = useRef(rec);
-  useEffect(() => {
-    recRef.current = rec;
-  });
-
-  useEffect(() => {
-    if (sleep.kind === 'off') return;
-    const id = setInterval(() => {
-      const r = recRef.current;
-      if (sleepDue(sleepRef.current, Date.now(), r.step)) {
-        r.pause();
-        setSl(SLEEP_OFF);
-      }
-    }, 1000);
-    return () => clearInterval(id);
-  }, [sleep]);
-
-  const start = useCallback<GlobalRec['start']>((queue, pos = 0, loop = false, o) => {
-    next.current = o?.next ?? null;
-    return recRef.current.start(queue, pos, loop);
-  }, []);
-  const setSleep = useCallback((choice: number | 'surah' | 'off') => setSl(armSleep(choice, Date.now(), recRef.current.step?.s ?? null)), []);
-  const stop = rec.stop;
-  const wrappedStop = useCallback(() => {
-    next.current = null;
-    setSl(SLEEP_OFF);
-    stop();
-  }, [stop]);
-
-  const value = useMemo<GlobalRec>(() => ({ ...rec, start, stop: wrappedStop, sleep, setSleep }), [rec, start, wrappedStop, sleep, setSleep]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  if (!audioNativeReady()) return <RecitationCtx.Provider value={SILENT}>{children}</RecitationCtx.Provider>;
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const { RecitationProviderLive } = require('./recitation-provider-live') as typeof import('./recitation-provider-live');
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  return <RecitationProviderLive>{children}</RecitationProviderLive>;
 }
 
 export function useGlobalRecitation(): GlobalRec {
-  const c = useContext(Ctx);
+  const c = useContext(RecitationCtx);
   if (!c) throw new Error('RecitationProvider manquant');
   return c;
 }
 /** Variante tolérante (mini-lecteur, séance hifz) : null hors fournisseur. */
-export const useMaybeGlobalRecitation = () => useContext(Ctx);
+export const useMaybeGlobalRecitation = () => useContext(RecitationCtx);
 /** Espace à réserver en bas des listes quand le mini-lecteur est affiché (pour ne rien masquer). */
 export const useMiniPlayerInset = () => {
-  const rec = useContext(Ctx);
+  const rec = useContext(RecitationCtx);
   return rec && (rec.pos >= 0 || rec.error) ? 72 : 0;
 };
