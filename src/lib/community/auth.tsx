@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import * as Linking from 'expo-linking';
+import { requireOptionalNativeModule } from 'expo';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { AUTH_REDIRECT, getSupabase, supabaseConfigured } from '../supabase';
@@ -118,7 +118,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       Promise.resolve().then(() => alive && setReady(true));
     }
     let sub: { remove: () => void } | null = null;
-    if (Platform.OS !== 'web') {
+    if (Platform.OS !== 'web' && requireOptionalNativeModule('ExpoLinking')) {
+      /* eslint-disable @typescript-eslint/no-require-imports */
+      const Linking = require('expo-linking') as typeof import('expo-linking');
+      /* eslint-enable @typescript-eslint/no-require-imports */
       void Linking.getInitialURL().then((u) => handleAuthUrl(u).then((e) => e && setLinkError(e)));
       sub = Linking.addEventListener('url', ({ url }) => void handleAuthUrl(url).then((e) => e && setLinkError(e)));
     }

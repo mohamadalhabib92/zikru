@@ -44,7 +44,7 @@ export default function BluetoothCounterScreen() {
   }, []);
   // Ouverture de l'écran : état du Bluetooth (et autorisations Android, demandées ici seulement).
   useEffect(() => {
-    void bleCounter.refreshAvailability();
+    void bleCounter.init().then(() => bleCounter.refreshAvailability());
   }, []);
 
   return (

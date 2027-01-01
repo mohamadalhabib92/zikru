@@ -188,7 +188,7 @@ assert.match(layout, /markStartup\('root-mount'\)/);
 assert.match(layout, /import\('@\/components\/startup\/DeferredRoot'\)/);
 
 const data = read('src/lib/data.tsx');
-assert.match(data, /afterInteractive\(\(\) => \{\s*void bleCounter\.init\(\)/);
+assert.equal(data.includes('bleCounter.init('), false);
 
 const tabs = read('src/app/(tabs)/_layout.tsx');
 assert.match(tabs, /lazy: true/);
