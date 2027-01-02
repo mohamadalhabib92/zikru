@@ -5,10 +5,23 @@ import UIKit
 @objc(ZikruLaunchAlert)
 final class ZikruLaunchAlert: NSObject {
   private static let key = "zikru.lastNativeException"
+  private static let healthyClearSeconds: TimeInterval = 5
   private static var started = false
   private static var rootReady = false
   private static var shown: String?
   private static var observer: NSObjectProtocol?
+
+  private static func currentBuild() -> String {
+    Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+  }
+
+  private static func currentVersion() -> String {
+    Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+  }
+
+  private static func clearStored() {
+    UserDefaults.standard.removeObject(forKey: key)
+  }
 
   @objc static func start() {
     if started { return }
@@ -27,6 +40,8 @@ final class ZikruLaunchAlert: NSObject {
         present(title: "Zikru", message: text, force: true)
       }
     }
+    // Un enregistrement d’un autre build, ou sans build, est jeté avant tout affichage.
+    _ = stored()
     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
       if let text = stored(), !text.isEmpty {
         present(title: "Zikru", message: text, force: false)
@@ -42,6 +57,9 @@ final class ZikruLaunchAlert: NSObject {
 
   @objc static func markRootReady() {
     rootReady = true
+    DispatchQueue.main.asyncAfter(deadline: .now() + healthyClearSeconds) {
+      if rootReady { clearStored() }
+    }
   }
 
   @objc static func noteJsError(_ message: String) {
@@ -52,24 +70,47 @@ final class ZikruLaunchAlert: NSObject {
   }
 
   private static func stored() -> String? {
-    UserDefaults.standard.string(forKey: key)
+    guard let raw = UserDefaults.standard.string(forKey: key), !raw.isEmpty else { return nil }
+    guard let data = raw.data(using: .utf8),
+          let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+          let build = parsed["build"],
+          let version = parsed["version"],
+          let text = parsed["text"],
+          build == currentBuild(),
+          version == currentVersion(),
+          !text.isEmpty else {
+      clearStored()
+      return nil
+    }
+    return text
+  }
+
+  private static func write(_ text: String) {
+    let payload: [String: String] = [
+      "build": currentBuild(),
+      "version": currentVersion(),
+      "text": text,
+    ]
+    guard let data = try? JSONSerialization.data(withJSONObject: payload),
+          let raw = String(data: data, encoding: .utf8) else { return }
+    UserDefaults.standard.set(raw, forKey: key)
   }
 
   private static func record(_ message: String) {
     let previous = stored()?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     // Le JS envoie déjà le journal ordonné, première erreur en tête. On le garde tel quel.
     if message.contains("Première erreur") {
-      UserDefaults.standard.set(message, forKey: key)
+      write(message)
       return
     }
     if previous.isEmpty {
-      UserDefaults.standard.set(message, forKey: key)
+      write(message)
       return
     }
     if previous.contains(message) { return }
     let parts = previous.components(separatedBy: "\n\n---\n")
     if parts.count >= 10 { return }
-    UserDefaults.standard.set(previous + "\n\n---\n" + message, forKey: key)
+    write(previous + "\n\n---\n" + message)
   }
 
   private static func present(title: String, message: String, force: Bool) {
@@ -85,8 +126,11 @@ final class ZikruLaunchAlert: NSObject {
     let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "Copier", style: .default) { _ in
       UIPasteboard.general.string = message
+      clearStored()
     })
-    alert.addAction(UIAlertAction(title: "Fermer", style: .cancel))
+    alert.addAction(UIAlertAction(title: "Fermer", style: .cancel) { _ in
+      clearStored()
+    })
     host.present(alert, animated: true)
   }
 
