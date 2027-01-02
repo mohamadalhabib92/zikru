@@ -5,36 +5,52 @@
  * ensuite cette erreur en abort. Ce garde enregistre l’erreur pour l’écran de
  * secours et n’appelle pas le gestionnaire fatal précédent.
  */
-export type LaunchError = { message: string; stack: string };
+export type LaunchError = { message: string; stack: string; name: string };
 
+const MAX_LAUNCH_ERRORS = 10;
+const errors: LaunchError[] = [];
 let last: LaunchError | null = null;
 const listeners = new Set<(error: LaunchError) => void>();
 let installed = false;
 
 function asLaunchError(error: unknown): LaunchError {
-  if (error instanceof Error) return { message: error.message || error.name, stack: error.stack ?? '' };
-  return { message: String(error), stack: '' };
+  if (error instanceof Error) return { name: error.name || 'Error', message: error.message || error.name, stack: error.stack ?? '' };
+  return { name: 'Error', message: String(error), stack: '' };
 }
 
 /** Nom, message et les 15 premières frames : l’alerte native n’avait que le message. */
-export function formatLaunchAlert(error: LaunchError, name = 'Error'): string {
-  const frames = error.stack
+export function formatLaunchAlert(error: LaunchError, name = error.name || 'Error'): string {
+  const frames = (error.stack || '')
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
     .slice(0, 15);
-  return [ `${name}: ${error.message}`, ...frames ].join('\n');
+  return [`${name}: ${error.message}`, ...frames].join('\n');
+}
+
+/** La première erreur reste en tête. Metro peut en signaler une autre ensuite, qui masquait la cause. */
+export function formatLaunchReport(list: LaunchError[] = errors): string {
+  if (!list.length) return '';
+  const [first, ...rest] = list;
+  const parts = ['Première erreur', formatLaunchAlert(first)];
+  if (rest.length) {
+    parts.push('', `Ensuite (${rest.length})`);
+    rest.forEach((error, index) => {
+      parts.push('', `${index + 2}. ${formatLaunchAlert(error)}`);
+    });
+  }
+  return parts.join('\n');
 }
 
 export function noteLaunchError(error: unknown): LaunchError {
   last = asLaunchError(error);
+  if (errors.length < MAX_LAUNCH_ERRORS) errors.push(last);
   // L’alerte native reste joignable même si React ne monte pas l’écran de secours.
   try {
     // Import tardif : le garde est chargé avant Expo Router.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const alert = require('./launch-alert') as typeof import('./launch-alert');
-    const name = error instanceof Error ? error.name || 'Error' : 'Error';
-    alert.noteLaunchAlert(formatLaunchAlert(last, name));
+    alert.noteLaunchAlert(formatLaunchReport());
   } catch {
     /* pas de module natif : l’écran de secours suffit s’il monte */
   }
@@ -52,6 +68,14 @@ export function lastLaunchError(): LaunchError | null {
   return last;
 }
 
+export function launchErrors(): LaunchError[] {
+  return errors.slice();
+}
+
+export function firstLaunchError(): LaunchError | null {
+  return errors[0] ?? null;
+}
+
 export function subscribeLaunchError(listener: (error: LaunchError) => void): () => void {
   listeners.add(listener);
   if (last) listener(last);
@@ -60,6 +84,7 @@ export function subscribeLaunchError(listener: (error: LaunchError) => void): ()
 
 export function clearLaunchError() {
   last = null;
+  errors.length = 0;
 }
 
 type ErrorUtilsLike = {
@@ -79,4 +104,8 @@ export function installLaunchGuard(utils: ErrorUtilsLike | undefined = (globalTh
   });
 }
 
-installLaunchGuard();
+try {
+  installLaunchGuard();
+} catch {
+  /* le garde ne doit pas empêcher le chargement de la route */
+}

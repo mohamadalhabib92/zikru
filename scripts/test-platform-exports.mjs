@@ -47,25 +47,44 @@ function resolveImport(from, spec, platform) {
   return resolveBase(base, platform);
 }
 
+const exportCache = new Map();
+
 function exportedNames(file, platform, seen = new Set()) {
-  if (seen.has(file)) return new Set();
+  const cacheKey = platform + ':' + file;
+  if (exportCache.has(cacheKey)) return exportCache.get(cacheKey);
+  if (seen.has(file)) return exportCache.get(cacheKey) ?? new Set();
   seen.add(file);
+  exportCache.set(cacheKey, new Set());
   const text = readFileSync(file, 'utf8');
   const names = new Set();
   for (const match of text.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|var|class|enum)\s+([A-Za-z0-9_$]+)/gm)) names.add(match[1]);
   for (const match of text.matchAll(/^export\s+(?:type|interface)\s+([A-Za-z0-9_$]+)/gm)) names.add(match[1]);
-  for (const match of text.matchAll(/^export\s+(?:type\s+)?\{([^}]+)\}/gm)) {
+  // `export { a } from './b'` ne compte que si `./b` exporte vraiment `a`, y compris `default as`.
+  for (const match of text.matchAll(/^export\s+(?:type\s+)?\{([^}]+)\}(?:\s+from\s+['"]([^'"]+)['"])?/gm)) {
+    const from = match[2];
+    const source = from ? resolveImport(file, from, platform) : null;
+    const sourceNames = source ? exportedNames(source, platform, seen) : null;
     for (const part of match[1].split(',')) {
       const bit = part.trim().replace(/^type\s+/, '');
       if (!bit) continue;
-      names.add(bit.includes(' as ') ? bit.split(/\s+as\s+/).pop().trim() : bit);
+      const local = bit.includes(' as ') ? bit.split(/\s+as\s+/)[0].trim() : bit;
+      const exported = bit.includes(' as ') ? bit.split(/\s+as\s+/).pop().trim() : bit;
+      if (sourceNames && !sourceNames.has(local)) continue;
+      names.add(exported);
     }
   }
   if (/^export\s+default\b/m.test(text)) names.add('default');
-  for (const match of text.matchAll(/^export\s+\*\s+from\s+['"]([^'"]+)['"]/gm)) {
-    const next = resolveImport(file, match[1], platform);
-    if (next) for (const name of exportedNames(next, platform, seen)) names.add(name);
+  for (const match of text.matchAll(/^export\s+\*\s+(?:as\s+([A-Za-z0-9_$]+)\s+)?from\s+['"]([^'"]+)['"]/gm)) {
+    if (match[1]) {
+      names.add(match[1]);
+      continue;
+    }
+    const next = resolveImport(file, match[2], platform);
+    if (next) for (const name of exportedNames(next, platform, seen)) {
+      if (name !== 'default') names.add(name);
+    }
   }
+  exportCache.set(cacheKey, names);
   return names;
 }
 

@@ -78,11 +78,38 @@ function walk(dir, out = []) {
   return out;
 }
 const hits = [];
+const nodeOnly = [];
 for (const file of walk(join(root, 'src'))) {
   const src = readFileSync(file, 'utf8');
   if (src.includes('.toSorted(')) hits.push(file);
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  if (/\bBuffer\s*[.(]|\bprocess\.binding\b|\b__dirname\b|\b__filename\b|\bsetImmediate\b|require\(\s*['"](?:fs|path|crypto|os)['"]\s*\)/.test(code)) {
+    nodeOnly.push(file);
+  }
 }
 if (hits.length) {
   console.error('toSorted appelé alors que Hermes RN 0.88 ne l’a pas :\n' + hits.join('\n'));
   process.exit(1);
+}
+if (nodeOnly.length) {
+  console.error('API Node absente de Hermes dans :\n' + nodeOnly.join('\n'));
+  process.exit(1);
+}
+
+if (existsSync(hermesBin)) {
+  const nodeProbe = join(dir, 'node-only.js');
+  writeFileSync(
+    nodeProbe,
+    `print('Buffer=' + typeof Buffer);
+print('setImmediate=' + typeof setImmediate);
+print('dirname=' + typeof __dirname);
+`,
+  );
+  const ran = spawnSync(hermesBin, [nodeProbe], { encoding: 'utf8' });
+  const out = `${ran.stdout || ''}${ran.stderr || ''}`;
+  if (ran.status !== 0 || !out.includes('Buffer=undefined') || !out.includes('dirname=undefined')) {
+    console.error(out);
+    process.exit(1);
+  }
+  console.log(out.trim());
 }

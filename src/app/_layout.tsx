@@ -46,7 +46,17 @@ import { installReminderRenewal } from '@/lib/reminder-renewal-install';
 
 const APP_FONTS = { Amiri_400Regular, Amiri_700Bold, AmiriQuran_400Regular };
 
-installReminderRenewal();
+try {
+  installReminderRenewal();
+} catch (error) {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const guard = require('@/lib/launch-guard') as typeof import('@/lib/launch-guard');
+    guard.noteLaunchError(error);
+  } catch {
+    /* la route doit quand même exporter ErrorBoundary */
+  }
+}
 
 // Écran d'erreur Expo Router pour les erreurs de rendu des routes.
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {

@@ -56,7 +56,20 @@ final class ZikruLaunchAlert: NSObject {
   }
 
   private static func record(_ message: String) {
-    UserDefaults.standard.set(message, forKey: key)
+    let previous = stored()?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    // Le JS envoie déjà le journal ordonné, première erreur en tête. On le garde tel quel.
+    if message.contains("Première erreur") {
+      UserDefaults.standard.set(message, forKey: key)
+      return
+    }
+    if previous.isEmpty {
+      UserDefaults.standard.set(message, forKey: key)
+      return
+    }
+    if previous.contains(message) { return }
+    let parts = previous.components(separatedBy: "\n\n---\n")
+    if parts.count >= 10 { return }
+    UserDefaults.standard.set(previous + "\n\n---\n" + message, forKey: key)
   }
 
   private static func present(title: String, message: String, force: Bool) {

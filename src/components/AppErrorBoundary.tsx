@@ -4,7 +4,7 @@ import { TVPressable as Pressable } from '@/ui/tv-pressable';
 import { Text } from '@/ui/Text';
 import { uiLang } from '@/lib/l10n';
 import { LAUNCH_FALLBACK } from '@/lib/launch-copy';
-import { clearLaunchError, lastLaunchError, subscribeLaunchError, type LaunchError } from '@/lib/launch-guard';
+import { clearLaunchError, firstLaunchError, formatLaunchReport, lastLaunchError, subscribeLaunchError, type LaunchError } from '@/lib/launch-guard';
 
 function fallbackCopy() {
   try {
@@ -57,8 +57,10 @@ function LaunchGuardScreen({ children }: { children: ReactNode }) {
   const [launch, setLaunch] = useState<LaunchError | null>(() => lastLaunchError());
   useEffect(() => subscribeLaunchError(setLaunch), []);
   if (launch) {
-    const error = new Error(launch.message);
-    error.stack = launch.stack;
+    const first = firstLaunchError() ?? launch;
+    const error = new Error(formatLaunchReport() || first.message);
+    error.name = first.name || 'Error';
+    error.stack = first.stack;
     return (
       <ErrorScreen
         error={error}

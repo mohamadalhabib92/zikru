@@ -23,7 +23,13 @@ assert.match(read('modules/zikru-launch-alert/expo-module.config.json'), /ZikruL
 assert.match(read('app.config.js'), /with-launch-alert/);
 assert.match(read('src/lib/launch-guard.ts'), /noteLaunchAlert/);
 assert.match(read('src/lib/launch-guard.ts'), /formatLaunchAlert/);
+assert.match(read('src/lib/launch-guard.ts'), /formatLaunchReport/);
+assert.match(read('src/lib/launch-guard.ts'), /Première erreur/);
+assert.match(read('src/lib/launch-guard.ts'), /MAX_LAUNCH_ERRORS = 10/);
 assert.match(read('src/lib/launch-guard.ts'), /slice\(0, 15\)/);
+assert.match(read('modules/zikru-launch-alert/ios/ZikruLaunchAlertModule.swift'), /Première erreur/);
+assert.match(read('src/app/_layout.tsx'), /installReminderRenewal\(\)/);
+assert.match(read('src/lib/reminder-renewal-install.ts'), /catch/);
 assert.match(read('modules/zikru-launch-alert/ios/ZikruLaunchFatal.m'), /RCTJSStackTraceKey/);
 assert.match(read('modules/zikru-launch-alert/ios/ZikruLaunchFatal.m'), /15/);
 assert.match(read('src/lib/launch-alert.ts'), /markRootReady/);

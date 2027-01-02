@@ -20,7 +20,11 @@ function read(): boolean {
   return idiom === 'mac';
 }
 
-setIosAppOnMac(read());
+try {
+  setIosAppOnMac(read());
+} catch {
+  /* isiOSAppOnMac absent : on reste sur iPhone/iPad */
+}
 
 export function macNative(): Native | null {
   if (Platform.OS !== 'ios') return null;
