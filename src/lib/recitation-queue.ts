@@ -47,6 +47,25 @@ export function handoff(readyUrl: string | null, nextUrl: string): 'swap' | 'loa
   return readyUrl != null && readyUrl === nextUrl ? 'swap' : 'load';
 }
 
+/**
+ * Le lecteur au repos n’est prêt que si le son peut partir.
+ * `isLoaded` et une durée connue ne suffisent pas : iOS connaît la durée avant d’avoir le son.
+ */
+export function nextPlayerReady(s: { isLoaded?: boolean; duration?: number; currentTime?: number; isBuffering?: boolean }): boolean {
+  return !!s.isLoaded && !s.isBuffering && (s.duration ?? 0) > 0.3 && (s.currentTime ?? 0) < 0.25;
+}
+
+/** Le verset suivant a vraiment commencé : le surlignage peut avancer. */
+export function verseAudioStarted(s: { playing?: boolean; currentTime?: number; isBuffering?: boolean; didJustFinish?: boolean }): boolean {
+  if (s.didJustFinish || s.isBuffering) return false;
+  return !!s.playing || (typeof s.currentTime === 'number' && s.currentTime > 0.05);
+}
+
+/** Si le fichier est arrivé sur le disque pendant la lecture, l’URL locale remplace l’URL distante. */
+export function primedUrlChanged(primed: string | null, current: string): boolean {
+  return !!current && primed !== current;
+}
+
 /** Prochain verset *différent* à précharger (−1 si aucun). */
 export function nextDistinct(queue: Step[], pos: number, loop: boolean): number {
   const n = queue.length;

@@ -83,7 +83,7 @@ export function AudioBar({ rec, pal, extra, onAB }: { rec: Rec; pal: Pal; extra?
           {btn('play-skip-back', 'Verset précédent', () => rec.skip(-1))}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={rec.playing ? L('Pause') : L('Lecture')}
+            accessibilityLabel={rec.loading && rec.playing ? L('Chargement') : rec.playing ? L('Pause') : L('Lecture')}
             onPress={() => (rec.playing ? rec.pause() : rec.resume())}
             style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: pal.accent, alignItems: 'center', justifyContent: 'center' }}
           >

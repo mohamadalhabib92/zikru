@@ -21,7 +21,7 @@ import { Platform } from 'react-native';
 import { enableBackgroundAudio } from '@/components/PlayerBar';
 import { playableUrl, prefetchPlayback } from './audio-dl';
 import { ayahFallbackUrl, gapMs, reciterById, type Gap, type Step } from './recitation';
-import { beginLoadWatch, canAcceptFinish, createTokenGate, handoff, isStalled, nativePauseKind, nextLoadedToken, observeHold, observePlayback, planVerseEnd, prefetchWindow, reachedTrackEnd, resumeAt, retryPlan, skipTarget, type PlaybackWatch, type ReadingMode } from './recitation-queue';
+import { beginLoadWatch, canAcceptFinish, createTokenGate, handoff, isStalled, nativePauseKind, nextLoadedToken, nextPlayerReady, observeHold, observePlayback, planVerseEnd, prefetchWindow, primedUrlChanged, reachedTrackEnd, resumeAt, retryPlan, skipTarget, verseAudioStarted, type PlaybackWatch, type ReadingMode } from './recitation-queue';
 import { audioIsCurrent, beginAudioStart, claimAudio, endAudioStart, releaseAudio } from './audio-focus';
 import { onQuranPreempted, quranApplyMode, quranArmVerse, quranFirePending, quranIsCurrent, quranMount, quranOnVerseFinished, quranOwnsPlayback, quranRequestPlay, quranResume, quranResumeNext, quranUnmount, quranUserPause, quranUserStop } from './quran-playback';
 import { SURAHS } from './surahs';
@@ -67,6 +67,8 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
   const atEnd = useRef(false);
   const interrupted = useRef(false);
   const buffering = useRef(false);
+  /** Position à afficher seulement quand le son du verset suivant a commencé. */
+  const pendingPos = useRef<number | null>(null);
   const alive = useRef(true);
   const api = useRef({ go: (_next: number, _same: boolean) => {}, arm: (_delay: number, _epoch: number) => {} });
 
@@ -96,7 +98,14 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       return;
     }
     const url = playableUrl(O.current.reciter, first.s, first.a);
-    if (primedUrl.current !== url) {
+    const ahead = steps.slice(0, 2).map((s) => playableUrl(O.current.reciter, s.s, s.a)).filter(Boolean);
+    if (lockScreen) {
+      for (const u of preloaded.current) if (!ahead.includes(u)) clearPreloadedSource({ uri: u }).catch(() => {});
+      preloaded.current = ahead;
+      // Le préchargement commence le tampon avant replace() : la lecture du verset suivant part plus tôt.
+      for (const u of ahead) preload({ uri: u }, { preferredForwardBufferDuration: 12 }).catch(() => {});
+    }
+    if (primedUrlChanged(primedUrl.current, url)) {
       primedUrl.current = url;
       readyUrl.current = null;
       try {
@@ -105,14 +114,9 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
         primedUrl.current = null;
       }
     }
-    if (!lockScreen) return;
-    const ahead = steps.slice(1).map((s) => playableUrl(O.current.reciter, s.s, s.a)).filter((u) => u !== url);
-    for (const u of preloaded.current) if (!ahead.includes(u)) clearPreloadedSource({ uri: u }).catch(() => {});
-    preloaded.current = ahead;
-    for (const u of ahead) preload({ uri: u }, { preferredForwardBufferDuration: 12 }).catch(() => {});
   };
 
-  const loadRef = useRef<(pos: number, queue?: Step[], useFallback?: boolean) => void>(() => {});
+  const loadRef = useRef<(pos: number, queue?: Step[], useFallback?: boolean, holdHighlight?: boolean) => void>(() => {});
   /** Nouveau chargement : la fin de l’ancien fichier, dans les 400 ms, ne compte pas. */
   const armWatch = () => {
     watch.current = beginLoadWatch(watch.current);
@@ -134,19 +138,20 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       try {
         live().pause();
       } catch {}
+      pendingPos.current = null;
       update({ playing: false, loading: false, holding: false, error: 'Récitation indisponible (connexion ?) — touchez Lecture pour réessayer' });
       return;
     }
     update({ loading: true });
     const again = () => {
-      if (S.current.playing && S.current.pos === pos && !interrupted.current) loadRef.current(pos, S.current.queue, plan.useFallback);
+      if (S.current.playing && (S.current.pos === pos || pendingPos.current === pos) && !interrupted.current) loadRef.current(pos, S.current.queue, plan.useFallback, pendingPos.current === pos);
     };
     if (plan.delayMs > 0) timer.current = setTimeout(again, plan.delayMs);
     else again();
   };
 
   const load = useCallback(
-    (pos: number, queue = S.current.queue, useFallback = false) => {
+    (pos: number, queue = S.current.queue, useFallback = false, holdHighlight = false) => {
       clear();
       const step = queue[pos];
       if (!step || !quranOwnsPlayback(ownerId)) return;
@@ -160,7 +165,8 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       sawProgress.current = false;
       interrupted.current = false;
       lastProgress.current = { t: -1, at: Date.now() };
-      update({ queue, pos, playing: true, loading: true, holding: false, error: null });
+      pendingPos.current = holdHighlight ? pos : null;
+      update({ queue, pos: holdHighlight ? S.current.pos : pos, playing: true, loading: true, holding: false, error: null });
       const p = live();
       try {
         p.replace({ uri: url });
@@ -172,7 +178,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       } catch {}
       primeNext(queue, pos);
       loadWatch.current = setTimeout(() => {
-        if (gate.isCurrent(token) && loadedToken.current !== token && S.current.playing && !interrupted.current) fail(pos);
+        if (gate.isCurrent(token) && S.current.playing && !interrupted.current && (loadedToken.current !== token || pendingPos.current != null)) fail(pos);
       }, 9000);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -197,7 +203,8 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
       loadedToken.current = t;
       sawProgress.current = false;
       lastProgress.current = { t: -1, at: Date.now() };
-      update({ pos: next, playing: true, loading: false, holding: false, error: null });
+      pendingPos.current = next;
+      update({ playing: true, loading: true, holding: false, error: null });
       const p = live();
       const r = reciterById(O.current.reciter);
       try {
@@ -205,9 +212,12 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
         try {
           p.setPlaybackRate(O.current.rate);
         } catch {}
+        loadWatch.current = setTimeout(() => {
+          if (pendingPos.current === next && S.current.playing && !interrupted.current) fail(next);
+        }, 9000);
         if (native) p.setActiveForLockScreen(true, { title: `${SURAHS[step.s - 1][2]} ${step.s}:${step.a}`, artist: `${r.name} · Zikru` });
       } catch {
-        load(next);
+        load(next, S.current.queue, false, true);
         return;
       }
       primeNext(S.current.queue, next);
@@ -229,7 +239,7 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
         .catch(() => load(next));
       return;
     }
-    load(next);
+    load(next, S.current.queue, false, true);
   };
 
   const arm = (delay: number, epoch: number) => {
@@ -278,8 +288,18 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
     const onStatus = (idx: number, s: { currentTime?: number; didJustFinish?: boolean; isLoaded?: boolean; playing?: boolean; isBuffering?: boolean; duration?: number }) => {
       if (idx !== active.current) {
         // Fichier suivant prêt : position encore à 0 (un verset déjà joué est en fin de piste).
-        if (s.isLoaded && primedUrl.current && (s.duration ?? 0) > 0.3 && (s.currentTime ?? 0) < 0.25) readyUrl.current = primedUrl.current;
+        if (primedUrl.current && nextPlayerReady(s)) readyUrl.current = primedUrl.current;
         return;
+      }
+      if (pendingPos.current != null && verseAudioStarted(s)) {
+        const shown = pendingPos.current;
+        pendingPos.current = null;
+        if (loadWatch.current) clearTimeout(loadWatch.current);
+        loadWatch.current = null;
+        update({ pos: shown, loading: false, playing: true });
+        try {
+          live().setPlaybackRate(O.current.rate);
+        } catch {}
       }
       const token = gate.current;
       if (typeof s.currentTime === 'number' && s.currentTime !== lastProgress.current.t) lastProgress.current = { t: s.currentTime, at: Date.now() };
@@ -307,8 +327,8 @@ export function useRecitation(opts: { reciter: string; rate: number; gap?: Gap; 
         loadedToken.current = loaded;
         if (loadWatch.current) clearTimeout(loadWatch.current);
         loadWatch.current = null;
-        if (S.current.loading) update({ loading: false });
-        primeNext(S.current.queue, S.current.pos);
+        if (S.current.loading && pendingPos.current == null) update({ loading: false });
+        primeNext(S.current.queue, pendingPos.current ?? S.current.pos);
       }
       const observed = observePlayback(watch.current, {
         didJustFinish: !!s.didJustFinish,

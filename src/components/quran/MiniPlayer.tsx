@@ -52,7 +52,7 @@ export function MiniPlayer({ path }: { path: string }) {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={rec.playing ? L('Pause') : L('Lecture')}
+          accessibilityLabel={rec.loading && rec.playing ? L('Chargement') : rec.playing ? L('Pause') : L('Lecture')}
           onPress={() => (rec.playing ? rec.pause() : rec.resume())}
           style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: pal.accent, alignItems: 'center', justifyContent: 'center' }}
         >
