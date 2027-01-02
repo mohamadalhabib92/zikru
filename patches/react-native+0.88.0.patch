@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm b/node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm
-index f3ec9bc..912d17f 100644
+index f3ec9bc..b5400f7 100644
 --- a/node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm
 +++ b/node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm
 @@ -12,6 +12,7 @@
@@ -10,7 +10,7 @@ index f3ec9bc..912d17f 100644
  #import <React/RCTUtils.h>
  #import <ReactCommon/CallInvoker.h>
  #import <ReactCommon/TurboModule.h>
-@@ -539,9 +540,18 @@ void ObjCTurboModule::performVoidMethodInvocation(
+@@ -539,9 +540,19 @@ void ObjCTurboModule::performVoidMethodInvocation(
      @try {
        [inv invokeWithTarget:strongModule];
      } @catch (NSException *exception) {
@@ -24,6 +24,7 @@ index f3ec9bc..912d17f 100644
 +      NSString *message = [NSString stringWithFormat:@"%@.%@ %@: %@", module, method, exception.name, exception.reason ?: @""];
 +      RCTLogError(@"Zikru native void exception: %@", message);
 +      [[NSUserDefaults standardUserDefaults] setObject:message forKey:@"zikru.lastNativeException"];
++      [[NSNotificationCenter defaultCenter] postNotificationName:@"ZikruNativeException" object:message];
 +      NSArray<NSString *> *dirs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
 +      if (dirs.count > 0) {
 +        NSString *path = [dirs.firstObject stringByAppendingPathComponent:@"zikru.lastNativeException.txt"];

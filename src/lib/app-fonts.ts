@@ -21,6 +21,15 @@ export function useAppFonts(map: Record<string, number>): boolean {
     /* eslint-disable @typescript-eslint/no-require-imports */
     const Font = require('expo-font') as typeof import('expo-font');
     /* eslint-enable @typescript-eslint/no-require-imports */
+    const timer = setTimeout(() => {
+      if (!cancel) setLoaded(true);
+    }, 2500);
+    if (typeof Font.loadAsync !== 'function') {
+      return () => {
+        cancel = true;
+        clearTimeout(timer);
+      };
+    }
     void Font.loadAsync(map)
       .then(() => {
         if (!cancel) setLoaded(true);
@@ -30,6 +39,7 @@ export function useAppFonts(map: Record<string, number>): boolean {
       });
     return () => {
       cancel = true;
+      clearTimeout(timer);
     };
   }, [ready, map]);
   return loaded;

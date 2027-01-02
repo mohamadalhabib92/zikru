@@ -123,7 +123,7 @@ export function usePersistentState<T>(key: string, initial: T | (() => T)) {
     loaded.current = false;
     early.current = [];
     const fb = typeof initialRef.current === 'function' ? (initialRef.current as () => T)() : initialRef.current;
-    loadJSON<T>(key, fb).then((stored) => {
+    const apply = (stored: T) => {
       if (!alive || started !== epoch.current) return;
       let v = stored;
       const ops = early.current;
@@ -134,9 +134,15 @@ export function usePersistentState<T>(key: string, initial: T | (() => T)) {
       setValue(v);
       setReady(true);
       if (ops.length) void saveJSON(key, v);
-    });
+    };
+    // Si le stockage natif ne répond pas, le premier écran s’ouvre quand même avec les valeurs par défaut.
+    const timer = setTimeout(() => {
+      if (!loaded.current) apply(fb);
+    }, 4000);
+    loadJSON<T>(key, fb).then(apply).catch(() => apply(fb));
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
   }, [key]);
 

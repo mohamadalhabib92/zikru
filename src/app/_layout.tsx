@@ -28,6 +28,7 @@ import { isPremiumActive } from '@/lib/premium-logic';
 import { GrowthProvider } from '@/lib/growth';
 import { ZikrProvider } from '@/lib/zikrs';
 import { AppErrorBoundary, ErrorScreen } from '@/components/AppErrorBoundary';
+import { markLaunchRootReady } from '@/lib/launch-alert';
 import { StorageAlert } from '@/components/StorageAlert';
 import { MiniPlayer } from '@/components/quran/MiniPlayer';
 import { RecitationProvider } from '@/lib/recitation-context';
@@ -41,11 +42,21 @@ import { AppLandscape } from '@/components/landscape-backdrop';
 import { MacKeys } from '@/components/MacKeys';
 import { WebKeys } from '@/components/WebKeys';
 import '@/lib/mac-native';
-import { installReminderRenewal } from '@/lib/reminder-renewal';
+import { installReminderRenewal } from '@/lib/reminder-renewal-install';
 
 const APP_FONTS = { Amiri_400Regular, Amiri_700Bold, AmiriQuran_400Regular };
 
-installReminderRenewal();
+try {
+  installReminderRenewal();
+} catch (error) {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const guard = require('@/lib/launch-guard') as typeof import('@/lib/launch-guard');
+    guard.noteLaunchError(error);
+  } catch {
+    /* la route doit quand même exporter ErrorBoundary */
+  }
+}
 
 // Écran d'erreur Expo Router pour les erreurs de rendu des routes.
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
@@ -249,6 +260,9 @@ function Root() {
 
 export default function Layout() {
   markStartup('root-mount');
+  useEffect(() => {
+    markLaunchRootReady();
+  }, []);
   return (
     <AppErrorBoundary>
       <SafeAreaProvider>
